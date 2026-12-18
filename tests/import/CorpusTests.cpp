@@ -204,7 +204,7 @@ TEST_CASE ("corpus: invalid meta json is reported and left alone", "[import]")
 TEST_CASE ("corpus: a pdf is imported and an edited rifftext is never overwritten", "[import]")
 {
     TempRoot t;
-    const auto dir = t.path / "Metal" / "Bänd Ü";
+    const auto dir = t.path / "Metal" / import::pathFromUtf8 ("Bänd Ü");
     const auto pdfV1 = tabPage ({ { 60, 1 }, { 100, 1 }, { 140, 1 }, { 180, 1 }, { 240, 2 }, { 320, 1 }, { 360, 1 } }, { 40, 220, 400 });
     put (dir, "Track Eins.pdf", pdfV1);
     auto result = import::importCorpus (t.path);
@@ -277,8 +277,10 @@ TEST_CASE ("corpus: duplicates by fingerprint and by title", "[import]")
 TEST_CASE ("corpus: index lists songs and band totals, umlauts and spaces work", "[import]")
 {
     TempRoot t;
-    put (t.path / "Prog Rock" / "Mötley Bänd", "Über Allem.rifftext", printRiffText (makeRiff (0), false));
-    put (t.path / "Prog Rock" / "Mötley Bänd", "Zweiter.rifftext", printRiffText (makeRiff (3), false));
+    // UTF-8 to path explicitly: a narrow string would go through the ANSI code page on Windows.
+    const auto band = t.path / "Prog Rock" / import::pathFromUtf8 ("Mötley Bänd");
+    put (band, "Über Allem.rifftext", printRiffText (makeRiff (0), false));
+    put (band, "Zweiter.rifftext", printRiffText (makeRiff (3), false));
     put (t.path / "Alpha" / "Z", "x.rifftext", printRiffText (makeRiff (0), false));
     const auto result = import::importCorpus (t.path);
     REQUIRE (result.errors.empty());
@@ -295,7 +297,7 @@ TEST_CASE ("corpus: index lists songs and band totals, umlauts and spaces work",
     CHECK (index["baender"][1]["songs"] == 2);
     CHECK (index["baender"][1]["duplikate"] == 1);
     CHECK (index["baender"][1]["takte"] == 4);
-    CHECK (fs::exists (t.path / "Prog Rock" / "Mötley Bänd" / "Über Allem.meta.json"));
+    CHECK (fs::exists (band / import::pathFromUtf8 ("Über Allem.meta.json")));
 }
 
 TEST_CASE ("corpus: missing root is reported", "[import]")
