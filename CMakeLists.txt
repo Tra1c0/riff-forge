@@ -59,7 +59,8 @@ endif()
 add_library(riffimport STATIC
     import/src/Pdf.cpp
     import/src/Extract.cpp
-    import/src/Songsterr.cpp)
+    import/src/Songsterr.cpp
+    import/src/Corpus.cpp)
 target_include_directories(riffimport PUBLIC import/include)
 target_link_libraries(riffimport PUBLIC riffcore PRIVATE miniz)
 if (MSVC)
@@ -154,6 +155,7 @@ add_executable(RiffCoreTests
     tests/import/PdfTests.cpp
     tests/import/SongsterrTests.cpp
     tests/import/ExtractTests.cpp
+    tests/import/CorpusTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
