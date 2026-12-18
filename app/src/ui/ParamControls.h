@@ -30,6 +30,7 @@ public:
 std::unique_ptr<ParamEditor> makeEditor (const ParamDesc&);
 
 /** Value as text in the unit that the screen shows ("34,5" for 345 permille), and back. */
-juce::String shownNumber (const ParamDesc&, int value);
-std::optional<int> parseNumber (const ParamDesc&, const juce::String&);
+/** bpm is only used where the value is shown in milliseconds. */
+juce::String shownNumber (const ParamDesc&, int value, int bpm = 120);
+std::optional<int> parseNumber (const ParamDesc&, const juce::String&, int bpm = 120);
 }

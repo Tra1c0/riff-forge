@@ -206,6 +206,7 @@ add_executable(RiffAppTests
     tests/app/TabViewTests.cpp
     tests/app/InfoPanelTests.cpp
     tests/app/FileActionsTests.cpp
+    tests/app/LookTests.cpp
     tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

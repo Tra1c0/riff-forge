@@ -27,7 +27,11 @@ TEST_CASE ("explanation lists every decision once", "[app][info]")
     info.setSize (312, 600);
     const auto& all = r.session.result().riff.explanation;
     const auto rows = info.explanationRows();
-    REQUIRE (rows.size() == all.size());
+    std::size_t total = 0;
+    for (const auto& row : rows)
+        total += (std::size_t) row.count;
+    REQUIRE (total == all.size());
+    REQUIRE (rows.size() < all.size());         // the four identical cell sentences are one entry
     for (const auto& row : rows)
     {
         REQUIRE (row.text.isNotEmpty());
@@ -36,7 +40,45 @@ TEST_CASE ("explanation lists every decision once", "[app][info]")
         REQUIRE (row.sourceTip.length() >= row.source.length());
     }
     r.session.regenerate();
-    REQUIRE (info.explanationRows().size() == r.session.result().riff.explanation.size());
+    std::size_t after = 0;
+    for (const auto& row : info.explanationRows())
+        after += (std::size_t) row.count;
+    REQUIRE (after == r.session.result().riff.explanation.size());
+}
+
+TEST_CASE ("identical sentences in a row become one entry with count and bars", "[app][info]")
+{
+    const auto row = [] (const char* text, int bar)
+    {
+        ExplanationRow r;
+        r.group = "Rhythmus";
+        r.text = juce::String::fromUTF8 (text);
+        r.source = "Praxis-Default";
+        r.bar = bar;
+        return r;
+    };
+    const auto merged = mergeRepeats ({ row ("Zelle A gewählt.", 0), row ("Zelle A gewählt.", 1), row ("Zelle A gewählt.", 2),
+                                        row ("Zelle A gewählt.", 3), row ("Zelle B gewählt.", 0), row ("Zelle A gewählt.", 1) });
+    REQUIRE (merged.size() == 3);
+    REQUIRE (merged[0].count == 4);
+    REQUIRE (merged[0].text == juce::String::fromUTF8 ("Zelle A gewählt (4-mal, Takt 1 bis 4)."));
+    REQUIRE (merged[0].bar == 0);
+    REQUIRE (merged[1].text == juce::String::fromUTF8 ("Zelle B gewählt."));
+    REQUIRE (merged[2].count == 1);
+
+    const auto same = mergeRepeats ({ row ("X.", 0), row ("X.", 0), row ("X.", 0) });
+    REQUIRE (same.size() == 1);
+    REQUIRE (same[0].text == "X (Takt 1, 3-mal).");
+
+    const auto gaps = mergeRepeats ({ row ("X.", 0), row ("X.", 2) });
+    REQUIRE (gaps[0].text == "X (2-mal, Takt 1, 3).");
+
+    const auto noBar = mergeRepeats ({ row ("X.", -1), row ("X.", -1) });
+    REQUIRE (noBar[0].text == "X (2-mal).");
+
+    auto other = row ("X.", 0);
+    other.group = juce::String::fromUTF8 ("Töne");
+    REQUIRE (mergeRepeats ({ row ("X.", 0), other }).size() == 2);
 }
 
 TEST_CASE ("bar button in the explanation asks for that bar", "[app][info]")

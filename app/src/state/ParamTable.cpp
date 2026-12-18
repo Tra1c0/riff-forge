@@ -33,6 +33,13 @@ ParamDesc withAuto (ParamDesc d, int value = -1)
     return d;
 }
 
+ParamDesc inTicks (ParamDesc d, TickDisplay how)
+{
+    d.ticks = how;
+    d.unit = de (how == TickDisplay::Quarters ? "Viertel" : "ms");
+    return d;
+}
+
 ParamDesc pct (const char* path, const char* label, const char* group, int lo, const char* help)
 {
     return num (path, label, group, lo, 1000, "%", help);
@@ -146,8 +153,8 @@ std::vector<ParamDesc> build()
     t.push_back (num ("rhythm.euclidK", "Euklid: Anschläge", R, 1, 64, "", "Wie viele Anschläge im Euklid-Muster liegen (k)."));
     t.push_back (num ("rhythm.euclidN", "Euklid: Schritte", R, 2, 64, "", "Auf wie viele Schritte das Euklid-Muster verteilt wird (n)."));
     t.push_back (num ("rhythm.euclidRotation", "Euklid: Drehung", R, 0, 63, "", "Um wie viele Schritte das Euklid-Muster verschoben wird."));
-    t.push_back (num ("rhythm.cellLength", "Zellenlänge", R, 0, 15360, "Ticks",
-                      "Wie lang eine Rhythmuszelle ist, in Ticks (960 je Viertel). 0 heißt: ein Takt."));
+    t.push_back (inTicks (num ("rhythm.cellLength", "Zellenlänge", R, 0, 15360, "",
+                      "Wie lang eine Rhythmuszelle ist, in Viertelnoten (1 = eine Viertelnote, 0,5 = eine Achtel). Der Schalter heißt: ein Takt."), TickDisplay::Quarters));
     t.push_back (pct ("rhythm.cellRepeatPermille", "Zellenwiederholung", R, 0, "Wie oft dieselbe Zelle direkt wiederholt wird."));
     t.push_back (other ("rhythm.polymeter", "Polymeter", R, ParamKind::Bool,
                         "Der Gitarrenzyklus läuft gegen die Taktart und beginnt nicht mit jedem Takt neu."));
@@ -162,7 +169,8 @@ std::vector<ParamDesc> build()
     t.push_back (pct ("rhythm.swingPermille", "Swing", R, 0, "Wie stark jeder zweite Schlag nach hinten rutscht. 0 ist gerade."));
     t.push_back (numericChoice ("rhythm.swingUnit", "Swing-Einheit", R, { { 480, "Achtel" }, { 240, "Sechzehntel" } },
                                 "Auf welchen Notenwert der Swing wirkt."));
-    t.push_back (num ("rhythm.humanizeTicks", "Menschlichkeit: Timing", R, 0, 60, "Ticks", "Wie stark Anschläge zufällig vor oder hinter dem Raster liegen (nur beim Abspielen und Export)."));
+    t.push_back (inTicks (num ("rhythm.humanizeTicks", "Menschlichkeit: Timing", R, 0, 60, "",
+                      "Wie weit Anschläge zufällig vor oder hinter dem Raster liegen, in Millisekunden beim aktuellen Tempo (nur beim Abspielen und Export)."), TickDisplay::Milliseconds));
     t.push_back (num ("rhythm.humanizeVelocity", "Menschlichkeit: Anschlagstärke", R, 0, 40, "", "Wie stark die Lautstärke zufällig schwankt (nur beim Abspielen und Export)."));
     t.push_back (num ("rhythm.variationStrength", "Variationsstärke", R, 0, 1000, "%", "Wie stark ein Variations-Operator den Rhythmus verändert."));
     t.push_back (opList ("rhythm.allowedOps", "Erlaubte Rhythmus-Operatoren", R, true, "Welche Veränderungen der Rhythmus bei Variationen erfahren darf."));
@@ -207,7 +215,8 @@ std::vector<ParamDesc> build()
     t.push_back (num ("pitch.skipThreshold", "Sprung ab", P, 1, 12, "Halbtöne", "Ab welchem Abstand ein Schritt als Sprung zählt."));
     t.push_back (pct ("pitch.strongBeatStabilityPermille", "Gewicht starker Schläge", P, 0, "Wie oft auf betonten Schlägen ein stabiler Ton (Grundton oder Pedal) steht."));
     t.push_back (num ("pitch.cellLength", "Tonzellenlänge", P, 1, 16, "Töne", "Wie viele Töne ein Motiv lang ist, bevor es wiederholt oder verändert wird."));
-    t.push_back (num ("pitch.holdTicks", "Haltedauer", P, 240, 15360, "Ticks", "Wie lang gehaltene Töne mindestens sind, in Ticks (960 je Viertel)."));
+    t.push_back (inTicks (num ("pitch.holdTicks", "Haltedauer", P, 240, 15360, "",
+                      "Wie lang gehaltene Töne mindestens sind, in Viertelnoten (1 = eine Viertelnote, 4 = ein ganzer 4/4-Takt)."), TickDisplay::Quarters));
     t.push_back (num ("pitch.pitchCycleLength", "Tonzyklus", P, 0, 256, "Töne", "Wie lang der Tonzyklus gegen den Rhythmus läuft. 0 heißt: wie der Rhythmuszyklus."));
     t.push_back (other ("pitch.callResponse", "Call and Response", P, ParamKind::Bool, "Eine Phrase fragt, die nächste antwortet und endet auf dem Grundton."));
     t.push_back (other ("pitch.rootPlan", "Grundtonplan", P, ParamKind::IntList, "Um wie viele Halbtöne der Grundton von Takt zu Takt wandert; die Liste wiederholt sich."));

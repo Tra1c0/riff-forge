@@ -1,5 +1,6 @@
 #include "state/ExplainText.h"
 
+#include <cctype>
 #include <cmath>
 #include <functional>
 #include <map>
@@ -33,6 +34,17 @@ juce::String quarters (const juce::String& ticks)
     return text.replaceCharacter ('.', ',');
 }
 
+/** Ticks as a note value: "Achtel", "Sechzehntel", or "n Viertel" for anything else. */
+juce::String noteValue (const juce::String& ticks)
+{
+    static const std::pair<int, const char*> known[] = { { 1920, "Halbe" }, { 960, "Viertel" }, { 480, "Achtel" }, { 320, "Achteltriole" },
+                                                         { 240, "Sechzehntel" }, { 160, "Sechzehnteltriole" }, { 120, "Zweiunddreißigstel" } };
+    for (const auto& [t, name] : known)
+        if (ticks.getIntValue() == t)
+            return de (name);
+    return quarters (ticks) + de (" Viertel");
+}
+
 juce::String position (const Entry& e, const char* name = "tick")
 {
     const auto it = e.args.find (name);
@@ -41,30 +53,12 @@ juce::String position (const Entry& e, const char* name = "tick")
     return de ("bei Viertel ") + quarters (juce::String (it->second)) + de (" (ab Riffbeginn gezählt, 0 = Anfang)");
 }
 
-/** German name of an enumerator given by its name; unknown names stay as they are. */
-juce::String enumDe (const juce::String& raw)
-{
-    auto name = raw.toStdString();
-    if (! name.empty())
-        name[0] = static_cast<char> (std::toupper (static_cast<unsigned char> (name[0])));
-    for (const auto& d : paramTable())
-        if (d.kind == ParamKind::Choice)
-            for (std::size_t i = 0; i < d.values.size(); ++i)
-                if (d.values[i].is_string() && d.values[i].get<std::string>() == name)
-                    return d.choices[static_cast<int> (i)];
-    return raw;
 }
-
-juce::String opDe (const juce::String& raw)
+namespace
 {
-    static const std::map<std::string, const char*> names {
-        { "rotate", "Drehen" }, { "displace", "Verschieben" }, { "augment", "Dehnen" }, { "diminish", "Stauchen" },
-        { "fragment", "Fragment" }, { "sioros-sync", "Synkope hinzufügen" }, { "sioros-desync", "Synkope entfernen" },
-        { "sequence", "Sequenz" }, { "invert", "Umkehrung" }, { "retrograde", "Krebs" },
-        { "pitch-augment", "Töne dehnen" }, { "pitch-fragment", "Tonfragment" } };
-    const auto it = names.find (raw.toStdString());
-    return it == names.end() ? raw : de (it->second);
-}
+juce::String enumDe (const juce::String& raw) { return enumNameDe (raw.toStdString()); }
+juce::String opDe (const juce::String& raw) { return operatorNameDe (raw.toStdString()); }
+juce::String cellDe (const juce::String& raw);
 
 juce::String quote (const juce::String& s) { return de ("„") + s + de ("“"); }
 
@@ -74,6 +68,11 @@ juce::String scopeText (const Entry& e)
     if (it == e.args.end() || it->second == "-1")
         return de ("das ganze Riff");
     return de ("Formteil ") + juce::String (it->second.empty() ? 0 : std::stoi (it->second) + 1);
+}
+
+juce::String plural (const juce::String& n, const char* one, const char* many)
+{
+    return n + " " + de (n == "1" ? one : many);
 }
 
 std::map<std::string, Fn> buildSentences()
@@ -95,7 +94,7 @@ std::map<std::string, Fn> buildSentences()
     fixed ("form.ending.lengthen", "Schluss: Die letzte Note wurde verlängert.");
 
     // Rhythm
-    put ("rhythm.cell", [] (const Entry& e) { return de ("Rhythmuszelle ") + quote (arg (e, "cell")) + de (" gewählt."); });
+    put ("rhythm.cell", [] (const Entry& e) { return de ("Rhythmuszelle ") + quote (cellDe (arg (e, "cell"))) + de (" gewählt."); });
     put ("rhythm.fill", [] (const Entry& e)
          { return e.args.count ("rest") != 0
                       ? de ("Der Rest des Takts (") + quarters (arg (e, "ticks")) + de (" Viertel) war zu kurz für einen Anschlag und bleibt Pause.")
@@ -106,15 +105,17 @@ std::map<std::string, Fn> buildSentences()
                   + de (" Schritte gedreht."); });
     fixed ("rhythm.euclid.tooFast", "Der euklidische Rhythmus wäre für das Tempo zu schnell; stattdessen wurden Rhythmuszellen genommen.");
     put ("rhythm.gridAdjusted", [] (const Entry& e)
-         { return de ("Das Raster passte nicht zu den Taktarten; statt ") + arg (e, "from") + de (" Ticks wird ") + arg (e, "to") + de (" Ticks genutzt."); });
+         { return de ("Das Raster passte nicht zu den Taktarten; statt ") + noteValue (arg (e, "from")) + de (" wird ") + noteValue (arg (e, "to")) + de (" genutzt."); });
     put ("rhythm.downpickLimit", [] (const Entry& e)
-         { return de ("Nur Abschlag: Der kürzeste Abstand zwischen Anschlägen wurde auf ") + arg (e, "minIoi") + de (" Ticks begrenzt."); });
+         { return de ("Nur Abschlag: Der kürzeste Abstand zwischen Anschlägen wurde auf ") + noteValue (arg (e, "minIoi")) + de (" begrenzt."); });
     put ("rhythm.minIoi.drop", [] (const Entry& e)
          { return de ("Ein Anschlag ") + position (e) + de (" entfiel, weil er zu dicht auf den vorigen folgte."); });
     put ("rhythm.op", [] (const Entry& e)
          { return de ("Rhythmus-Operator ") + quote (opDe (arg (e, "op"))) + de (" (Wert ") + arg (e, "a") + de (") angewendet."); });
     fixed ("rhythm.op.none", "Kein Rhythmus-Operator ließ sich anwenden.");
-    put ("rhythm.accents", [] (const Entry& e) { return arg (e, "added") + de (" Akzente gesetzt."); });
+    put ("rhythm.accents", [] (const Entry& e)
+         { const auto n = arg (e, "added");
+           return n == "0" ? de ("Es wurden keine Akzente gesetzt.") : plural (n, "Akzent", "Akzente") + de (" gesetzt."); });
     put ("rhythm.thin", [] (const Entry& e) { return de ("Ein Anschlag ") + position (e) + de (" wurde entfernt, um die Dichte zu senken."); });
     put ("rhythm.fill.split", [] (const Entry& e) { return de ("Eine lange Note wurde ") + position (e) + de (" geteilt, um die Dichte zu erhöhen."); });
     put ("rhythm.sioros.sync", [] (const Entry& e) { return de ("Ein Anschlag wurde ") + position (e, "tick") + de (" verschoben: mehr Synkope."); });
@@ -130,7 +131,7 @@ std::map<std::string, Fn> buildSentences()
     fixed ("type.breakdownGenerator", "Breakdown: Das Riff entsteht aus Pausen und langen Noten.");
     fixed ("type.noWeightsForFeel", "Für dieses Time Feel gibt das Preset keine Gewichte; die Gewichte aller Time Feels wurden zusammengezählt.");
     put ("type.breakdown.rest", [] (const Entry& e) { return de ("Der Breakdown brauchte eine Pause; ein Anschlag ") + position (e) + de (" wurde zur Pause."); });
-    put ("type.tremolo.slowed", [] (const Entry& e) { return de ("Das Tremolo war für das Tempo zu schnell und läuft in Schritten von ") + arg (e, "step") + de (" Ticks."); });
+    put ("type.tremolo.slowed", [] (const Entry& e) { return de ("Das Tremolo war für das Tempo zu schnell und läuft in Schritten von ") + noteValue (arg (e, "step")) + de ("."); });
 
     // Pitch
     put ("pitch.cell", [] (const Entry& e) { return de ("Tonmotiv aus den Stufen ") + arg (e, "degrees") + de (" gebildet."); });
@@ -138,7 +139,17 @@ std::map<std::string, Fn> buildSentences()
     put ("pitch.op", [] (const Entry& e)
          { return de ("Ton-Operator ") + quote (opDe (arg (e, "op"))) + de (" (Wert ") + arg (e, "a") + de (") angewendet."); });
     put ("pitch.roles", [] (const Entry& e)
-         { return arg (e, "pedal") + de (" Pedaltöne und ") + arg (e, "breaks") + de (" Break-Noten verteilt (Riff-Typ ") + quote (enumDe (arg (e, "type"))) + de (")."); });
+         {
+             const auto pedal = arg (e, "pedal"), breaks = arg (e, "breaks");
+             const auto type = de (" (Riff-Typ ") + quote (enumDe (arg (e, "type"))) + de (").");
+             if (pedal == "0" && breaks == "0")
+                 return de ("Weder Pedaltöne noch Break-Noten nötig") + type;
+             if (breaks == "0")
+                 return plural (pedal, "Pedalton", "Pedaltöne") + de (" verteilt") + type;
+             if (pedal == "0")
+                 return plural (breaks, "Break-Note", "Break-Noten") + de (" verteilt") + type;
+             return plural (pedal, "Pedalton", "Pedaltöne") + de (" und ") + plural (breaks, "Break-Note", "Break-Noten") + de (" verteilt") + type;
+         });
     fixed ("pitch.callResponse", "Call and Response: Die Phrase antwortet und endet auf dem Grundton.");
     fixed ("pitch.pedal.openString", "Der Pedalton wird auf der leeren Saite gespielt.");
 
@@ -192,6 +203,8 @@ const std::map<std::string, Fn>& sentences()
     return m;
 }
 
+juce::String cellDe (const juce::String& raw) { return cellNameDe (raw.toStdString()); }
+
 juce::String sourceText (const std::string& key, const riff::SourceRegistry& reg)
 {
     const auto name = sourceName (key);
@@ -218,6 +231,63 @@ juce::String explainText (const Entry& e, const riff::SourceRegistry& reg)
         body = body.dropLastCharacters (1);
     return body + de (" (Quelle: ") + sourceText (e.source, reg) + ").";
 }
+
+juce::String enumNameDe (const std::string& raw)
+{
+    auto name = raw;
+    if (! name.empty())
+        name[0] = static_cast<char> (std::toupper (static_cast<unsigned char> (name[0])));
+    for (const auto& d : paramTable())
+        if (d.kind == ParamKind::Choice)
+            for (std::size_t i = 0; i < d.values.size(); ++i)
+                if (d.values[i].is_string() && d.values[i].get<std::string>() == name)
+                    return d.choices[static_cast<int> (i)];
+    return juce::String (juce::CharPointer_UTF8 (raw.c_str()));
+}
+
+namespace
+{
+using NameTable = std::map<std::string, const char*>;
+
+/** Names after what the cell holds: 8 = eighth, 16 = sixteenth, d = dotted, t = triplet, r = rest. In the djent
+    cells the counting words are sixteenths: 3 = dotted eighth, 2 = eighth, 5 = dotted eighth plus eighth. */
+const NameTable& cellNames()
+{
+    static const NameTable names {
+        { "gallop", "Galopp (Achtel, zwei Sechzehntel)" }, { "revgallop", "Umgekehrter Galopp (zwei Sechzehntel, Achtel)" },
+        { "eighths", "Zwei Achtel" }, { "sixteenths", "Vier Sechzehntel" }, { "quarter", "Viertelnote" },
+        { "push", "3-3-2-Gruppe (zwei punktierte Achtel, Achtel)" },
+        { "chug", "Zwei Achtel" }, { "chug-gap", "Drei Achtel mit Achtelpause" }, { "stab", "Zwei Sechzehntel, Achtelpause" },
+        { "hold", "Viertel, Viertelpause" }, { "three-three-two", "3-3-2-Gruppe (zwei punktierte Achtel, Achtel)" },
+        { "drag", "Achteltriole" }, { "long", "Halbe Note" },
+        { "three", "Dreiergruppe (punktierte Achtel)" }, { "two", "Zweiergruppe (Achtel)" },
+        { "two-split", "Zweiergruppe, geteilt (zwei Sechzehntel)" }, { "three-split", "Dreiergruppe, geteilt (Achtel, Sechzehntel)" },
+        { "three-rest", "Dreiergruppe mit Pause (Sechzehntel, Achtelpause)" },
+        { "five", "Fünfergruppe (punktierte Achtel, Achtel)" } };
+    return names;
+}
+
+const NameTable& operatorNames()
+{
+    static const NameTable names {
+        { "rotate", "Drehen" }, { "displace", "Verschieben" }, { "augment", "Dehnen" }, { "diminish", "Stauchen" },
+        { "fragment", "Fragment" }, { "sioros-sync", "Synkope hinzufügen" }, { "sioros-desync", "Synkope entfernen" },
+        { "sequence", "Sequenz" }, { "invert", "Umkehrung" }, { "retrograde", "Krebs" },
+        { "pitch-augment", "Töne dehnen" }, { "pitch-fragment", "Tonfragment" } };
+    return names;
+}
+
+juce::String lookup (const NameTable& t, const std::string& id)
+{
+    const auto it = t.find (id);
+    return it == t.end() ? juce::String (juce::CharPointer_UTF8 (id.c_str())) : de (it->second);
+}
+}
+
+bool cellNameKnown (const std::string& id) { return cellNames().count (id) != 0; }
+juce::String cellNameDe (const std::string& id) { return lookup (cellNames(), id); }
+bool operatorNameKnown (const std::string& id) { return operatorNames().count (id) != 0; }
+juce::String operatorNameDe (const std::string& id) { return lookup (operatorNames(), id); }
 
 const std::vector<std::string>& knownRuleIds()
 {

@@ -130,6 +130,13 @@ TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)
              &seedPitchLabel_, &seedPitch_, &open_, &save_, &audio_, &regenerate_, &lockRhythm_, &lockPitch_, &rewind_, &play_,
              &loop_, &bpmLabel_, &bpm_, &metronome_, &volume_ })
         addAndMakeVisible (c);
+    // Tab walks the rows from left to right. Without this JUCE sorts by the top edge, and the shorter
+    // segment buttons would come after the fields next to them.
+    int order = 0;
+    for (auto* c : std::initializer_list<juce::Component*> {
+             &preset_, &modeRhythm_, &modePitch_, &modeCoupled_, &seedRhythm_, &seedPitch_, &open_, &save_, &audio_, &regenerate_,
+             &lockRhythm_, &lockPitch_, &rewind_, &play_, &loop_, &bpm_, &metronome_, &volume_ })
+        c->setExplicitFocusOrder (++order);
 
     auto& seq = engine_.sequencer();
     applySound (settings_, seq);
@@ -298,7 +305,11 @@ void TopBar::resized()
     placeRight (row, save_, save_.idealWidth(), control, 0);
     placeRight (row, open_, open_.idealWidth(), control, gap);
     place (row, presetLabel_, presetLabel_.idealWidth(), control, gap);
-    place (row, preset_, narrow ? 124 : 200, control, section);
+    // As wide as the longest preset name needs, so no name is cut off.
+    int presetWidth = narrow ? 124 : 200;
+    for (int i = 0; i < preset_.getNumItems(); ++i)
+        presetWidth = juce::jmax (presetWidth, textWidth (Look::of (*this).body(), preset_.getItemText (i)) + 40);
+    place (row, preset_, presetWidth, control, section);
     place (row, modeLabel_, modeLabel_.idealWidth(), control, gap);
     const int frameX = row.getX();
     row.removeFromLeft (2);
@@ -307,9 +318,9 @@ void TopBar::resized()
     modeFrame_ = { frameX, (topRow - control) / 2, row.getX() + 2 - frameX, control };
     row.removeFromLeft (2 + section);
     place (row, seedRhythmLabel_, seedRhythmLabel_.idealWidth(), control, gap);
-    place (row, seedRhythm_, 72, control, 12);
+    place (row, seedRhythm_, narrow ? 60 : 72, control, 12);
     place (row, seedPitchLabel_, seedPitchLabel_.idealWidth(), control, gap);
-    place (row, seedPitch_, 72, control, 0);
+    place (row, seedPitch_, narrow ? 60 : 72, control, 0);
 
     row = area.removeFromTop (topRow);
     // Wide enough for the longest caption, so the row does not move when a lock changes.

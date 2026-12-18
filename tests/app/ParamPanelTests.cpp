@@ -219,3 +219,38 @@ TEST_CASE ("old riffs cannot be changed", "[app][parampanel]")
     REQUIRE (r.session.legacyRiff());
     REQUIRE_FALSE (r.control<juce::Slider> ("pitch.pedalPermille").isEnabled());
 }
+
+TEST_CASE ("lengths show as quarter notes and timing as milliseconds", "[app][parampanel]")
+{
+    const auto& cell = *findParam ("rhythm.cellLength");
+    REQUIRE (shownNumber (cell, 960) == "1");
+    REQUIRE (shownNumber (cell, 3840) == "4");
+    REQUIRE (shownNumber (cell, 480) == "0,5");
+    REQUIRE (shownNumber (cell, 1440) == "1,5");
+    REQUIRE (parseNumber (cell, "1,5") == 1440);
+    REQUIRE (parseNumber (cell, "0.25") == 240);
+    REQUIRE (parseNumber (cell, "4") == 3840);
+    REQUIRE_FALSE (parseNumber (cell, "100").has_value());          // above the maximum
+    REQUIRE_FALSE (parseNumber (cell, "abc").has_value());
+    const auto& hold = *findParam ("pitch.holdTicks");
+    REQUIRE (parseNumber (hold, "0,25") == 240);
+    REQUIRE_FALSE (parseNumber (hold, "0,1").has_value());          // below the minimum of 240 ticks
+
+    const auto& human = *findParam ("rhythm.humanizeTicks");
+    REQUIRE (shownNumber (human, 24, 120) == "12,5");               // 24 ticks at 120 BPM
+    REQUIRE (parseNumber (human, "12,5", 120) == 24);
+    REQUIRE (parseNumber (human, "12,5", 240) == 48);
+    REQUIRE_FALSE (parseNumber (human, "500", 120).has_value());
+    REQUIRE (shownNumber (human, 0, 120) == "0");
+}
+
+TEST_CASE ("showing a length does not change the stored value", "[app][parampanel]")
+{
+    PanelRig r;
+    REQUIRE (r.session.setParam ("pitch.holdTicks", 1200));
+    auto& field = get<juce::TextEditor> (*r.panel.rowFor ("pitch.holdTicks"), "number");
+    REQUIRE (field.getText() == "1,25");
+    field.grabKeyboardFocus();
+    field.giveAwayKeyboardFocus();
+    REQUIRE (r.params().pitch.holdTicks == 1200);
+}

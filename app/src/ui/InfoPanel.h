@@ -8,8 +8,13 @@ namespace riffapp
 struct ExplanationRow
 {
     juce::String group, text, source, sourceTip;
-    int bar = -1;
+    int bar = -1;                       // first bar of the entry, -1 without one
+    int count = 1;                      // how many identical decisions the entry stands for
 };
+
+/** Identical neighbouring entries (same group, sentence and source) become one with a count and the bars,
+    e.g. "(4-mal, Takt 1 bis 4)". */
+std::vector<ExplanationRow> mergeRepeats (std::vector<ExplanationRow> rows);
 
 struct MetricLine
 {

@@ -100,7 +100,7 @@ TEST_CASE ("explanation sentences", "[app][explain]")
 {
     const auto l = loadAll();
     riff::ExplainEntry e { "rhythm", "rhythm.cell", "S-PG-THRASH", 0, { { "cell", "gallop" } } };
-    REQUIRE (explainText (e, l.reg) == juce::String (juce::CharPointer_UTF8 ("Rhythmuszelle „gallop“ gewählt (Quelle: Premier Guitar, Thrash-Rhythmen).")));
+    REQUIRE (explainText (e, l.reg) == juce::String (juce::CharPointer_UTF8 ("Rhythmuszelle „Galopp (Achtel, zwei Sechzehntel)“ gewählt (Quelle: Premier Guitar, Thrash-Rhythmen).")));
 
     riff::ExplainEntry u { "rhythm", "gibt.es.nicht", "PRAXIS", -1, { { "a", "1" } } };
     const auto t = explainText (u, l.reg);
@@ -110,4 +110,71 @@ TEST_CASE ("explanation sentences", "[app][explain]")
 
     riff::ExplainEntry missingArg { "rhythm", "rhythm.cell", "PRAXIS", -1, {} };
     REQUIRE (explainText (missingArg, l.reg).isNotEmpty());
+}
+
+TEST_CASE ("every cell, operator and enumerator of the presets has a German name", "[app][explain]")
+{
+    const auto l = loadAll();
+    for (const auto& preset : l.presets)
+        for (const auto& cell : preset.cells)
+        {
+            INFO (cell.id);
+            REQUIRE (cellNameKnown (cell.id));
+            REQUIRE (cellNameDe (cell.id) != juce::String (cell.id));
+        }
+    for (int i = 0; i <= static_cast<int> (riff::OpId::PiFragment); ++i)
+    {
+        const auto name = riff::opName (static_cast<riff::OpId> (i));
+        INFO (name);
+        REQUIRE (operatorNameKnown (name));
+        REQUIRE (operatorNameDe (name) != juce::String (name));
+    }
+    const auto sameInGerman = [] (const std::string& n) { return n == "Breakdown" || n == "Tremolo" || n == "Normal" || n == "AAAB" || n == "ABB"; };
+    const auto check = [&] (const std::string& n)
+    {
+        INFO (n);
+        REQUIRE (enumNameDe (n).isNotEmpty());
+        if (! sameInGerman (n))
+            REQUIRE (enumNameDe (n) != juce::String (n));
+    };
+    for (int i = 0; i <= static_cast<int> (riff::RiffType::Compound); ++i)
+        check (riff::enumName (static_cast<riff::RiffType> (i)));
+    for (int i = 0; i <= static_cast<int> (riff::Feel::Octuple); ++i)
+        check (riff::enumName (static_cast<riff::Feel> (i)));
+    for (int i = 0; i <= static_cast<int> (riff::Schema::Loop); ++i)
+        check (riff::enumName (static_cast<riff::Schema> (i)));
+    for (int i = 0; i <= static_cast<int> (riff::Seam::Blend); ++i)
+        check (riff::enumName (static_cast<riff::Seam> (i)));
+}
+
+TEST_CASE ("unknown names stay as they are and do not crash", "[app][explain]")
+{
+    const auto l = loadAll();
+    REQUIRE_FALSE (cellNameKnown ("gibt-es-nicht"));
+    REQUIRE (cellNameDe ("gibt-es-nicht") == "gibt-es-nicht");
+    REQUIRE (operatorNameDe ("nope") == "nope");
+    REQUIRE (enumNameDe ("Nope") == "Nope");
+    REQUIRE (enumNameDe ("").isEmpty());
+    riff::ExplainEntry e { "rhythm", "rhythm.cell", "PRAXIS", -1, { { "cell", "gibt-es-nicht" } } };
+    REQUIRE (explainText (e, l.reg).contains ("gibt-es-nicht"));
+}
+
+TEST_CASE ("singular and plural, and no empty statements", "[app][explain]")
+{
+    const auto l = loadAll();
+    const auto text = [&] (const char* rule, std::map<std::string, std::string> args)
+    { return explainText ({ "rhythm", rule, "PRAXIS", -1, std::move (args) }, l.reg); };
+    REQUIRE (text ("rhythm.accents", { { "added", "1" } }).startsWith ("1 Akzent gesetzt"));
+    REQUIRE (text ("rhythm.accents", { { "added", "3" } }).startsWith ("3 Akzente gesetzt"));
+    REQUIRE_FALSE (text ("rhythm.accents", { { "added", "0" } }).startsWith ("0 "));
+
+    const auto roles = [&] (const char* pedal, const char* breaks)
+    { return text ("pitch.roles", { { "pedal", pedal }, { "breaks", breaks }, { "type", "PedalTone" } }); };
+    REQUIRE (roles ("1", "1").contains ("1 Pedalton und 1 Break-Note"));
+    REQUIRE (roles ("4", "2").contains ("4 Pedaltöne und 2 Break-Noten"));
+    REQUIRE (roles ("3", "0").contains ("3 Pedaltöne"));
+    REQUIRE_FALSE (roles ("3", "0").contains ("0 Break"));
+    REQUIRE_FALSE (roles ("0", "2").contains ("0 Pedal"));
+    REQUIRE_FALSE (roles ("0", "0").contains ("0 "));
+    REQUIRE_FALSE (text ("rhythm.gridAdjusted", { { "from", "480" }, { "to", "240" } }).contains ("Ticks"));
 }

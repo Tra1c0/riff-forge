@@ -114,6 +114,7 @@ void TabView::rebuild()
     canvas_.setSize (juce::jmax (visible, (int) std::ceil (right) + 2 * kInset),
                      juce::jmax (view_.getHeight(), (int) std::ceil (layout_.totalHeight) + 2 * kInset));
     placeBarButtons();
+    describe();
     repaint();
     canvas_.repaint();
 }
@@ -146,8 +147,10 @@ void TabView::placeBarButtons()
             auto* button = barButtons_[n++];
             button->setEnabled (on);
             button->setTooltip (tip);
+            // Right behind the label "Takt n", so the button reads as part of its own bar.
             const auto h = b.header.translated ((float) kInset, (float) kInset).toNearestInt();
-            button->setBounds (h.getRight() - 46, h.getY() + 2, 40, 20);
+            const int labelWidth = textWidth (Look::of (*this).label(), "Takt " + juce::String (b.barIndex + 1)) + 8;
+            button->setBounds (h.getX() + 2 + labelWidth, h.getY() + 2, 40, 20);
         }
     barButtons_.removeLast (barButtons_.size() - n);
 }
@@ -163,8 +166,25 @@ void TabView::selectEvent (int index)
                 revealSystem (s);
                 break;
             }
+    describe();
     canvas_.repaint();
     repaint (getLocalBounds().removeFromBottom (kFooter));
+}
+
+void TabView::describe()
+{
+    // The notation is painted, so a screen reader gets the same facts as text.
+    juce::String text;
+    if (session_.hasRiff())
+    {
+        text = headline() + ". " + juce::String ((int) session_.result().riff.events.size()) + de (" Ereignisse.");
+        if (selected_ >= 0)
+            text << " " << selectionText() << ".";
+        text << de (" Pfeiltasten wählen einen Ton.");
+    }
+    else
+        text = de ("Noch kein Riff.");
+    canvas_.setDescription (text);
 }
 
 void TabView::revealSystem (const TabSystem& s)
@@ -338,7 +358,7 @@ void TabView::paint (juce::Graphics& g)
     if (session_.legacyRiff())
         return g.drawText (de ("Nur ansehen und abspielen: Dieses Riff lässt sich nicht bearbeiten."), foot, juce::Justification::centredLeft, true);
     if (selected_ < 0)
-        return g.drawText (de ("Eine Bundzahl anklicken, um den Ton zu ändern."), foot, juce::Justification::centredLeft, true);
+        return g.drawText (session_.request().mode == riff::Mode::RhythmOnly ? de ("Nur Rhythmus: Anschläge ohne Bundzahlen. Für Töne „Gekoppelt“ wählen.") : de ("Eine Bundzahl anklicken, um den Ton zu ändern."), foot, juce::Justification::centredLeft, true);
 
     const auto text = selectionText();
     g.drawText (text, foot.removeFromLeft (textWidth (s.label(), text) + 2), juce::Justification::centredLeft, false);
@@ -447,11 +467,12 @@ void TabView::Canvas::paintSystem (juce::Graphics& g, const TabSystem& sys) cons
         if (b.barIndex + 1 == (int) owner_.session_.result().riff.bars.size())
             g.fillRect (b.bounds.getRight() - 4, top, 2.0f, bottom - top);
 
-        auto head = b.header.reduced (2, 0).withTrimmedRight (48);
+        auto head = b.header.reduced (2, 0);
         const auto name = "Takt " + juce::String (b.barIndex + 1);
         g.setFont (s.label());
         g.setColour (s.textSecondary);
         g.drawText (name, head.removeFromLeft ((float) textWidth (s.label(), name) + 8), juce::Justification::centredLeft, false);
+        head.removeFromLeft (40 + 8);                   // room of the "neu" button, see placeBarButtons
         if (owner_.hardBars_.contains (b.barIndex))
         {
             Look::drawIcon (g, Icon::Warning, head.removeFromLeft (14).withSizeKeepingCentre (13, 13), s.warn, s.iconStroke);

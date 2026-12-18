@@ -28,7 +28,7 @@ public:
         add ("clickLevel", de ("Metronom"), de ("Lautstärke des Klicks"), settings.clickLevel, engine, settings);
         add ("drive", de ("Verzerrung"), de ("Wie stark die Gitarre verzerrt ist"), settings.drive, engine, settings);
         add ("tone", de ("Klangfarbe"), de ("Links dumpf, rechts hell"), settings.tone, engine, settings);
-        setSize (560, 620);
+        setSize (560, 560);
     }
 
     ~AudioSettings() override { view_.setViewedComponent (nullptr, false); }

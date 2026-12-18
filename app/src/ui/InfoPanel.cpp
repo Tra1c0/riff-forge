@@ -58,6 +58,59 @@ std::vector<std::pair<juce::String, juce::String>> playabilityFacts (const riff:
 }
 }
 
+std::vector<ExplanationRow> mergeRepeats (std::vector<ExplanationRow> rows)
+{
+    std::vector<ExplanationRow> out;
+    std::vector<int> bars;                  // bars of the entry being built, in order, without repeats
+    int first = 0;                          // index in rows of the first member
+    const auto flush = [&] (std::size_t last)
+    {
+        if (last < (std::size_t) first)
+            return;
+        auto row = rows[(std::size_t) first];
+        row.count = (int) (last - (std::size_t) first + 1);
+        row.bar = bars.empty() ? -1 : bars.front();
+        if (row.count > 1)
+        {
+            juce::String where;
+            if (! bars.empty())
+            {
+                bool run = bars.size() >= 3;
+                for (std::size_t k = 1; k < bars.size(); ++k)
+                    run = run && bars[k] == bars[k - 1] + 1;
+                juce::StringArray names;
+                for (const auto b : bars)
+                    names.add (juce::String (b + 1));
+                if (bars.size() == 1)
+                    where = "Takt " + names[0] + ", " + juce::String (row.count) + de ("-mal");
+                else
+                    where = juce::String (row.count) + de ("-mal, Takt ") + (run ? names[0] + " bis " + names[names.size() - 1] : names.joinIntoString (", "));
+            }
+            else
+                where = juce::String (row.count) + de ("-mal");
+            const auto base = row.text.endsWithChar ('.') ? row.text.dropLastCharacters (1) : row.text;
+            row.text = base + " (" + where + ").";
+        }
+        out.push_back (std::move (row));
+    };
+    for (std::size_t i = 0; i < rows.size(); ++i)
+    {
+        const bool joins = i > (std::size_t) first && rows[i].group == rows[(std::size_t) first].group
+                           && rows[i].text == rows[(std::size_t) first].text && rows[i].source == rows[(std::size_t) first].source;
+        if (i > 0 && ! joins)
+        {
+            flush (i - 1);
+            first = (int) i;
+            bars.clear();
+        }
+        if (rows[i].bar >= 0 && std::find (bars.begin(), bars.end(), rows[i].bar) == bars.end())
+            bars.push_back (rows[i].bar);
+    }
+    if (! rows.empty())
+        flush (rows.size() - 1);
+    return out;
+}
+
 juce::String verdictText (riff::Verdict v)
 {
     switch (v)
@@ -75,6 +128,8 @@ InfoPanel::InfoPanel (Session& s)
       explainList_ (*this), metricList_ (*this)
 {
     setComponentID ("infoPanel");
+    explainList_.setTitle (de ("Erklärung"));
+    metricList_.setTitle ("Messwerte");
     explainTab_.setTooltip (de ("Warum das Riff so ist: jede Entscheidung mit ihrer Quelle"));
     metricsTab_.setTooltip (de ("Zahlen zum Riff und der übliche Bereich des Genres"));
     explainTab_.onClick = [this] { showTab (false); };
@@ -132,6 +187,7 @@ void InfoPanel::refresh()
         // Groups in a fixed order, entries inside a group as the generator made them.
         const juce::StringArray order { "Form", "Rhythmus", de ("Töne"), "Griffbrett", "Technik", "Drums", de ("Spätere Änderungen") };
         std::stable_sort (rows_.begin(), rows_.end(), [&] (const auto& a, const auto& b) { return order.indexOf (a.group) < order.indexOf (b.group); });
+        rows_ = mergeRepeats (std::move (rows_));
 
         const auto* preset = session_.preset();
         for (const auto& m : riff::metricRows (session_.result().metrics, preset != nullptr ? preset->targets : riff::MetricTargets {}))
@@ -146,6 +202,15 @@ void InfoPanel::refresh()
             metrics_.push_back (std::move (line));
         }
     }
+    // The lists are painted, so a screen reader gets their content as text.
+    juce::String spoken;
+    for (const auto& row : rows_)
+        spoken << row.text << " " << row.source << ". ";
+    explainList_.setDescription (spoken.isEmpty() ? de ("Noch keine Erklärung.") : spoken);
+    spoken = {};
+    for (const auto& m : metrics_)
+        spoken << m.name << ": " << m.value << ", " << m.verdict << ". ";
+    metricList_.setDescription (spoken.isEmpty() ? de ("Noch keine Messwerte.") : spoken);
     arrange();
 }
 

@@ -13,6 +13,9 @@ namespace riffapp
 {
 enum class ParamKind { Int, Bool, Choice, Text, IntList, Tuning, TimeSigList, OpList, Weights };
 
+/** How an Int that the file stores in ticks (960 per quarter note) is shown and typed. */
+enum class TickDisplay { None, Quarters, Milliseconds };
+
 /** One editable parameter. path is the JSON dot path ("rhythm.euclidK").
     Int: min/max in the units of the file; unit "%" means the file holds permille (show value / 10).
     Choice: choices are the German names, values the matching JSON values in the same order.
@@ -29,6 +32,7 @@ struct ParamDesc
     std::vector<riff::Json> values;
     std::optional<int> autoValue;       // Int: value that means "decided by the rule" (-1); outside min..max
     juce::String unit;
+    TickDisplay ticks = TickDisplay::None;  // Quarters: quarter notes; Milliseconds: ms at the current tempo
     juce::String help;
 };
 

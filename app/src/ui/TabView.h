@@ -58,6 +58,7 @@ private:
     void timerCallback() override { updatePlayhead(); }
     void rebuild();
     void placeBarButtons();
+    void describe();
     void edit (riff::EditKind, int value = 0);
     void revealSystem (const TabSystem&);
     juce::String headline() const;

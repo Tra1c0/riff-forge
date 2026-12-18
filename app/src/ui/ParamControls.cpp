@@ -11,6 +11,17 @@ namespace
 {
 /** Shown with one decimal: permille as percent, tenths of notes per second as notes per second. */
 bool inTenths (const ParamDesc& d) { return d.unit == "%" || d.unit.startsWith ("x0,1"); }
+bool isDecimal (const ParamDesc& d) { return inTenths (d) || d.ticks != TickDisplay::None; }
+double msPerTick (int bpm) { return 60000.0 / (juce::jmax (1, bpm) * (double) riff::kPpq); }
+
+/** Decimal comma, at most `places` digits, no trailing zeros. */
+juce::String decimalText (double v, int places)
+{
+    auto text = juce::String (v, places);
+    while (text.contains (".") && (text.endsWithChar ('0') || text.endsWithChar ('.')))
+        text = text.dropLastCharacters (1);
+    return text.replaceCharacter ('.', ',');
+}
 juce::String shownUnit (const ParamDesc& d) { return d.unit.startsWith ("x0,1") ? de ("Töne/s") : d.unit; }
 
 /** Values that hand the decision to the program. fallback is used when the switch is turned off. */
@@ -54,20 +65,20 @@ public:
     explicit IntEditor (const ParamDesc& d) : desc_ (d), special_ (specialOf (d)), unit_ (shownUnit (d)), slider_ ("slider")
     {
         field_.setTitle (d.label);
-        field_.setInputRestrictions (6, inTenths (d) ? "0123456789,." : "-0123456789");
+        field_.setInputRestrictions (7, isDecimal (d) ? "0123456789,." : "-0123456789");
         field_.onCommit = [this]
         {
-            const auto v = parseNumber (desc_, field_.getText());
+            const auto v = parseNumber (desc_, field_.getText(), bpm_);
             field_.setError (! v);
             if (! v)
-                return onError (de ("Bitte eine Zahl von ") + shownNumber (desc_, desc_.min) + " bis " + shownNumber (desc_, desc_.max) + " eingeben.");
+                return onError (de ("Bitte eine Zahl von ") + shownNumber (desc_, desc_.min, bpm_) + " bis " + shownNumber (desc_, desc_.max, bpm_) + " eingeben.");
             onError ({});
             onValue (*v);
         };
         slider_.setTitle (d.label);
-        const int step = desc_.unit == "Ticks" && desc_.max > 1000 ? 120 : desc_.unit == "%" ? 10 : 1;
+        const int step = desc_.ticks == TickDisplay::Quarters ? 120 : desc_.unit == "%" ? 10 : 1;
         slider_.setRange (d.min, d.max, step);
-        slider_.onPreview = [this] { field_.show (shownNumber (desc_, (int) slider_.getValue())); };
+        slider_.onPreview = [this] { field_.show (shownNumber (desc_, (int) slider_.getValue(), bpm_)); };
         slider_.onCommit = [this] { onError ({}); onValue ((int) slider_.getValue()); };
         addAndMakeVisible (field_);
         addAndMakeVisible (slider_);
@@ -89,6 +100,8 @@ public:
     void show (const riff::Json& value, const FlatParams& all) override
     {
         const int v = intOf (value);
+        if (const auto bpm = all.find ("global.bpm"); bpm != all.end())
+            bpm_ = intOf (bpm->second);
         const bool automatic = special_ && v == special_->value;
         if (! automatic)
             lastNumber_ = v;
@@ -96,7 +109,7 @@ public:
             if (const auto tuning = riff::parseTuning (all.at ("global.instrument.tuning").get<std::string>()))
                 lastNumber_ = tuning->openMidi.front();
         automatic_.setToggleState (automatic, juce::dontSendNotification);
-        field_.show (shownNumber (desc_, lastNumber_));
+        field_.show (shownNumber (desc_, lastNumber_, bpm_));
         field_.setEnabled (! automatic);
         slider_.setEnabled (! automatic);
         slider_.setValue (lastNumber_, juce::dontSendNotification);
@@ -124,6 +137,7 @@ private:
     const ParamDesc& desc_;
     std::optional<Special> special_;
     int lastNumber_ = 0;
+    int bpm_ = 120;
     Field field_ { "number" };
     TextLabel unit_;
     AppSlider slider_;
@@ -472,8 +486,12 @@ private:
 };
 }
 
-juce::String shownNumber (const ParamDesc& d, int value)
+juce::String shownNumber (const ParamDesc& d, int value, int bpm)
 {
+    if (d.ticks == TickDisplay::Quarters)
+        return decimalText (value / (double) riff::kPpq, 3);
+    if (d.ticks == TickDisplay::Milliseconds)
+        return decimalText (value * msPerTick (bpm), 1);
     if (! inTenths (d))
         return juce::String (value);
     auto text = juce::String (value / 10);
@@ -482,8 +500,19 @@ juce::String shownNumber (const ParamDesc& d, int value)
     return text;
 }
 
-std::optional<int> parseNumber (const ParamDesc& d, const juce::String& raw)
+std::optional<int> parseNumber (const ParamDesc& d, const juce::String& raw, int bpm)
 {
+    if (d.ticks != TickDisplay::None)
+    {
+        const auto t = raw.trim().replaceCharacter ('.', ',');
+        if (t.isEmpty() || t.containsOnly ("0123456789,") == false || t.indexOfChar (',') != t.lastIndexOfChar (',') || t.startsWithChar (','))
+            return std::nullopt;
+        const double number = t.replaceCharacter (',', '.').getDoubleValue();
+        const double ticks = d.ticks == TickDisplay::Quarters ? number * riff::kPpq : number / msPerTick (bpm);
+        if (ticks < d.min - 0.5 || ticks > d.max + 0.5)
+            return std::nullopt;
+        return juce::jlimit (d.min, d.max, juce::roundToInt (ticks));
+    }
     if (! inTenths (d))
         return parseInt (raw, d.min, d.max);
     const auto t = raw.trim().replaceCharacter ('.', ',');

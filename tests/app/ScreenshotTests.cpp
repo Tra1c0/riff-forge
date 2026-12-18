@@ -129,7 +129,7 @@ TEST_CASE ("screenshots of the metrics tab and the windows", "[app][screenshot]"
 
     installGermanJuceTexts();
     const auto audio = makeAudioSettings (r.engine, settings, {});
-    shoot (*audio, 560, 620, "dialog-audio");
+    shoot (*audio, 560, 560, "dialog-audio");
     const auto box = makeMessageBox (de ("Ungespeicherte Änderungen"), "Das Riff ist noch nicht gespeichert. Vorher speichern?",
                                      { { "Speichern", 1 }, { "Nicht speichern", 2 }, { "Abbrechen", 0 } }, nullptr);
     REQUIRE_FALSE (box->isVisible());
