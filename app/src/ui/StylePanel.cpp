@@ -13,6 +13,7 @@ StylePanel::StylePanel()
     : header_ ("styleHeader", de ("Stil aus Profil"), AppButton::Kind::Header),
       generate_ ("styleGenerate", de ("Aus Profil erzeugen"), AppButton::Kind::Primary),
       load_ ("styleLoad", de ("Profil laden …"), AppButton::Kind::Secondary),
+      listening_ ("styleListening", de ("Blinder Hörtest …"), AppButton::Kind::Secondary),
       genreLabel_ ("Genre"), bandLabel_ ("Band"), typeLabel_ ("Riff-Art"), signatureLabel_ (de ("Signatur-Stärke")), distanceLabel_ ("Abstand"),
       signatureValue_ ({}, TextLabel::Tone::Muted), distanceValue_ ({}, TextLabel::Tone::Muted), signature_ ("styleSignature"), distance_ ("styleDistance")
 {
@@ -51,9 +52,12 @@ StylePanel::StylePanel()
     load_.setTooltip (de ("Eine andere Profildatei (profil.json) laden"));
     load_.onClick = [this] { if (onChooseProfile) onChooseProfile(); };
 
+    listening_.setTooltip (de ("Echte und erzeugte Riffs der Bands blind anhören und bewerten"));
+    listening_.onClick = [this] { if (onListeningTest) onListeningTest(); };
+
     for (auto* c : std::initializer_list<juce::Component*> { &header_, &genreLabel_, &bandLabel_, &typeLabel_, &signatureLabel_, &distanceLabel_,
                                                              &signatureValue_, &distanceValue_, &genre_, &band_, &type_, &signature_, &distance_,
-                                                             &generate_, &load_ })
+                                                             &generate_, &load_, &listening_ })
         addChildComponent (c);
     header_.setVisible (true);
     setProfile (std::nullopt, de ("Kein Stilprofil geladen – erst riffimport korpus und riffimport profil laufen lassen"));
@@ -122,7 +126,7 @@ void StylePanel::fillTypes()
             type_.addItem (juce::String::fromUTF8 (t.name.c_str()), ++id);
         type_.setSelectedItemIndex (0, juce::dontSendNotification);
     }
-    for (auto* c : std::initializer_list<juce::Component*> { &genre_, &band_, &type_, &generate_ })
+    for (auto* c : std::initializer_list<juce::Component*> { &genre_, &band_, &type_, &generate_, &listening_ })
         c->setEnabled (b != nullptr);
 }
 
@@ -150,7 +154,7 @@ void StylePanel::setOpen (bool o)
     open_ = o;
     header_.setIcon (o ? Icon::ChevronDown : Icon::ChevronRight);
     for (auto* c : std::initializer_list<juce::Component*> { &genreLabel_, &bandLabel_, &typeLabel_, &signatureLabel_, &distanceLabel_, &signatureValue_,
-                                                             &distanceValue_, &genre_, &band_, &type_, &signature_, &distance_, &generate_, &load_ })
+                                                             &distanceValue_, &genre_, &band_, &type_, &signature_, &distance_, &generate_, &load_, &listening_ })
         c->setVisible (o);
     resized();
     if (onHeightChanged)
@@ -160,7 +164,7 @@ void StylePanel::setOpen (bool o)
 
 int StylePanel::preferredHeight() const
 {
-    return open_ ? kHeader + kStatus + 5 * kRow + 2 + 2 * metrics::control + 4 + 8 : kHeader;
+    return open_ ? kHeader + kStatus + 5 * kRow + 2 + 3 * metrics::control + 8 + 8 : kHeader;
 }
 
 void StylePanel::paint (juce::Graphics& g)
@@ -203,5 +207,7 @@ void StylePanel::resized()
     generate_.setBounds (area.removeFromTop (metrics::control));
     area.removeFromTop (4);
     load_.setBounds (area.removeFromTop (metrics::control));
+    area.removeFromTop (4);
+    listening_.setBounds (area.removeFromTop (metrics::control));
 }
 }

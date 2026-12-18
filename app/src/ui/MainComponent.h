@@ -49,6 +49,8 @@ public:
     /** Builds a riff from the profile with the values of the style area and shows it like an imported tab. */
     void generateFromProfile();
     void setStyleGenerator (StyleGenerator);
+    /** Opens the blind listening test with the profile and the genre, signature and distance of the style area. */
+    void openListeningTest();
     /** Shows the check list of the imported tab. */
     void showIssues();
     void exportAs (ExportKind);

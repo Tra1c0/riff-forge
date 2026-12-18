@@ -59,6 +59,7 @@ MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings
     params_.onReloadPresets = [this] { reloadPresets(); };
     style_.onGenerate = [this] { generateFromProfile(); };
     style_.onChooseProfile = [this] { chooseProfile(); };
+    style_.onListeningTest = [this] { openListeningTest(); };
     style_.onHeightChanged = [this] { resized(); };
     addAndMakeVisible (topBar_);
     addAndMakeVisible (params_);
@@ -328,6 +329,49 @@ void MainComponent::generateFromProfile()
         run();
     else
         guardUnsaved (run);
+}
+
+void MainComponent::openListeningTest()
+{
+    const auto* profile = style_.profile();
+    if (profile == nullptr)
+        return showMessage (style_.statusText(), true);
+    const auto request = style_.request();
+    hoertest::Context c;
+    c.profile = *profile;       // a copy: the window may outlive a reload of the profile
+    c.genre = request.genre;
+    c.signature = request.signature;
+    c.distance = request.distance;
+    c.seed = session_.nextSeed();
+    c.generator = styleGenerator_;
+    c.resultsDir = hoertest::resultsDirFor (toPath (profileFile (settings_)));
+    auto* sequencer = &engine_.sequencer();
+    auto* settings = &settings_;
+    c.player.play = [sequencer] (std::shared_ptr<const riff::Performance> performance, int bpm)
+    {
+        // Same synth and volume for every trial: fixed levels, no drums, no click, two passes.
+        sequencer->stop();
+        sequencer->setLevels (0.8f, 0.0f, 0.0f, 0.8f);
+        sequencer->setGuitarSound ({});
+        sequencer->setLoop (false);
+        sequencer->setMetronome (false);
+        sequencer->setPerformance (std::move (performance));
+        sequencer->setTempo (bpm);
+        sequencer->play();
+    };
+    c.player.playing = [sequencer] { return sequencer->isPlaying(); };
+    c.player.stop = [safe = SafePointer<MainComponent> (this), sequencer, settings]
+    {
+        // Gives the sequencer back to the main window.
+        sequencer->stop();
+        if (safe == nullptr)
+            return;
+        applySound (*settings, *sequencer);
+        sequencer->setLoop (settings->loop);
+        sequencer->setMetronome (settings->metronome);
+        safe->feedSequencer();
+    };
+    dialogs_->showListeningTest (std::move (c));
 }
 
 void MainComponent::showIssues()

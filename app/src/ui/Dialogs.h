@@ -1,6 +1,7 @@
 #pragma once
 
 #include "audio/AudioEngine.h"
+#include "state/ListeningTest.h"
 #include "state/Settings.h"
 #include "riffimport/Songsterr.h"
 
@@ -31,6 +32,8 @@ public:
     virtual void showIssues (const juce::String& title, const std::vector<riff::import::Issue>&, std::function<void (int bar)> onShowBar) = 0;
     /** onChange after every moved control. */
     virtual void showAudioSettings (AudioEngine&, AppSettings&, std::function<void()> onChange) = 0;
+    /** The blind listening test in its own window. */
+    virtual void showListeningTest (hoertest::Context) = 0;
 };
 
 /** Real windows, centred on parent. */
@@ -47,6 +50,9 @@ std::unique_ptr<juce::AlertWindow> makeMessageBox (const juce::String& title, co
 
 /** Content of the check list window: a summary line and one row per issue. */
 std::unique_ptr<juce::Component> makeIssueList (const std::vector<riff::import::Issue>&, std::function<void (int bar)> onShowBar);
+
+/** Content of the listening test window. */
+std::unique_ptr<juce::Component> makeListeningTest (hoertest::Context);
 
 /** Content of the audio window: device selection, four levels, guitar sound. */
 std::unique_ptr<juce::Component> makeAudioSettings (AudioEngine&, AppSettings&, std::function<void()> onChange);

@@ -1,5 +1,7 @@
 #include "ui/Dialogs.h"
 
+#include "ui/ListeningTestView.h"
+
 #include "state/TabImport.h"
 #include "ui/TopBar.h"
 #include "ui/Widgets.h"
@@ -251,6 +253,19 @@ public:
         o.launchAsync();
     }
 
+    void showListeningTest (hoertest::Context context) override
+    {
+        juce::DialogWindow::LaunchOptions o;
+        o.dialogTitle = de ("Blinder Hörtest");
+        o.dialogBackgroundColour = parent_ != nullptr ? Look::of (*parent_).panel : Style {}.panel;
+        o.content.setOwned (makeListeningTest (std::move (context)).release());
+        o.componentToCentreAround = parent_;
+        o.escapeKeyTriggersCloseButton = false;     // a stray Escape must not throw the ratings away
+        o.useNativeTitleBar = true;
+        o.resizable = false;
+        o.launchAsync();
+    }
+
 private:
     static void show (std::unique_ptr<juce::AlertWindow> window, std::function<void (int)> done)
     {
@@ -283,6 +298,11 @@ std::unique_ptr<juce::AlertWindow> makeMessageBox (const juce::String& title, co
 std::unique_ptr<juce::Component> makeIssueList (const std::vector<riff::import::Issue>& issues, std::function<void (int bar)> onShowBar)
 {
     return std::make_unique<IssueList> (issues, std::move (onShowBar));
+}
+
+std::unique_ptr<juce::Component> makeListeningTest (hoertest::Context context)
+{
+    return std::make_unique<ListeningTestView> (std::move (context));
 }
 
 std::unique_ptr<juce::Component> makeAudioSettings (AudioEngine& engine, AppSettings& settings, std::function<void()> onChange)

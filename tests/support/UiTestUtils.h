@@ -117,6 +117,13 @@ struct FakeDialogs : riffapp::Dialogs
         shownIssues = issues;
     }
     void showAudioSettings (riffapp::AudioEngine&, riffapp::AppSettings&, std::function<void()>) override { ++audioShown; }
+    void showListeningTest (riffapp::hoertest::Context c) override
+    {
+        ++listeningShown;
+        lastTest = std::move (c);
+    }
+    int listeningShown = 0;
+    riffapp::hoertest::Context lastTest;
 };
 
 inline juce::MouseEvent mouseAt (juce::Component& c, juce::Point<float> p, int buttons = juce::ModifierKeys::leftButtonModifier)
