@@ -55,7 +55,8 @@ juce::StringArray stringNames (const riff::Instrument& inst)
 }
 }
 
-TabView::TabView (Session& session, AudioEngine& engine) : session_ (session), engine_ (engine), canvas_ (*this)
+TabView::TabView (Session& session, AudioEngine& engine)
+    : session_ (session), engine_ (engine), canvas_ (*this), issues_ ("issues", de ("Prüfliste"), AppButton::Kind::Secondary)
 {
     setComponentID ("tabView");
     canvas_.setTitle ("Tabulatur");
@@ -63,6 +64,9 @@ TabView::TabView (Session& session, AudioEngine& engine) : session_ (session), e
     view_.setScrollBarsShown (true, true);
     view_.setWantsKeyboardFocus (false);
     addAndMakeVisible (view_);
+    issues_.setTooltip (de ("Zeigt, welche Stellen des Imports nachzuprüfen sind."));
+    issues_.onClick = [this] { if (onShowIssues) onShowIssues(); };
+    addChildComponent (issues_);
     session_.addListener (this);
     rebuild();
     startTimerHz (60);
@@ -121,6 +125,11 @@ void TabView::rebuild()
 
 void TabView::placeBarButtons()
 {
+    if (session_.importedRiff())                // nothing to regenerate bar by bar: leave the headers clean
+    {
+        barButtons_.clear();
+        return;
+    }
     const bool on = session_.canRegenerateBar();
     const bool polymeter = session_.hasRiff() && ! session_.result().layers.rhythm.cycleStarts.empty();
     const auto tip = on ? de ("Nur diesen Takt neu erzeugen")
@@ -273,7 +282,9 @@ juce::String TabView::headline() const
     const auto& r = session_.result();
     const auto dot = de (" · ");
     juce::String text;
-    if (const auto* p = session_.preset())
+    if (session_.importedRiff())
+        text << (session_.importTitle().empty() ? de ("Importierter Tab") : juce::String::fromUTF8 (session_.importTitle().c_str())) << dot;
+    else if (const auto* p = session_.preset())
         text << juce::String::fromUTF8 (p->name.c_str()) << dot;
     text << (int) r.riff.bars.size() << (r.riff.bars.size() == 1 ? " Takt" : " Takte");
     if (! session_.legacyRiff())
@@ -312,7 +323,17 @@ void TabView::resized()
     area.removeFromTop (metrics::panelHeader + (session_.legacyRiff() ? kBand : 0));
     area.removeFromBottom (kFooter);
     view_.setBounds (area);
+    placeIssuesButton();
     rebuild();
+}
+
+void TabView::placeIssuesButton()
+{
+    issues_.setVisible (session_.importedRiff());
+    if (! session_.importedRiff())
+        return;
+    const int w = issues_.idealWidth();
+    issues_.setBounds (getWidth() - metrics::margin - w, metrics::panelHeader + (kBand - metrics::control + 4) / 2, w, metrics::control - 4);
 }
 
 void TabView::paint (juce::Graphics& g)
@@ -343,8 +364,17 @@ void TabView::paint (juce::Graphics& g)
         band.removeFromLeft (metrics::gap);
         g.setColour (s.text);
         g.setFont (s.label());
-        g.drawText (de ("Diese Datei stammt von einem anderen Programmstand. „Neu erzeugen“ ersetzt das gespeicherte Riff."), band,
-                    juce::Justification::centredLeft, true);
+        if (session_.importedRiff())
+        {
+            band.removeFromRight (issues_.getWidth() + metrics::gap);
+            const auto n = (int) session_.importIssues().size();
+            g.drawText (de ("Importierter Tab, ") + (n == 0 ? de ("nichts zu prüfen.") : juce::String (n) + (n == 1 ? de (" Stelle zu prüfen.") : de (" Stellen zu prüfen.")))
+                            + de (" „Neu erzeugen“ ersetzt ihn."),
+                        band, juce::Justification::centredLeft, true);
+        }
+        else
+            g.drawText (de ("Diese Datei stammt von einem anderen Programmstand. „Neu erzeugen“ ersetzt das gespeicherte Riff."), band,
+                        juce::Justification::centredLeft, true);
     }
 
     auto foot = area.removeFromBottom (kFooter);
@@ -356,7 +386,8 @@ void TabView::paint (juce::Graphics& g)
     if (! session_.hasRiff())
         return;
     if (session_.legacyRiff())
-        return g.drawText (de ("Nur ansehen und abspielen: Dieses Riff lässt sich nicht bearbeiten."), foot, juce::Justification::centredLeft, true);
+        return g.drawText (session_.importedRiff() ? de ("Nur ansehen und abspielen: Ein importierter Tab lässt sich hier nicht bearbeiten.")
+                                                   : de ("Nur ansehen und abspielen: Dieses Riff lässt sich nicht bearbeiten."), foot, juce::Justification::centredLeft, true);
     if (selected_ < 0)
         return g.drawText (session_.request().mode == riff::Mode::RhythmOnly ? de ("Nur Rhythmus: Anschläge ohne Bundzahlen. Für Töne „Gekoppelt“ wählen.") : de ("Eine Bundzahl anklicken, um den Ton zu ändern."), foot, juce::Justification::centredLeft, true);
 

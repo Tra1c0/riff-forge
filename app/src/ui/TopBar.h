@@ -20,7 +20,7 @@ public:
     std::function<void (const std::string& presetId)> onSelectPreset;
     std::function<void (riff::Mode)> onMode;
     std::function<void (std::uint64_t rhythm, std::uint64_t pitch)> onSeeds;
-    std::function<void()> onRegenerate, onOpen, onSave, onSaveAs, onAudioSettings;
+    std::function<void()> onRegenerate, onOpen, onImport, onSave, onSaveAs, onAudioSettings;
 
     /** Takes over the state of the session and of the sequencer. */
     void refresh();
@@ -47,7 +47,7 @@ private:
     std::vector<std::string> presetIds_;
     AppButton modeRhythm_, modePitch_, modeCoupled_;
     Field seedRhythm_, seedPitch_, bpm_;
-    AppButton open_, save_, audio_;
+    AppButton open_, import_, save_, audio_;
     AppButton regenerate_, lockRhythm_, lockPitch_, rewind_, play_, loop_, metronome_;
     AppSlider volume_;
     juce::Rectangle<int> modeFrame_, volumeIcon_;

@@ -1,5 +1,6 @@
 #include "ui/Dialogs.h"
 
+#include "state/TabImport.h"
 #include "ui/TopBar.h"
 #include "ui/Widgets.h"
 
@@ -103,6 +104,88 @@ private:
     juce::OwnedArray<Row> rows_;
 };
 
+class IssueList : public juce::Component, private juce::ListBoxModel
+{
+public:
+    IssueList (std::vector<riff::import::Issue> issues, std::function<void (int)> onShowBar)
+        : issues_ (std::move (issues)), onShowBar_ (std::move (onShowBar))
+    {
+        setComponentID ("issueList");
+        summary_.setText (issues_.empty() ? de ("Nichts zu prüfen.")
+                                          : juce::String ((int) issues_.size()) + (issues_.size() == 1 ? de (" Stelle zu prüfen. Ein Klick zeigt den Takt.")
+                                                                                                    : de (" Stellen zu prüfen. Ein Klick zeigt den Takt.")));
+        summary_.setTone (issues_.empty() ? TextLabel::Tone::Primary : TextLabel::Tone::Secondary);
+        addAndMakeVisible (summary_);
+        list_.setComponentID ("issueRows");
+        list_.setModel (this);
+        list_.setRowHeight (28);
+        list_.setTitle (de ("Prüfliste"));
+        addAndMakeVisible (list_);
+        list_.setVisible (! issues_.empty());
+        setSize (640, 440);
+    }
+
+    ~IssueList() override { list_.setModel (nullptr); }
+
+    void paint (juce::Graphics& g) override { g.fillAll (Look::of (*this).panel); }
+
+    void resized() override
+    {
+        auto area = getLocalBounds().reduced (metrics::margin);
+        summary_.setBounds (area.removeFromTop (24));
+        area.removeFromTop (metrics::gap);
+        list_.setBounds (area);
+    }
+
+    int getNumRows() override { return (int) issues_.size(); }
+
+    void paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool selected) override
+    {
+        if (row < 0 || row >= (int) issues_.size())
+            return;
+        const auto& s = Look::of (*this);
+        const auto& i = issues_[(std::size_t) row];
+        if (selected)
+        {
+            g.setColour (s.accentSoft);
+            g.fillRect (0, 0, width, height);
+        }
+        g.setColour (s.line);
+        g.fillRect (0, height - 1, width, 1);
+        auto area = juce::Rectangle<int> (0, 0, width, height).reduced (metrics::gap, 0);
+        g.setFont (s.label (true));
+        g.setColour (s.text);
+        g.drawText (i.bar > 0 ? de ("Takt ") + juce::String (i.bar) : juce::String (de ("Datei")), area.removeFromLeft (72),
+                    juce::Justification::centredLeft, false);
+        g.setFont (s.label());
+        g.setColour (s.textSecondary);
+        g.drawText (i.string > 0 ? de ("Saite ") + juce::String (i.string) : juce::String(), area.removeFromLeft (64),
+                    juce::Justification::centredLeft, false);
+        g.setColour (s.text);
+        g.drawText (juce::String::fromUTF8 (i.message.c_str()), area, juce::Justification::centredLeft, true);
+    }
+
+    void selectedRowsChanged (int row) override { show (row); }
+    void listBoxItemClicked (int row, const juce::MouseEvent&) override { show (row); }
+
+    void show (int row)
+    {
+        if (row >= 0 && row < (int) issues_.size() && issues_[(std::size_t) row].bar > 0 && onShowBar_)
+            onShowBar_ (issues_[(std::size_t) row].bar);
+    }
+
+    juce::String getNameForRow (int row) override
+    {
+        return row >= 0 && row < (int) issues_.size() ? juce::String::fromUTF8 (issueText (issues_[(std::size_t) row]).c_str()) : juce::String();
+    }
+
+private:
+    std::vector<riff::import::Issue> issues_;
+    std::function<void (int)> onShowBar_;
+    TextLabel summary_ { {}, TextLabel::Tone::Secondary };
+    juce::ListBox list_;
+};
+
 class WindowDialogs : public Dialogs
 {
 public:
@@ -138,6 +221,19 @@ public:
                 juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
                     | juce::FileBrowserComponent::warnAboutOverwriting,
                 std::move (done));
+    }
+
+    void showIssues (const juce::String& title, const std::vector<riff::import::Issue>& issues, std::function<void (int)> onShowBar) override
+    {
+        juce::DialogWindow::LaunchOptions o;
+        o.dialogTitle = title;
+        o.dialogBackgroundColour = parent_ != nullptr ? Look::of (*parent_).panel : Style {}.panel;
+        o.content.setOwned (makeIssueList (issues, std::move (onShowBar)).release());
+        o.componentToCentreAround = parent_;
+        o.escapeKeyTriggersCloseButton = true;
+        o.useNativeTitleBar = true;
+        o.resizable = true;
+        o.launchAsync();
     }
 
     void showAudioSettings (AudioEngine& engine, AppSettings& settings, std::function<void()> onChange) override
@@ -182,6 +278,11 @@ std::unique_ptr<juce::AlertWindow> makeMessageBox (const juce::String& title, co
         w->addButton (buttons[i].text, buttons[i].result, i == 0 ? juce::KeyPress (juce::KeyPress::returnKey) : juce::KeyPress(),
                       i + 1 == buttons.size() ? juce::KeyPress (juce::KeyPress::escapeKey) : juce::KeyPress());
     return w;
+}
+
+std::unique_ptr<juce::Component> makeIssueList (const std::vector<riff::import::Issue>& issues, std::function<void (int bar)> onShowBar)
+{
+    return std::make_unique<IssueList> (issues, std::move (onShowBar));
 }
 
 std::unique_ptr<juce::Component> makeAudioSettings (AudioEngine& engine, AppSettings& settings, std::function<void()> onChange)

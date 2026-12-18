@@ -18,6 +18,8 @@ public:
 
     /** The owner decides whether to ask before hand edits get lost. */
     std::function<void (int bar)> onRegenerateBar;
+    /** The "Prüfliste" button in the band of an imported tab. */
+    std::function<void()> onShowIssues;
 
     int selectedEvent() const { return selected_; }
     void selectEvent (int);
@@ -58,6 +60,7 @@ private:
     void timerCallback() override { updatePlayhead(); }
     void rebuild();
     void placeBarButtons();
+    void placeIssuesButton();
     void describe();
     void edit (riff::EditKind, int value = 0);
     void revealSystem (const TabSystem&);
@@ -73,5 +76,6 @@ private:
     juce::Viewport view_;
     Canvas canvas_;
     juce::OwnedArray<AppButton> barButtons_;
+    AppButton issues_;
 };
 }

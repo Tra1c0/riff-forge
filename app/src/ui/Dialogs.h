@@ -2,6 +2,7 @@
 
 #include "audio/AudioEngine.h"
 #include "state/Settings.h"
+#include "riffimport/Songsterr.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -25,6 +26,9 @@ public:
                                    std::function<void (juce::File)>) = 0;
     virtual void chooseFileToSave (const juce::String& title, const juce::File& suggestion, const juce::String& pattern,
                                    std::function<void (juce::File)>) = 0;
+    /** The check list of an imported tab, in a window that stays open beside the main window. A click on a line
+        calls onShowBar with its bar (1-based, only for lines that name one). */
+    virtual void showIssues (const juce::String& title, const std::vector<riff::import::Issue>&, std::function<void (int bar)> onShowBar) = 0;
     /** onChange after every moved control. */
     virtual void showAudioSettings (AudioEngine&, AppSettings&, std::function<void()> onChange) = 0;
 };
@@ -40,6 +44,9 @@ struct DialogButton
 /** Message box in the look of the app; the last button also answers to Escape, the first to Return. */
 std::unique_ptr<juce::AlertWindow> makeMessageBox (const juce::String& title, const juce::String& text, const std::vector<DialogButton>&,
                                                    juce::Component* parent);
+
+/** Content of the check list window: a summary line and one row per issue. */
+std::unique_ptr<juce::Component> makeIssueList (const std::vector<riff::import::Issue>&, std::function<void (int bar)> onShowBar);
 
 /** Content of the audio window: device selection, four levels, guitar sound. */
 std::unique_ptr<juce::Component> makeAudioSettings (AudioEngine&, AppSettings&, std::function<void()> onChange);

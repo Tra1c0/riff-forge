@@ -48,7 +48,7 @@ struct Style
 };
 
 enum class Icon { None, Open, Save, Sliders, LockOpen, LockClosed, Rewind, Play, Stop, Loop, Metronome, Volume, Undo, Redo,
-                  Export, Grip, ChevronDown, ChevronRight, Search, Warning, Info };
+                  Export, Import, Grip, ChevronDown, ChevronRight, Search, Warning, Info };
 
 class AppButton;
 

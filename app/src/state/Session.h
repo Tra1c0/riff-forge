@@ -15,6 +15,7 @@
 #include "riffcore/Performance.h"
 #include "riffcore/Preset.h"
 #include "riffcore/Recipe.h"
+#include "riffimport/Songsterr.h"
 
 namespace riffapp
 {
@@ -47,7 +48,16 @@ public:
     const riff::Request& request() const;      // request after all steps
     const riff::Result& result() const;
     bool hasRiff() const;
+    /** True for a riff of another program version and for an imported tab: shown, played and exported, not generated. */
     bool legacyRiff() const;
+    /** True if the shown riff comes from an imported tab (implies legacyRiff). */
+    bool importedRiff() const;
+    /** Title and check list of the imported tab; empty without one. */
+    const std::string& importTitle() const;
+    const std::vector<riff::import::Issue>& importIssues() const;
+
+    /** Makes the song the shown riff. One undo step; needs a loaded preset and a riff with bars. False otherwise. */
+    bool importSong (riff::import::Song);
 
     void setMode (riff::Mode);
     /** path in JSON dot notation ("global.bpm"); false and no change for unknown path or wrong type. */
@@ -94,17 +104,22 @@ private:
         bool legacy = false;
         std::optional<riff::Riff> legacyRiff;
         int legacyEngine = riff::kEngineVersion;
+        int importId = 0;
+        std::string importTitle;
+        std::vector<riff::import::Issue> importIssues;
     };
     struct SavedMark
     {
         riff::Recipe recipe;
         std::string presetId;
         bool legacy = false;
+        int importId = 0;
         bool operator== (const SavedMark&) const = default;
     };
 
     Snapshot snapshot() const;
     void restore (const Snapshot&);
+    void forgetImport();
     void pushUndo();
     /** Replays the recipe and refreshes request, result and notices. */
     void recompute();
@@ -125,6 +140,10 @@ private:
     bool legacy_ = false;
     std::optional<riff::Riff> legacyRiff_;
     int legacyEngine_ = riff::kEngineVersion;
+    int importId_ = 0;                          // 0 = the riff is not imported; counts imports so that a new one is a change
+    int importCounter_ = 0;
+    std::string importTitle_;
+    std::vector<riff::import::Issue> importIssues_;
     bool rhythmLock_ = false, pitchLock_ = false;
     std::vector<Snapshot> undo_, redo_;
     std::optional<SavedMark> saved_;

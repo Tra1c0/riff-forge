@@ -16,6 +16,8 @@ enum class ExportKind { Midi, MusicXml, AsciiTab };
 bool saveProjectTo (Session&, const juce::File&, juce::String& error);
 /** The file is not trusted: anything unreadable is refused. */
 bool openProjectFrom (Session&, const juce::File&, juce::String& error);
+/** Reads a Songsterr PDF export or a .rifftext file and makes it the riff of the session. The file is not trusted. */
+bool importTabFrom (Session&, const juce::File&, juce::String& error);
 bool exportTo (const Session&, ExportKind, const juce::File&, juce::String& error);
 
 /** "thrash-1-1": preset, seed of the rhythm, seed of the pitches. Safe as a file name. */

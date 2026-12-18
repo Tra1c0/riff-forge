@@ -22,7 +22,8 @@ TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)
       modeRhythm_ ("modeRhythm", "Rhythmus", Kind::Segment), modePitch_ ("modePitch", de ("Töne"), Kind::Segment),
       modeCoupled_ ("modeCoupled", "Gekoppelt", Kind::Segment),
       seedRhythm_ ("seedRhythm", false), seedPitch_ ("seedPitch", false), bpm_ ("bpm"),
-      open_ ("open", de ("Öffnen"), Kind::Ghost, Icon::Open), save_ ("save", "Speichern", Kind::Ghost, Icon::Save),
+      open_ ("open", de ("Öffnen"), Kind::Ghost, Icon::Open), import_ ("import", de ("Tab importieren"), Kind::Ghost, Icon::Import),
+      save_ ("save", "Speichern", Kind::Ghost, Icon::Save),
       audio_ ("audio", "Audio", Kind::Ghost, Icon::Sliders),
       regenerate_ ("regenerate", "Neu erzeugen", Kind::Primary),
       lockRhythm_ ("lockRhythm", "Rhythmus sperren", Kind::Toggle, Icon::LockOpen),
@@ -75,6 +76,9 @@ TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)
     audio_.setTitle ("Audio");
     open_.setTooltip (de ("Gespeichertes Projekt öffnen (Strg+O)"));
     open_.onClick = calls (onOpen);
+    import_.setTitle (de ("Tab importieren"));
+    import_.setTooltip (de ("Tabulatur aus einem Songsterr-PDF oder einer .rifftext-Datei laden (Strg+I)"));
+    import_.onClick = calls (onImport);
     save_.setTooltip (de ("Projekt speichern (Strg+S). Unter neuem Namen: Rechtsklick oder Strg+Umschalt+S."));
     save_.onClick = calls (onSave);
     save_.addMouseListener (this, false);
@@ -130,14 +134,14 @@ TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)
 
     for (auto* c : std::initializer_list<juce::Component*> {
              &presetLabel_, &preset_, &modeLabel_, &modeRhythm_, &modePitch_, &modeCoupled_, &seedRhythmLabel_, &seedRhythm_,
-             &seedPitchLabel_, &seedPitch_, &open_, &save_, &audio_, &regenerate_, &lockRhythm_, &lockPitch_, &rewind_, &play_,
+             &seedPitchLabel_, &seedPitch_, &open_, &import_, &save_, &audio_, &regenerate_, &lockRhythm_, &lockPitch_, &rewind_, &play_,
              &loop_, &bpmLabel_, &bpm_, &metronome_, &volume_ })
         addAndMakeVisible (c);
     // Tab walks the rows from left to right. Without this JUCE sorts by the top edge, and the shorter
     // segment buttons would come after the fields next to them.
     int order = 0;
     for (auto* c : std::initializer_list<juce::Component*> {
-             &preset_, &modeRhythm_, &modePitch_, &modeCoupled_, &seedRhythm_, &seedPitch_, &open_, &save_, &audio_, &regenerate_,
+             &preset_, &modeRhythm_, &modePitch_, &modeCoupled_, &seedRhythm_, &seedPitch_, &open_, &import_, &save_, &audio_, &regenerate_,
              &lockRhythm_, &lockPitch_, &rewind_, &play_, &loop_, &bpm_, &metronome_, &volume_ })
         c->setExplicitFocusOrder (++order);
 
@@ -230,6 +234,7 @@ void TopBar::refresh()
     seedPitch_.show (hasRiff ? juce::String (session_.request().seeds.pitch) : juce::String());
     bpm_.show (hasRiff ? juce::String (session_.result().riff.bpm) : juce::String());
     open_.setEnabled (! ids.empty());
+    import_.setEnabled (! ids.empty());
     save_.setEnabled (hasRiff);
 
     const bool rl = session_.rhythmLocked(), pl = session_.pitchLocked();
@@ -293,6 +298,7 @@ void TopBar::resized()
     for (const bool withText : { true, false })
     {
         open_.setButtonText (withText ? de ("Öffnen") : juce::String());
+        import_.setButtonText (withText ? de ("Tab importieren") : juce::String());
         save_.setButtonText (withText ? juce::String ("Speichern") : juce::String());
         audio_.setButtonText (withText ? juce::String ("Audio") : juce::String());
         layoutRows();
@@ -321,6 +327,7 @@ void TopBar::layoutRows()
     auto row = area.removeFromTop (topRow);
     placeRight (row, audio_, audio_.idealWidth(), control, 0);
     placeRight (row, save_, save_.idealWidth(), control, 0);
+    placeRight (row, import_, import_.idealWidth(), control, 0);
     placeRight (row, open_, open_.idealWidth(), control, gap);
     place (row, presetLabel_, presetLabel_.idealWidth(), control, gap);
     // As wide as the longest preset name needs, so no name is cut off.
