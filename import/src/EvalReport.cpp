@@ -12,6 +12,9 @@ namespace
 {
 std::string fmt (double v, int digits)
 {
+    // -1 marks "not measured" (no held-back songs, one band only): show a dash instead of a number.
+    if (v < 0)
+        return "-";
     char buf[64];
     std::snprintf (buf, sizeof (buf), "%.*f", digits, v);
     return buf;
@@ -31,7 +34,14 @@ std::string pad (std::string s, std::size_t width)
     return s;
 }
 
-std::string padLeft (const std::string& s, std::size_t width) { return s.size() < width ? std::string (width - s.size(), ' ') + s : s; }
+std::string padLeft (const std::string& s, std::size_t width)
+{
+    std::size_t len = 0;
+    for (unsigned char c : s)
+        if ((c & 0xC0) != 0x80)
+            ++len;
+    return len < width ? std::string (width - len, ' ') + s : s;
+}
 
 nlohmann::json toJson (const BandEval& b)
 {
@@ -72,18 +82,18 @@ std::string evalReportText (const EvalReport& report, const EvalSettings& settin
         auto features = b.features;
         std::stable_sort (features.begin(), features.end(), [] (const FeatureCompare& x, const FeatureCompare& y)
                           { return x.overlapTraining - x.overlapGenerated > y.overlapTraining - y.overlapGenerated; });
-        o << "Merkmale (größte Lücke zuerst)\n" << pad ("  Merkmal", 28) << padLeft ("Überl. erz.", 12) << padLeft ("Überl. Tr.", 12)
+        o << "Merkmale (größte Lücke zuerst)\n" << pad ("  Merkmal", 42) << padLeft ("Überl. erz.", 12) << padLeft ("Überl. Tr.", 12)
           << padLeft ("KL erz.", 10) << padLeft ("KL Tr.", 10) << "\n";
         for (const auto& f : features)
-            o << pad ("  " + f.name, 28) << padLeft (fmt (f.overlapGenerated, 2), 12) << padLeft (fmt (f.overlapTraining, 2), 12)
+            o << pad ("  " + f.name, 42) << padLeft (fmt (f.overlapGenerated, 2), 12) << padLeft (fmt (f.overlapTraining, 2), 12)
               << padLeft (fmt (f.klGenerated, 2), 10) << padLeft (fmt (f.klTraining, 2), 10) << "\n";
 
         auto groups = b.groups;
         std::stable_sort (groups.begin(), groups.end(), [] (const GroupCompare& x, const GroupCompare& y)
                           { return x.jsGenerated - x.jsTraining > y.jsGenerated - y.jsTraining; });
-        o << "\nGruppen (größte Abweichung zuerst)\n" << pad ("  Gruppe", 28) << padLeft ("JS erz.", 12) << padLeft ("JS Tr.", 12) << "\n";
+        o << "\nGruppen (größte Abweichung zuerst)\n" << pad ("  Gruppe", 42) << padLeft ("JS erz.", 12) << padLeft ("JS Tr.", 12) << "\n";
         for (const auto& g : groups)
-            o << pad ("  " + g.group, 28) << padLeft (fmt (g.jsGenerated, 3), 12) << padLeft (fmt (g.jsTraining, 3), 12) << "\n";
+            o << pad ("  " + g.group, 42) << padLeft (fmt (g.jsGenerated, 3), 12) << padLeft (fmt (g.jsTraining, 3), 12) << "\n";
 
         o << "\nMittelwerte: Überlappung erzeugt " << fmt (b.meanOverlapGenerated, 2) << " / Training " << fmt (b.meanOverlapTraining, 2)
           << ", JS erzeugt " << fmt (b.meanJsGenerated, 3) << " / Training " << fmt (b.meanJsTraining, 3) << "\n";

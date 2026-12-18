@@ -239,7 +239,11 @@ int runEvaluate (const std::vector<std::string>& args)
     for (const auto& b : report.bands)
     {
         std::cout << b.genre << " / " << b.band << ": " << b.generatedRiffs << " erzeugt, Überlappung " << std::fixed << std::setprecision (2)
-                  << b.meanOverlapGenerated << " (Training " << b.meanOverlapTraining << ")";
+                  << b.meanOverlapGenerated;
+        if (b.meanOverlapTraining >= 0)
+            std::cout << " (Training " << b.meanOverlapTraining << ")";
+        else
+            std::cout << " (ohne Maßstab)";
         if (b.generatedAttributed >= 0)
             std::cout << ", Zuordnung " << std::setprecision (0) << b.generatedAttributed * 100 << " % (Zufall " << b.chance * 100 << " %)";
         std::cout << "\n";
