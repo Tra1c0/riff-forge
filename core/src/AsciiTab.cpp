@@ -56,6 +56,7 @@ char prefixOf (std::uint16_t a)
     if ((a & PullOff) != 0) return 'p';
     if ((a & SlideIn) != 0) return '/';
     if ((a & Tap) != 0) return 't';
+    if ((a & Harmonic) != 0) return '<';
     return 0;
 }
 
@@ -63,6 +64,7 @@ char suffixOf (std::uint16_t a)
 {
     if ((a & Bend) != 0) return 'b';
     if ((a & Pinch) != 0) return '*';
+    if ((a & Harmonic) != 0) return '>';
     return 0;
 }
 

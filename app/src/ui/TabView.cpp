@@ -602,7 +602,7 @@ void TabView::Canvas::paintNumbers (juce::Graphics& g, const TabSystem& sys) con
             head.addTriangle (x + 2.5f, c.y - 7, x + 7.5f, c.y - 7, x + 5, c.y - 11);
             g.fillPath (head);
         }
-        if ((artic & riff::Pinch) != 0)
+        if ((artic & (riff::Pinch | riff::Harmonic)) != 0)
         {
             juce::Path d;
             const float rx = f.bounds.getWidth() / 2 + 4, ry = 9;

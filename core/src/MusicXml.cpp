@@ -256,6 +256,7 @@ std::string toMusicXml (const Riff& riff, const MusicXmlOptions& options)
                             if ((ev->artic & Bend) != 0)
                                 nt << "            <bend>\n              <bend-alter>1</bend-alter>\n            </bend>\n";
                             if ((ev->artic & Pinch) != 0) nt << "            <harmonic>\n              <artificial/>\n            </harmonic>\n";
+                            else if ((ev->artic & Harmonic) != 0) nt << "            <harmonic>\n              <natural/>\n            </harmonic>\n";
                         }
                     }
                     nt << "          </technical>\n";

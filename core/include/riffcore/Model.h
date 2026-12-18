@@ -14,7 +14,8 @@ namespace riff
 {
 /** Articulation flags of an event, combined bitwise. */
 enum Artic : std::uint16_t { ArticNone = 0, PalmMute = 1, Accent = 2, Staccato = 4, Dead = 8, SlideIn = 16,
-                             HammerOn = 32, PullOff = 64, Bend = 128, Pinch = 256, Tap = 512, LetRing = 1024 };
+                             HammerOn = 32, PullOff = 64, Bend = 128, Pinch = 256, Tap = 512, LetRing = 1024,
+                             Harmonic = 2048 };
 
 enum class Stroke : std::uint8_t { None, Down, Up };
 

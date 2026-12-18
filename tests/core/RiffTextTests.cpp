@@ -92,10 +92,10 @@ TEST_CASE ("rifftext several bars on one line and drum velocity", "[rifftext]")
 TEST_CASE ("rifftext marks and strokes", "[rifftext]")
 {
     std::vector<RiffTextError> errors;
-    const auto r = parse (kHead + "4/4 | 4:6/0m>.xshpb*tld 4:5/3u 4:x> 4:r |\n", errors);
+    const auto r = parse (kHead + "4/4 | 4:6/0m>.xshpb*tlod 4:5/3u 4:x> 4:r |\n", errors);
     REQUIRE (errors.empty());
     REQUIRE (r.has_value());
-    const std::uint16_t all = PalmMute | Accent | Staccato | Dead | SlideIn | HammerOn | PullOff | Bend | Pinch | Tap | LetRing;
+    const std::uint16_t all = PalmMute | Accent | Staccato | Dead | SlideIn | HammerOn | PullOff | Bend | Pinch | Tap | LetRing | Harmonic;
     REQUIRE (r->events[0].artic == all);
     REQUIRE (r->events[0].stroke == Stroke::Down);
     REQUIRE (r->events[1].stroke == Stroke::Up);

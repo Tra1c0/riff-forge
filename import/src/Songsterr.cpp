@@ -229,12 +229,24 @@ bool isNumber (const std::string& s)
 // ---------------------------------------------------------------------------
 // Page primitives
 
+/** A small square stood on its tip: every corner sits in the middle of a side of its box. */
+bool isDiamond (const pdf::Subpath& sp, const Box& b)
+{
+    if (sp.points.size() < 4 || sp.points.size() > 5 || b.w() < 2 || b.w() > 7 || std::abs (b.w() - b.h()) > 1)
+        return false;
+    return std::all_of (sp.points.begin(), sp.points.end(), [&] (const pdf::Point& q) {
+        return std::abs (q.x - b.cx()) < 0.4 || std::abs (q.y - b.cy()) < 0.4;
+    });
+}
+
 struct Prims
 {
     std::vector<HLine> h;
     std::vector<VLine> v;
     std::vector<Box> rects;         // filled, straight, wider than tall: beams, dashes
     std::vector<Glyph> glyphs;      // filled with curves, holes merged in
+    std::vector<Box> diamonds;      // harmonic marks, outlined or filled
+    std::vector<Box> accents;       // ">" drawn as an open stroke of three points
     std::vector<Word> words;
 };
 
@@ -247,6 +259,11 @@ Prims collect (const pdf::Page& page)
         {
             const auto b = boxOf (sp);
             const bool curved = std::find (sp.control.begin(), sp.control.end(), true) != sp.control.end();
+            if (! curved && isDiamond (sp, b))
+                p.diamonds.push_back (b);
+            if (s.paint == pdf::Paint::Stroke && sp.points.size() == 3 && ! curved && b.w() > 3 && b.w() < 9 && b.h() > 2 && b.h() < 6
+                && std::abs (sp.points[0].x - sp.points[2].x) < 0.3 && sp.points[1].x > sp.points[0].x + 3)
+                p.accents.push_back (b);
             if (s.paint == pdf::Paint::Stroke)
             {
                 for (std::size_t i = 0; i + 1 < sp.points.size(); ++i)
@@ -442,6 +459,7 @@ struct Beat
     bool dotted = false;
     int tuplet = 0;
     bool palmMute = false;
+    std::uint16_t artic = 0;        // techniques read from marks around the frets
 };
 
 struct StaffBar
@@ -593,6 +611,71 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 }
                 const bool clear = f.text.find ('?') == std::string::npos;
                 it->notes.push_back ({ f.line, f.text == "x" ? kDeadFret : clear ? std::stoi (f.text) : -1 });
+            }
+
+            // Techniques drawn on the string line: a diamond before the fret is a harmonic, a slanted
+            // bar running into the fret a slide.
+            const auto beatAt = [&] (double x) -> Beat* {
+                auto* bar = barAt (x);
+                if (bar == nullptr)
+                    return nullptr;
+                auto it = std::find_if (bar->beats.begin(), bar->beats.end(), [&] (const Beat& b) { return std::abs (b.x - x) < tolerance; });
+                return it == bar->beats.end() ? nullptr : &*it;
+            };
+            for (const auto& [x, f] : placed)
+            {
+                const double lineY = staff.lines[static_cast<std::size_t> (f.line)];
+                const double left = 2 * x - f.x;
+                auto* beat = beatAt (x);
+                if (beat == nullptr)
+                    continue;
+                for (const auto& d : prims.diamonds)
+                    if (std::abs (d.cy() - lineY) < gap * 0.35 && d.x1 < left + 0.5 && d.x1 > left - gap * 0.8)
+                        beat->artic |= Harmonic;
+                for (const auto& g : prims.glyphs)
+                    if (g.box.w() > gap * 1.2 && g.box.h() < gap * 0.6 && std::abs (g.box.cy() - lineY) < gap * 0.3
+                        && g.box.x1 < left + 0.5 && g.box.x1 > left - gap * 0.8)
+                        beat->artic |= SlideIn;
+            }
+
+            for (const auto& a : prims.accents)
+                if (a.cy() < staff.top() && a.cy() > staff.top() - gap * 4)
+                    for (auto& bar : bars)
+                        for (auto& beat : bar.beats)
+                            if (! beat.notes.empty() && std::abs (beat.x - a.cx()) < gap * 0.8)
+                                beat.artic |= Accent;
+
+            // Arcs from fret to fret on one string: a different fret after the first is a hammer-on
+            // (higher) or pull-off (lower). The same fret is a tie and stays as it is.
+            for (const auto& arc : prims.glyphs)
+            {
+                if (! arc.curved || arc.box.w() < gap * 1.0 || arc.box.h() < gap * 0.3 || arc.box.h() > gap * 1.0)
+                    continue;
+                for (std::size_t k = 0; k < staff.lines.size(); ++k)
+                {
+                    const double lineY = staff.lines[k];
+                    const bool over = lineY - arc.box.y1 > 0 && lineY - arc.box.y1 < gap * 0.8;
+                    const bool under = arc.box.y0 - lineY > 0 && arc.box.y0 - lineY < gap * 0.8;
+                    if (! over && ! under)
+                        continue;
+                    std::vector<std::pair<double, std::string>> run;
+                    for (const auto& [x, f] : placed)
+                        if (f.line == static_cast<int> (k) && x > arc.box.x0 - gap * 1.2 && x < arc.box.x1 + gap * 1.2)
+                            run.push_back ({ x, f.text });
+                    if (run.size() < 2 || ! isNumber (run.front().second) || run.front().first > arc.box.x0 + gap * 0.5)
+                        continue;
+                    std::sort (run.begin(), run.end());
+                    for (std::size_t i = 1; i < run.size(); ++i)
+                    {
+                        if (! isNumber (run[i].second) || ! isNumber (run[i - 1].second))
+                            continue;
+                        const int from = std::stoi (run[i - 1].second), to = std::stoi (run[i].second);
+                        auto* beat = beatAt (run[i].first);
+                        if (beat == nullptr || beat->tied || from == to || (beat->artic & SlideIn) != 0)
+                            continue;
+                        beat->artic |= to > from ? HammerOn : PullOff;
+                    }
+                }
             }
 
             // A stem without a fret above it is the hidden end of a tie: the note before rings on.
@@ -791,23 +874,56 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 if (w.y > staff.top() - gap * 1.2 && w.y < staff.top() + 0.5 && isNumber (w.text))
                     if (auto* bar = barAt (w.x0 + 1))
                         bar->printed = std::stoi (w.text);
-                if (w.y > staff.top() - gap * 3 && w.y < staff.top() && w.text.rfind ("P.", 0) == 0)
-                {
-                    double end = w.x1;
+                // Spans: the label, then a dashed line to where it ends.
+                const auto spanEnd = [&] (const Word& label) {
+                    double end = label.x1;
                     for (bool grew = true; grew;)
                     {
                         grew = false;
                         for (const auto& r : prims.rects)
-                            if (std::abs (r.cy() - (w.y - w.size * 0.3)) < w.size * 0.6 && r.x0 > end - 1 && r.x0 - end < gap * 1.5)
+                            if (std::abs (r.cy() - (label.y - label.size * 0.3)) < label.size * 0.6 && r.x0 > end - 1 && r.x0 - end < gap * 1.5)
                             {
                                 end = r.x1;
                                 grew = true;
                             }
                     }
+                    return end;
+                };
+                const bool aboveStaff = w.y > staff.top() - gap * 6 && w.y < staff.top();
+                const bool palmMuteLabel = w.text.size() >= 5 && w.text.compare (w.text.size() - 5, 5, "P. M.") == 0;
+                if (aboveStaff && (palmMuteLabel || w.text == "let ring"))
+                {
+                    const double end = spanEnd (w);
                     for (auto& bar : bars)
                         for (auto& beat : bar.beats)
                             if (beat.x >= w.x0 - tolerance && beat.x <= end + tolerance)
-                                beat.palmMute = true;
+                            {
+                                if (palmMuteLabel)
+                                    beat.palmMute = true;
+                                else
+                                    beat.artic |= LetRing;
+                            }
+                }
+                // "T" above a note: tapped. A bend amount ("full", "½", "1½") stands over the tip of the
+                // arrow rising from the note before it.
+                if (aboveStaff && w.text == "T")
+                    for (auto& bar : bars)
+                        for (auto& beat : bar.beats)
+                            if (! beat.notes.empty() && std::abs (beat.x - (w.x0 + w.x1) / 2) < gap * 0.8)
+                                beat.artic |= Tap;
+                const bool bendAmount = w.text == "full" || (w.text.find ("\xC2\xBD") != std::string::npos && w.text[0] != '-')
+                                        || ((w.text == "\xC2\xBC" || w.text == "\xC2\xBE"));
+                if (aboveStaff && bendAmount)
+                {
+                    Beat* best = nullptr;
+                    const double tip = (w.x0 + w.x1) / 2;
+                    for (auto& bar : bars)
+                        for (auto& beat : bar.beats)
+                            if (! beat.notes.empty() && beat.x < tip + gap * 0.3 && tip - beat.x < gap * 5
+                                && (best == nullptr || beat.x > best->x))
+                                best = &beat;
+                    if (best != nullptr)
+                        best->artic |= Bend;
                 }
                 if (bpm == 0 && w.text.find ('=') != std::string::npos)
                 {
@@ -977,6 +1093,7 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                     e.duration = d;
                     if (b->palmMute)
                         e.artic |= PalmMute;
+                    e.artic |= b->artic;
                     // A beat of dead notes only is a dead stroke; x beside fretted notes is dropped.
                     const bool deadOnly = std::all_of (b->notes.begin(), b->notes.end(), [] (const BeatNote& n) { return n.fret == kDeadFret; });
                     if (deadOnly)

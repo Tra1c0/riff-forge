@@ -37,7 +37,7 @@ struct ArticName { Artic flag; const char* name; };
 constexpr ArticName kArticNames[] = {
     { PalmMute, "PalmMute" }, { Accent, "Accent" }, { Staccato, "Staccato" }, { Dead, "Dead" },
     { SlideIn, "SlideIn" }, { HammerOn, "HammerOn" }, { PullOff, "PullOff" }, { Bend, "Bend" },
-    { Pinch, "Pinch" }, { Tap, "Tap" }, { LetRing, "LetRing" } };
+    { Pinch, "Pinch" }, { Tap, "Tap" }, { LetRing, "LetRing" }, { Harmonic, "Harmonic" } };
 }
 
 #define RIFF_ENUM(E, ...)                                                                    \

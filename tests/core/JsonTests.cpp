@@ -121,7 +121,7 @@ Riff fullRiff()
     chord.onset = kEighth;
     chord.duration = kQuarter;
     chord.notes = { Note { 42, 1, 2 }, Note { 49, 2, 4 } };
-    chord.artic = Accent | Dead | SlideIn | HammerOn | PullOff | Bend | Pinch | Tap | LetRing;
+    chord.artic = Accent | Dead | SlideIn | HammerOn | PullOff | Bend | Pinch | Tap | LetRing | Harmonic;
     chord.stroke = Stroke::Up;
     chord.role = Role::Chord;
     chord.slot = 2;
@@ -199,7 +199,7 @@ TEST_CASE ("json round trip of a riff", "[json]")
     REQUIRE (back == r);
 
     const Json j = toJson (r);
-    REQUIRE (j["events"][1]["artic"].size() == 9);
+    REQUIRE (j["events"][1]["artic"].size() == 10);
     REQUIRE (j["events"][0]["artic"][0] == "PalmMute");
     REQUIRE (j["bars"][1]["sig"] == "7/8");
 

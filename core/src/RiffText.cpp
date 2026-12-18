@@ -11,7 +11,7 @@ namespace
 // Mark characters in their fixed order, then the stroke character.
 constexpr struct { char c; std::uint16_t flag; } kMarks[] = {
     { 'm', PalmMute }, { '>', Accent }, { '.', Staccato }, { 'x', Dead }, { 's', SlideIn }, { 'h', HammerOn },
-    { 'p', PullOff }, { 'b', Bend }, { '*', Pinch }, { 't', Tap }, { 'l', LetRing } };
+    { 'p', PullOff }, { 'b', Bend }, { '*', Pinch }, { 't', Tap }, { 'l', LetRing }, { 'o', Harmonic } };
 
 std::string_view trim (std::string_view s)
 {
