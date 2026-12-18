@@ -34,6 +34,9 @@ struct RhythmLayer
     bool operator== (const RhythmLayer&) const = default;
 };
 
+/** The pieces of the bars inside [from, to) as bars of their own, rebased to from. A partial bar
+    becomes a bar of whole beats of the same denominator (PRAXIS). */
+std::vector<Bar> barsWithin (std::span<const Bar>, Tick from, Tick to);
 /** Riff schemata AAAB, ABB, AA', sequence (S-EASLEY2015) and Loop (S-LUCAS2018); proportions PRAXIS. */
 std::vector<SlotPlan> planForm (const Params&, const Preset&, std::span<const Bar>, Rng&, Explanation&, Schema* chosen);
 /** Complete rhythm layer from parameters, preset and the rhythm seed (see the phase 2 plan, P2.9). */

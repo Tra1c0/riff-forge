@@ -14,15 +14,6 @@ bool allowedStepsPerBeat (Tick s)
     return false;
 }
 
-/** Prime factors of the steps per beat, twos first, then threes (S-LHL subdivision levels). */
-std::vector<Tick> subdivisionFactors (Tick stepsPerBeat)
-{
-    std::vector<Tick> f;
-    while (stepsPerBeat % 2 == 0) { f.push_back (2); stepsPerBeat /= 2; }
-    while (stepsPerBeat % 3 == 0) { f.push_back (3); stepsPerBeat /= 3; }
-    return f;
-}
-
 bool isGroupStart (const Meter& m, int beat)
 {
     int b = 0;
@@ -42,20 +33,23 @@ int weightInBar (const Meter& m, Tick grid, Tick offset)
         return 0;
     const Tick beat = m.sig.beatTicks();
     const Tick stepsPerBeat = beat / grid;
-    const auto factors = subdivisionFactors (stepsPerBeat);
+    // Levels below the beat: prime factors of the steps per beat, twos first, then threes (S-LHL).
+    int levels = 0;
+    for (Tick s = stepsPerBeat; s > 1; ++levels)
+        s /= s % 2 == 0 ? 2 : 3;
     if (offset % grid != 0)
-        return -(3 + static_cast<int> (factors.size()));
+        return -(3 + levels);
     if (offset % beat == 0)
         return isGroupStart (m, offset / beat) ? -1 : -2;
     const Tick j = (offset % beat) / grid;
     Tick product = 1;
-    for (std::size_t k = 0; k < factors.size(); ++k)
+    for (int k = 0; k < levels; ++k)
     {
-        product *= factors[k];
+        product *= (stepsPerBeat / product) % 2 == 0 ? 2 : 3;
         if ((j * product) % stepsPerBeat == 0)
-            return -(3 + static_cast<int> (k));
+            return -(3 + k);
     }
-    return -(3 + static_cast<int> (factors.size()));
+    return -(3 + levels);
 }
 }
 

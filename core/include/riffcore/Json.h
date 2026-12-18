@@ -15,6 +15,9 @@ namespace riff
 {
 using Json = nlohmann::ordered_json;
 
+enum class Mode;        // Generate.h
+enum class EditKind;    // Recipe.h
+
 Json toJson (const Params&);
 Json toJson (const Riff&);
 
@@ -50,6 +53,8 @@ std::string enumName (OpId);
 std::string enumName (Stroke);
 std::string enumName (Role);
 std::string enumName (DrumVoice);
+std::string enumName (Mode);
+std::string enumName (EditKind);
 
 template <class E> std::optional<E> enumFromName (std::string_view name);
 
@@ -69,5 +74,7 @@ RIFF_DECLARE_ENUM_FROM_NAME (OpId);
 RIFF_DECLARE_ENUM_FROM_NAME (Stroke);
 RIFF_DECLARE_ENUM_FROM_NAME (Role);
 RIFF_DECLARE_ENUM_FROM_NAME (DrumVoice);
+RIFF_DECLARE_ENUM_FROM_NAME (Mode);
+RIFF_DECLARE_ENUM_FROM_NAME (EditKind);
 #undef RIFF_DECLARE_ENUM_FROM_NAME
 }

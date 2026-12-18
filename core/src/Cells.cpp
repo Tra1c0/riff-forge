@@ -1,6 +1,7 @@
 #include "riffcore/Cells.h"
 
 #include <algorithm>
+#include <numeric>
 
 #include "riffcore/Euclid.h"
 
@@ -68,6 +69,25 @@ PatternSpan cellPhrase (std::span<const CellDef> cells, const PhraseContext& ctx
     out.length = ctx.length;
     Tick pos = 0;
     const CellDef* prev = nullptr;
+
+    // Lengths that the usable cells can fill without a remainder (additive filling, PRAXIS).
+    Tick unit = ctx.length;
+    std::vector<Tick> lengths;
+    for (const auto& c : cells)
+        if (hasType (c, ctx.type) && c.weight > 0 && c.shortestNote() >= ctx.minIoi && c.length() > 0)
+        {
+            lengths.push_back (c.length());
+            unit = std::gcd (unit, c.length());
+        }
+    std::vector<bool> fillable (unit > 0 ? static_cast<std::size_t> (ctx.length / unit) + 1 : 1, false);
+    fillable[0] = true;
+    for (std::size_t r = 1; r < fillable.size(); ++r)
+        for (const Tick l : lengths)
+            if (const auto n = static_cast<std::size_t> (l / unit); n <= r && fillable[r - n])
+                fillable[r] = true;
+    auto leavesFillable = [&] (const CellDef* c)
+    { return c->weight > 0 && fillable[static_cast<std::size_t> ((ctx.length - pos - c->length()) / unit)]; };
+
     while (pos < ctx.length)
     {
         std::vector<const CellDef*> fit;
@@ -87,6 +107,9 @@ PatternSpan cellPhrase (std::span<const CellDef> cells, const PhraseContext& ctx
             ex.push_back (std::move (e));
             break;
         }
+
+        if (std::any_of (fit.begin(), fit.end(), leavesFillable))
+            std::erase_if (fit, [&] (const CellDef* c) { return ! leavesFillable (c); });
 
         const CellDef* cell = nullptr;
         if (prev != nullptr && std::find (fit.begin(), fit.end(), prev) != fit.end() && rng.chance (rp.cellRepeatPermille))

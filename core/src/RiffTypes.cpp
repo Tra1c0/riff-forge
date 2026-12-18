@@ -101,6 +101,25 @@ void applyTypeRules (PatternSpan& p, RiffType type, const SteerContext& c, Rng& 
             if (! thin (p, c, rng, ex))
                 break;
     }
+    if (rules.staccatoBeforeGap && p.onsets.size() >= 3)
+    {
+        // Breakdowns live from rests (S-GARZA2021): without one, the weakest inner attack becomes a rest (PRAXIS).
+        bool gap = false;
+        for (std::size_t i = 1; i < p.onsets.size(); ++i)
+            gap = gap || p.onsets[i].onset > p.onsets[i - 1].onset + p.onsets[i - 1].duration;
+        if (! gap)
+        {
+            auto weightOf = [&] (std::size_t i) { return weightAt (c.metric.bars, c.metric.grouping, c.metric.grid, p.onsets[i].onset); };
+            std::size_t weakest = 1;
+            for (std::size_t i = 2; i + 1 < p.onsets.size(); ++i)
+                if (weightOf (i) < weightOf (weakest))
+                    weakest = i;
+            auto e = entry ("type.breakdown.rest", "PRAXIS");
+            e.args["tick"] = std::to_string (p.onsets[weakest].onset);
+            ex.push_back (std::move (e));
+            p.onsets.erase (p.onsets.begin() + static_cast<std::ptrdiff_t> (weakest));
+        }
+    }
     if (rules.everyGridStep && c.metric.grid > 0)
     {
         Tick s = c.metric.grid;
@@ -136,11 +155,16 @@ void applyAccents (PatternSpan& p, RiffType type, const SteerContext& c, const R
                    Explanation& ex)
 {
     // (1) cell accents stay. (2) beat-level onsets by chance, in time order (PRAXIS).
+    // Breakdowns stay mostly muted (S-WIKI-DEATHCORE): at most a quarter of their attacks is accented (PRAXIS).
     int added = 0;
+    std::size_t room = type == RiffType::Breakdown ? p.onsets.size() / 4 : p.onsets.size();
+    for (const auto& o : p.onsets)
+        room -= (o.artic & Accent) != 0 && room > 0 ? 1 : 0;
     for (auto& o : p.onsets)
         if (weightAt (c.metric.bars, c.metric.grouping, c.metric.grid, o.onset) >= beatLevelWeight()
-            && rng.chance (rp.accentPermille) && (o.artic & Accent) == 0)
+            && rng.chance (rp.accentPermille) && (o.artic & Accent) == 0 && room > 0)
         {
+            --room;
             o.artic = static_cast<std::uint16_t> (o.artic | Accent);
             ++added;
         }

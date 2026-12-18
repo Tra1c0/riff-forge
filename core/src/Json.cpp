@@ -7,6 +7,8 @@
 #include <type_traits>
 #include <utility>
 
+#include "riffcore/Recipe.h"
+
 namespace riff
 {
 namespace
@@ -59,6 +61,8 @@ RIFF_ENUM (OpId, "RhRotate", "RhDisplace", "RhAugment", "RhDiminish", "RhFragmen
 RIFF_ENUM (Stroke, "None", "Down", "Up")
 RIFF_ENUM (Role, "Unassigned", "Pedal", "Root", "Break", "Chord")
 RIFF_ENUM (DrumVoice, "Kick", "Snare", "HatClosed", "Crash")
+RIFF_ENUM (Mode, "RhythmOnly", "PitchOnly", "Coupled")
+RIFF_ENUM (EditKind, "TogglePalmMute", "ToggleAccent", "MakeRest", "Transpose")
 #undef RIFF_ENUM
 
 namespace
@@ -226,6 +230,7 @@ void read (const Json& j, TimeSig& out, const std::string& path, Errors& e)
     out = sig;
 }
 
+void read (const Json&, Step&, const std::string&, Errors&);
 template <class T> void readList (const Json& j, std::vector<T>& out, const std::string& path, Errors& e);
 template <class T, std::size_t N> void read (const Json& j, std::array<T, N>& out, const std::string& path, Errors& e);
 
@@ -369,6 +374,10 @@ void read (const Json&, PitchParams&, const std::string&, Errors&);
 void read (const Json&, TechniqueParams&, const std::string&, Errors&);
 void read (const Json&, FormParams&, const std::string&, Errors&);
 void read (const Json&, PlayabilityParams&, const std::string&, Errors&);
+void read (const Json&, Params&, const std::string&, Errors&);
+void read (const Json&, SeedSet&, const std::string&, Errors&);
+void read (const Json&, Request&, const std::string&, Errors&);
+void read (const Json&, Recipe&, const std::string&, Errors&);
 
 template <class T> void Obj::field (std::string_view key, T& out)
 {
@@ -519,6 +528,92 @@ void read (const Json& j, Riff& r, const std::string& path, Errors& e)
     o.finish();
 }
 
+void read (const Json& j, SeedSet& out, const std::string& path, Errors& e)
+{
+    Obj o (j, path, e);
+    o.field ("rhythm", out.rhythm);
+    o.field ("pitch", out.pitch);
+    o.finish();
+}
+
+void read (const Json& j, Request& out, const std::string& path, Errors& e)
+{
+    Obj o (j, path, e);
+    o.field ("mode", out.mode);
+    o.field ("params", out.params);
+    o.field ("seeds", out.seeds);
+    o.finish();
+}
+
+void read (const Json& j, Step& out, const std::string& path, Errors& e)
+{
+    Obj o (j, path, e);
+    std::string type;
+    o.field ("type", type);
+    if (type == "regen")
+    {
+        RegenStep s;
+        o.field ("rhythm", s.scope.rhythm);
+        o.field ("pitch", s.scope.pitch);
+        o.field ("bar", s.scope.bar);
+        o.field ("seed", s.seed);
+        out = s;
+    }
+    else if (type == "variation")
+    {
+        VariationStep s;
+        o.field ("op", s.op.id);
+        o.field ("a", s.op.a);
+        o.field ("slot", s.slot);
+        out = s;
+    }
+    else if (type == "edit")
+    {
+        EditStep s;
+        o.field ("kind", s.kind);
+        o.field ("event", s.eventIndex);
+        o.field ("value", s.value);
+        out = s;
+    }
+    else
+        return fail (e, join (path, "type"), "expected \"regen\", \"variation\" or \"edit\"");
+    o.finish();
+}
+
+void read (const Json& j, Recipe& out, const std::string& path, Errors& e)
+{
+    Obj o (j, path, e);
+    o.field ("base", out.base);
+    o.field ("steps", out.steps);
+    o.finish();
+}
+
+void read (const Json& j, ProjectFile& out, const std::string& path, Errors& e)
+{
+    Obj o (j, path, e);
+    if (! j.is_object())
+        return;
+    std::string format;
+    int version = 0;
+    o.field ("format", format);
+    if (format != "riff-forge-project")
+        return fail (e, "format", "expected \"riff-forge-project\"");
+    o.field ("version", version);
+    if (version != 1)
+        return fail (e, "version", "unsupported project version");
+    o.field ("engineVersion", out.engineVersion);
+    o.field ("presetId", out.presetId);
+    if (! j.contains ("recipe"))
+        return fail (e, "recipe", "missing");
+    out.recipe = {};
+    o.field ("recipe", out.recipe);
+    out.cachedRiff.reset();
+    o.markSeen ("cachedRiff");
+    if (const auto it = j.find ("cachedRiff"); it != j.end())
+        read (*it, out.cachedRiff.emplace(), "cachedRiff", e);
+    o.finish();
+}
+
 template <class T> bool load (const Json& j, T& out, Errors& errors)
 {
     const auto before = errors.size();
@@ -652,6 +747,37 @@ Json toJson (const Riff& r)
 
 bool fromJson (const Json& j, Params& out, std::vector<JsonError>& errors) { return load (j, out, errors); }
 bool fromJson (const Json& j, Riff& out, std::vector<JsonError>& errors) { return load (j, out, errors); }
+
+Json toJson (const ProjectFile& f)
+{
+    const auto& base = f.recipe.base;
+    Json steps = Json::array();
+    for (const auto& step : f.recipe.steps)
+    {
+        Json j = Json::object();
+        if (const auto* r = std::get_if<RegenStep> (&step))
+            j = { { "type", "regen" }, { "rhythm", r->scope.rhythm }, { "pitch", r->scope.pitch },
+                  { "bar", r->scope.bar }, { "seed", r->seed } };
+        else if (const auto* v = std::get_if<VariationStep> (&step))
+            j = { { "type", "variation" }, { "op", enumName (v->op.id) }, { "a", v->op.a }, { "slot", v->slot } };
+        else if (const auto* d = std::get_if<EditStep> (&step))
+            j = { { "type", "edit" }, { "kind", enumName (d->kind) }, { "event", d->eventIndex }, { "value", d->value } };
+        steps.push_back (std::move (j));
+    }
+    Json j = Json::object();
+    j["format"] = "riff-forge-project";
+    j["version"] = 1;
+    j["engineVersion"] = f.engineVersion;
+    j["presetId"] = f.presetId;
+    j["recipe"] = { { "base", { { "mode", enumName (base.mode) }, { "params", toJson (base.params) },
+                                { "seeds", { { "rhythm", base.seeds.rhythm }, { "pitch", base.seeds.pitch } } } } },
+                    { "steps", steps } };
+    if (f.cachedRiff)
+        j["cachedRiff"] = toJson (*f.cachedRiff);
+    return j;
+}
+
+bool fromJson (const Json& j, ProjectFile& out, std::vector<JsonError>& errors) { return load (j, out, errors); }
 
 std::map<std::string, Json> flatten (const Json& j)
 {

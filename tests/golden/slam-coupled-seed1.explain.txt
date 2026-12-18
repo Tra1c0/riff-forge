@@ -1,0 +1,15 @@
+form form.schema [PRAXIS-REF] -1 schema=AAPrime
+rhythm type.chosen [PRAXIS-REF] -1 feel=Half type=PedalTone
+rhythm rhythm.cell [PRAXIS] 0 cell=three-three-two
+rhythm rhythm.rest [PRAXIS] 0
+rhythm rhythm.cell [PRAXIS] 0 cell=chug
+rhythm rhythm.cell [PRAXIS] 0 cell=chug
+rhythm rhythm.accents [PRAXIS] -1 added=4
+rhythm rhythm.op [S-SIOROS2014] -1 a=11 op=sioros-sync
+pitch pitch.cell [S-HURON] -1 degrees=2,5
+pitch pitch.roles [S-GARZA2021] 0 breaks=10 pedal=2 type=pedalTone
+pitch pitch.op [PRAXIS] 2 a=2 op=invert
+pitch pitch.roles [S-GARZA2021] 2 breaks=10 pedal=2 type=pedalTone
+pitch pitch.pedal.openString [PRAXIS] -1
+fretboard fretboard.solved [S-TABSOLVER] -1 cost=16
+drums drums.pattern [S-GARZA2021] -1 feel=Half kickUnison=false

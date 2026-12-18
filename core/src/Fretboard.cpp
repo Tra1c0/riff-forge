@@ -255,6 +255,13 @@ SolveResult solveFretboard (std::vector<Event>& events, const Instrument& inst, 
         const auto& ck = cands[k];
         dp[k].assign (std::max<std::size_t> (1, ck.size()) * static_cast<std::size_t> (Ls), kInf);
         back[k].assign (dp[k].size(), -1);
+        struct State { std::size_t grip; int carried; long long cost; };
+        std::vector<State> reachable;                 // of the previous event, in key order
+        if (k > 0)
+            for (std::size_t pc = 0; pc < cands[k - 1].size(); ++pc)
+                for (int pL = -1; pL <= maxCarried; ++pL)
+                    if (const long long base = dp[k - 1][key (pc, pL)]; base < kInf)
+                        reachable.push_back ({ pc, pL, base });
         for (std::size_t c = 0; c < ck.size(); ++c)
         {
             const Grip& g = ck[c];
@@ -264,22 +271,17 @@ SolveResult solveFretboard (std::vector<Event>& events, const Instrument& inst, 
                 dp[k][key (c, newL)] = g.node;
                 continue;
             }
-            const auto& prev = cands[k - 1];
-            for (std::size_t pc = 0; pc < prev.size(); ++pc)
-                for (int pL = -1; pL <= maxCarried; ++pL)
+            for (const auto& s : reachable)
+            {
+                const long long cost = s.cost + g.node + transitionCost (g, s.carried, cands[k - 1][s.grip].low, w);
+                const int newL = g.pos >= 0 ? std::min (g.pos, maxCarried) : s.carried;
+                auto& slot = dp[k][key (c, newL)];
+                if (cost < slot)
                 {
-                    const long long base = dp[k - 1][key (pc, pL)];
-                    if (base >= kInf)
-                        continue;
-                    const long long cost = base + g.node + transitionCost (g, pL, prev[pc].low, w);
-                    const int newL = g.pos >= 0 ? std::min (g.pos, maxCarried) : pL;
-                    auto& slot = dp[k][key (c, newL)];
-                    if (cost < slot)
-                    {
-                        slot = cost;
-                        back[k][key (c, newL)] = static_cast<int> (key (pc, pL));
-                    }
+                    slot = cost;
+                    back[k][key (c, newL)] = static_cast<int> (key (s.grip, s.carried));
                 }
+            }
         }
     }
 
