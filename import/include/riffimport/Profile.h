@@ -10,7 +10,7 @@ namespace riff::style
 {
 /** Counts over named outcomes, plus the songs each count came from, so that every number of a profile can name
     its sources. Outcome keys are short ASCII words ("8tel", "sus2", "Saite+2"); song indices point into the
-    BandProfile's songs (for a genre: into the genre's song list). */
+    BandProfile's songs; in a genre's pooled groups the songs of its bands are numbered on in band order. */
 struct Distribution
 {
     std::map<std::string, double> counts;
