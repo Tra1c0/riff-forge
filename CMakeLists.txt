@@ -89,7 +89,8 @@ add_executable(RiffCoreTests
     tests/core/PresetTests.cpp
     tests/core/MetricWeightsTests.cpp
     tests/core/RhythmMetricsTests.cpp
-    tests/core/EuclidTests.cpp)
+    tests/core/EuclidTests.cpp
+    tests/core/CellsTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
