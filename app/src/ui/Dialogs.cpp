@@ -12,7 +12,7 @@ namespace riffapp
 {
 namespace
 {
-class AudioSettings : public juce::Component
+class AudioSettings : public juce::Component, private juce::Timer
 {
 public:
     AudioSettings (AudioEngine& engine, AppSettings& settings, std::function<void()> onChange)
@@ -29,12 +29,23 @@ public:
         add ("guitarLevel", de ("Gitarre"), de ("Lautstärke der Gitarre"), settings.guitarLevel, engine, settings);
         add ("drumLevel", de ("Drums"), de ("Lautstärke des begleitenden Schlagzeugs"), settings.drumLevel, engine, settings);
         add ("clickLevel", de ("Metronom"), de ("Lautstärke des Klicks"), settings.clickLevel, engine, settings);
+        addChoice (engine, settings);
         add ("drive", de ("Verzerrung"), de ("Wie stark die Gitarre verzerrt ist"), settings.drive, engine, settings);
         add ("tone", de ("Klangfarbe"), de ("Links dumpf, rechts hell"), settings.tone, engine, settings);
-        setSize (560, 560);
+        add ("space", "Raum", de ("Delay und Hall; clean viel, verzerrt wenig"), settings.space, engine, settings);
+        refreshAuto (engine.sequencer(), settings);
+        // The riff can change while the dialog is open, and with it what Automatisch chooses.
+        autoSequencer_ = &engine.sequencer();
+        autoSettings_ = &settings;
+        startTimer (400);
+        setSize (560, 620);
     }
 
-    ~AudioSettings() override { view_.setViewedComponent (nullptr, false); }
+    ~AudioSettings() override
+    {
+        stopTimer();
+        view_.setViewedComponent (nullptr, false);
+    }
 
     void paint (juce::Graphics& g) override
     {
@@ -47,7 +58,7 @@ public:
     void resized() override
     {
         auto area = getLocalBounds().reduced (metrics::margin);
-        auto lower = area.removeFromBottom (24 + 4 * 32 + 8 + 24 + 2 * 32);
+        auto lower = area.removeFromBottom (24 + 4 * 32 + 8 + 24 + 4 * 32);
         deviceTitle_.setBounds (area.removeFromTop (24));
         view_.setBounds (area.withTrimmedBottom (metrics::margin));
         selector_.setBounds (0, 0, view_.getMaximumVisibleWidth(), juce::jmax (200, selector_.getHeight()));
@@ -58,6 +69,11 @@ public:
             {
                 lower.removeFromTop (8);
                 soundTitle_.setBounds (lower.removeFromTop (24));
+                auto choice = lower.removeFromTop (32);
+                toneName_.setBounds (choice.removeFromLeft (110));
+                toneMode_.setBounds (choice.removeFromLeft (140).reduced (0, 2));
+                choice.removeFromLeft (metrics::gap);
+                autoLabel_.setBounds (choice);
             }
             auto line = lower.removeFromTop (32);
             rows_[i]->name.setBounds (line.removeFromLeft (110));
@@ -73,6 +89,45 @@ private:
         TextLabel name, value { {}, TextLabel::Tone::Primary };
         AppSlider slider;
     };
+
+    void addChoice (AudioEngine& engine, AppSettings& settings)
+    {
+        const auto tip = de ("Automatisch: Let-Ring, Flageoletts und Tapping klingen clean, Palm-Mute und Chugs verzerrt");
+        toneName_.setText ("Klang");
+        toneName_.setTooltip (tip);
+        toneMode_.setComponentID ("toneMode");
+        toneMode_.setTitle ("Klang");
+        toneMode_.setTooltip (tip);
+        toneMode_.addItem ("Automatisch", 1);
+        toneMode_.addItem ("Verzerrt", 2);
+        toneMode_.addItem ("Clean", 3);
+        toneMode_.setSelectedId (juce::jlimit (0, 2, settings.toneMode) + 1, juce::dontSendNotification);
+        toneMode_.onChange = [this, &engine, &settings]
+        {
+            settings.toneMode = juce::jmax (0, toneMode_.getSelectedId() - 1);
+            applySound (settings, engine.sequencer());
+            refreshAuto (engine.sequencer(), settings);
+            if (onChange_)
+                onChange_();
+        };
+        autoLabel_.setComponentID ("toneAuto");
+        addAndMakeVisible (toneName_);
+        addAndMakeVisible (toneMode_);
+        addAndMakeVisible (autoLabel_);
+    }
+
+    /** Names what Automatisch chooses for the loaded riff; empty for a fixed choice. */
+    void refreshAuto (const Sequencer& seq, const AppSettings& settings)
+    {
+        autoLabel_.setText (settings.toneMode == 0 ? de (seq.cleanTone() ? "Automatisch – gerade clean" : "Automatisch – gerade verzerrt")
+                                                   : juce::String());
+    }
+
+    void timerCallback() override
+    {
+        if (autoSequencer_ != nullptr && autoSettings_ != nullptr)
+            refreshAuto (*autoSequencer_, *autoSettings_);
+    }
 
     void add (const juce::String& id, const juce::String& name, const juce::String& tip, float& target, AudioEngine& engine, AppSettings& settings)
     {
@@ -101,6 +156,10 @@ private:
     std::function<void()> onChange_;
     TextLabel deviceTitle_ { de ("Ausgabegerät"), TextLabel::Tone::Primary }, levelTitle_ { de ("Lautstärken"), TextLabel::Tone::Primary },
         soundTitle_ { "Gitarrenklang", TextLabel::Tone::Primary };
+    TextLabel toneName_ { {} }, autoLabel_ { {}, TextLabel::Tone::Secondary };
+    juce::ComboBox toneMode_;
+    const Sequencer* autoSequencer_ = nullptr;
+    const AppSettings* autoSettings_ = nullptr;
     juce::AudioDeviceSelectorComponent selector_;
     juce::Viewport view_;
     juce::OwnedArray<Row> rows_;

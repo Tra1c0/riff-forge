@@ -14,6 +14,8 @@ void applySound (const AppSettings& s, Sequencer& seq)
     sound.drive = s.drive;
     sound.tone = s.tone;
     seq.setGuitarSound (sound);
+    seq.setToneMode (static_cast<ToneMode> (juce::jlimit (0, 2, s.toneMode)));
+    seq.setSpace (s.space);
 }
 
 TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)

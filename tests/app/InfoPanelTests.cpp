@@ -2,6 +2,9 @@
 #include "ui/BottomBar.h"
 #include "ui/InfoPanel.h"
 #include "ui/MainComponent.h"
+#include "ui/TopBar.h"
+
+#include <catch2/catch_approx.hpp>
 
 using namespace riffapp;
 using namespace uitest;
@@ -248,4 +251,36 @@ TEST_CASE ("audio settings change the stored levels", "[app][info]")
     REQUIRE (settings.clickLevel == 0.25f);
     REQUIRE (settings.masterLevel == 0.75f);
     REQUIRE (changes == 4);
+}
+
+TEST_CASE ("audio settings choose the guitar voice and the space", "[app][info]")
+{
+    Rig r;
+    AppSettings settings;
+    int changes = 0;
+    const auto panel = makeAudioSettings (r.engine, settings, [&] { ++changes; });
+    auto& mode = get<juce::ComboBox> (*panel, "toneMode");
+    REQUIRE (mode.getNumItems() == 3);
+    REQUIRE (mode.getSelectedItemIndex() == 0);
+    mode.setSelectedItemIndex (2, juce::sendNotificationSync);
+    REQUIRE (settings.toneMode == 2);
+    REQUIRE (r.engine.sequencer().cleanTone());
+    REQUIRE (get<TextLabel> (*panel, "toneAuto").text().isEmpty());
+    mode.setSelectedItemIndex (1, juce::sendNotificationSync);
+    REQUIRE (settings.toneMode == 1);
+    REQUIRE_FALSE (r.engine.sequencer().cleanTone());
+    get<juce::Slider> (*panel, "space").setValue (0.9, juce::sendNotificationSync);
+    REQUIRE (settings.space == Catch::Approx (0.9f));
+    REQUIRE (changes == 3);
+
+    mode.setSelectedItemIndex (0, juce::sendNotificationSync);
+    const auto text = get<TextLabel> (*panel, "toneAuto").text();
+    REQUIRE (text.startsWith ("Automatisch"));
+    REQUIRE ((text.endsWith ("clean") || text.endsWith ("verzerrt")));
+
+    AppSettings s;
+    s.toneMode = 2;
+    s.space = 0.1f;
+    applySound (s, r.engine.sequencer());
+    REQUIRE (r.engine.sequencer().cleanTone());
 }

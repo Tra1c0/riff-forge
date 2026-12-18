@@ -15,6 +15,10 @@ struct AppSettings
     juce::String profilePath;
     float guitarLevel = 0.8f, drumLevel = 0.6f, clickLevel = 0.5f, masterLevel = 0.8f;
     float drive = 0.6f, tone = 0.5f;
+    /** Guitar voice: 0 automatic, 1 distorted, 2 clean (clamped on load). */
+    int toneMode = 0;
+    /** Delay and reverb amount, 0..1. */
+    float space = 0.35f;
     bool metronome = false;
     bool loop = true;
 };
