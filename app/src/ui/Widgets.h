@@ -29,6 +29,8 @@ public:
     void paintButton (juce::Graphics&, bool over, bool down) override;
     void focusGained (FocusChangeType) override;
     void focusLost (FocusChangeType) override;
+    /** The right button is left to menus. */
+    void mouseDown (const juce::MouseEvent&) override;
 
 private:
     Kind kind_;

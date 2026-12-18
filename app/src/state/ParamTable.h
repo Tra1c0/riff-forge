@@ -38,6 +38,8 @@ const ParamDesc* findParam (std::string_view path);
 
 /** Short name of a source key: "Garza 2021", "Praxis-Default", "aus Referenz-Riffs", "Definition". */
 juce::String sourceName (const std::string& key);
+/** Full citation with address, or what PRAXIS, PRAXIS-REF and DEF mean. */
+juce::String sourceDetails (const riff::SourceRegistry&, const std::string& key);
 /** Badge next to a parameter: the short name of the preset's source for this value. */
 juce::String sourceBadge (const riff::Preset&, std::string_view path);
 /** Full citation with address, the basis of the rule if only the rule is cited, and the note, if any. */

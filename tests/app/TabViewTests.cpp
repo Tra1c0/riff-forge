@@ -56,6 +56,17 @@ TEST_CASE ("keys change the selected event", "[app][tabview]")
     REQUIRE (r.view.selectedEvent() == 3);
 }
 
+TEST_CASE ("a click on a number selects its event, a click beside it nothing", "[app][tabview]")
+{
+    TabRig r;
+    auto& canvas = get<juce::Component> (r.view, "tabCanvas");
+    const auto& number = r.view.layout().systems[0].frets.back();
+    canvas.mouseDown (mouseAt (canvas, number.bounds.getCentre().translated (12, 12)));
+    REQUIRE (r.view.selectedEvent() == number.eventIndex);
+    canvas.mouseDown (mouseAt (canvas, { 1, 1 }));
+    REQUIRE (r.view.selectedEvent() == -1);
+}
+
 TEST_CASE ("without a selection edit keys do nothing", "[app][tabview]")
 {
     TabRig r;

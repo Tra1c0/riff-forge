@@ -42,7 +42,13 @@ public:
         juce::LookAndFeel::setDefaultLookAndFeel (nullptr);
     }
 
-    void systemRequestedQuit() override { quit(); }
+    void systemRequestedQuit() override
+    {
+        if (window != nullptr)
+            window->content().requestQuit ([] { quit(); });
+        else
+            quit();
+    }
 
 private:
     riffapp::Look look;

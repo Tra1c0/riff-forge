@@ -76,6 +76,7 @@ target_sources(riffapp
         app/src/audio/Sequencer.cpp
         app/src/audio/AudioEngine.cpp
         app/src/export/MidiFileWriter.cpp
+        app/src/export/ProjectFiles.cpp
         app/src/state/Session.cpp
         app/src/state/ParamTable.cpp
         app/src/state/ExplainText.cpp
@@ -90,6 +91,9 @@ target_sources(riffapp
         app/src/ui/TabLayout.cpp
         app/src/ui/TabView.cpp
         app/src/ui/Dialogs.cpp
+        app/src/ui/InfoPanel.cpp
+        app/src/ui/BottomBar.cpp
+        app/src/ui/MidiDragButton.cpp
         app/src/ui/MainComponent.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
@@ -200,6 +204,8 @@ add_executable(RiffAppTests
     tests/app/ParamPanelTests.cpp
     tests/app/TabLayoutTests.cpp
     tests/app/TabViewTests.cpp
+    tests/app/InfoPanelTests.cpp
+    tests/app/FileActionsTests.cpp
     tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

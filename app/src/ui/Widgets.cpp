@@ -60,6 +60,12 @@ void AppButton::focusLost (FocusChangeType cause)
     juce::Button::focusLost (cause);
 }
 
+void AppButton::mouseDown (const juce::MouseEvent& e)
+{
+    if (! e.mods.isPopupMenu())
+        juce::Button::mouseDown (e);
+}
+
 // --- Field -------------------------------------------------------------------
 
 Field::Field (const juce::String& id, bool commitOnFocusLoss) : juce::TextEditor (id), commitOnFocusLoss_ (commitOnFocusLoss)

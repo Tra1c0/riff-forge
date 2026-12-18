@@ -117,3 +117,22 @@ TEST_CASE ("screenshot of every technique sign", "[app][screenshot]")
     TabView view (r.session, r.engine);
     shoot (view, 696, 400, "tab-techniques");
 }
+
+TEST_CASE ("screenshots of the metrics tab and the windows", "[app][screenshot]")
+{
+    Rig r;
+    AppSettings settings;
+    MainComponent main (r.session, r.engine, settings, std::make_unique<FakeDialogs>());
+    click (get<juce::Button> (main, "tabMetrics"));
+    shoot (main, 1280, 800, "main-metrics");
+    shoot (main, 1100, 700, "main-metrics-1100x700");
+
+    installGermanJuceTexts();
+    const auto audio = makeAudioSettings (r.engine, settings, {});
+    shoot (*audio, 560, 620, "dialog-audio");
+    const auto box = makeMessageBox (de ("Ungespeicherte Änderungen"), "Das Riff ist noch nicht gespeichert. Vorher speichern?",
+                                     { { "Speichern", 1 }, { "Nicht speichern", 2 }, { "Abbrechen", 0 } }, nullptr);
+    REQUIRE_FALSE (box->isVisible());
+    shoot (*box, box->getWidth(), box->getHeight(), "dialog-unsaved");
+    juce::LocalisedStrings::setCurrentMappings (nullptr);
+}

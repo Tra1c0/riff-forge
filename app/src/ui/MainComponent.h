@@ -3,8 +3,10 @@
 #include "audio/AudioEngine.h"
 #include "state/Session.h"
 #include "state/Settings.h"
+#include "ui/BottomBar.h"
 #include "ui/Dialogs.h"
 #include "ui/HintLine.h"
+#include "ui/InfoPanel.h"
 #include "ui/ParamPanel.h"
 #include "ui/TabView.h"
 #include "ui/TopBar.h"
@@ -31,6 +33,13 @@ public:
     juce::String hintText() const { return hint_.text(); }
     double playbackBpm() const { return playbackBpm_; }
 
+    void save (std::function<void()> then = {});
+    void saveAs (std::function<void()> then = {});
+    void open();
+    void exportAs (ExportKind);
+    /** Calls quit at once, after saving, or not at all if the user cancels. */
+    void requestQuit (std::function<void()> quit);
+
     void paint (juce::Graphics&) override;
     void resized() override;
     bool keyPressed (const juce::KeyPress&) override;
@@ -42,6 +51,14 @@ private:
     void refreshHint();
     /** Runs the action at once, or after a yes if it would drop hand edits. */
     void guardEdits (std::function<void()> action);
+    /** The same for unsaved changes, with the choice to save first. */
+    void guardUnsaved (std::function<void()> action);
+    void writeProject (const juce::File&, std::function<void()> then);
+    /** Asks for a file, adds a missing extension and never replaces a file the dialog did not ask about. */
+    void chooseTarget (const juce::String& title, const juce::String& name, const juce::String& extension, std::function<void (juce::File)>);
+    juce::File folder() const;
+    void rememberFolder (const juce::File&);
+    void setProjectFile (const juce::File&);
     void selectPreset (const std::string& id);
     void regenerate();
     void reloadPresets();
@@ -53,8 +70,12 @@ private:
     TopBar topBar_;
     ParamPanel params_;
     TabView tab_;
+    InfoPanel info_;
+    BottomBar bottom_;
     HintLine hint_;
     Hint message_;
+    juce::File projectFile_;                    // invalid until the project has a place
+    bool asking_ = false;                       // the question about unsaved changes is open
     double playbackBpm_ = 0.0;
     bool hadDevice_ = false;
     juce::TooltipWindow tooltips_ { this, 600 };

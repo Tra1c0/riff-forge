@@ -112,6 +112,14 @@ struct FakeDialogs : riffapp::Dialogs
     void showAudioSettings (riffapp::AudioEngine&, riffapp::AppSettings&, std::function<void()>) override { ++audioShown; }
 };
 
+inline juce::MouseEvent mouseAt (juce::Component& c, juce::Point<float> p, int buttons = juce::ModifierKeys::leftButtonModifier)
+{
+    const auto now = juce::Time::getCurrentTime();
+    return { juce::Desktop::getInstance().getMainMouseSource(), p, juce::ModifierKeys (buttons), juce::MouseInputSource::defaultPressure,
+             juce::MouseInputSource::defaultOrientation, juce::MouseInputSource::defaultRotation, juce::MouseInputSource::defaultTiltX,
+             juce::MouseInputSource::defaultTiltY, &c, &c, now, p, now, 1, false };
+}
+
 /** Session with the shipped presets and an engine that knows no real device. */
 struct Rig
 {

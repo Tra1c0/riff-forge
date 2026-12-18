@@ -115,6 +115,15 @@ TEST_CASE ("choosing a preset loads it and is remembered", "[app][main]")
     REQUIRE (r.settings.lastPreset == "djent");
 }
 
+TEST_CASE ("a right click does not press a button", "[app][main]")
+{
+    MainRig r;
+    AppButton b ("b", "B", AppButton::Kind::Secondary);
+    b.setSize (50, 28);
+    b.mouseDown (mouseAt (b, { 10, 10 }, juce::ModifierKeys::rightButtonModifier));
+    REQUIRE_FALSE (b.isDown());
+}
+
 TEST_CASE ("shortcuts work in the main window", "[app][main]")
 {
     MainRig r;

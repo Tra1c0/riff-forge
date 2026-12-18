@@ -283,6 +283,19 @@ juce::String sourceName (const std::string& key)
     return it == shortNames().end() ? juce::String (key) : de (it->second);
 }
 
+juce::String sourceDetails (const riff::SourceRegistry& reg, const std::string& key)
+{
+    if (const auto it = reg.entries.find (key); it != reg.entries.end())
+        return juce::String (juce::CharPointer_UTF8 (it->second.citation.c_str())) + ".";
+    if (key == "PRAXIS")
+        return de ("Praxis-Default: vom Programm gesetzter, frei änderbarer Startwert ohne Beleg in der Recherche.");
+    if (key == "PRAXIS-REF")
+        return de ("Aus den selbst komponierten Referenz-Riffs gemessen.");
+    if (key == "DEF")
+        return de ("Definition: feste Größe ohne Ermessen, zum Beispiel Standardstimmung oder Intervalle einer Skala.");
+    return juce::String (key);
+}
+
 juce::String sourceBadge (const riff::Preset& preset, std::string_view path)
 {
     return sourceName (preset.sourceOf (path));
@@ -290,18 +303,7 @@ juce::String sourceBadge (const riff::Preset& preset, std::string_view path)
 
 juce::String sourceTooltip (const riff::Preset& preset, const riff::SourceRegistry& reg, std::string_view path)
 {
-    const auto key = preset.sourceOf (path);
-    juce::String text;
-    if (const auto it = reg.entries.find (key); it != reg.entries.end())
-        text = juce::String (juce::CharPointer_UTF8 (it->second.citation.c_str())) + ".";
-    else if (key == "PRAXIS")
-        text = de ("Praxis-Default: vom Programm gesetzter, frei änderbarer Startwert ohne Beleg in der Recherche.");
-    else if (key == "PRAXIS-REF")
-        text = de ("Aus den selbst komponierten Referenz-Riffs gemessen.");
-    else if (key == "DEF")
-        text = de ("Definition: feste Größe ohne Ermessen, zum Beispiel Standardstimmung oder Intervalle einer Skala.");
-    else
-        text = juce::String (key);
+    auto text = sourceDetails (reg, preset.sourceOf (path));
 
     if (const auto b = preset.basis.find (std::string (path)); b != preset.basis.end())
     {
