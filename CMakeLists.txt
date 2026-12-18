@@ -13,7 +13,8 @@ include(cmake/Dependencies.cmake)
 # ---------------------------------------------------------------------------
 # riffcore: plain C++, no JUCE.
 add_library(riffcore STATIC
-    core/src/Version.cpp)
+    core/src/Version.cpp
+    core/src/Rng.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -67,7 +68,8 @@ enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
-    tests/core/SmokeTests.cpp)
+    tests/core/SmokeTests.cpp
+    tests/core/RngTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
