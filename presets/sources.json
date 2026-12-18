@@ -1,0 +1,138 @@
+{
+  "format": "riff-forge-sources",
+  "version": 1,
+  "sources": [
+    {
+      "key": "S-GARZA2021",
+      "citation": "Garza 2021, Music Theory Online, https://mtosmt.org/ojs/index.php/mto/article/view/648/144",
+      "url": "https://mtosmt.org/ojs/index.php/mto/article/view/648/144",
+      "carries": "Time Feels, Riff-Typen, Bezug Riff–Feel, Kick/Snare-Verhältnis"
+    },
+    {
+      "key": "S-LUCAS2018",
+      "citation": "Lucas 2018, MTO 24.3, https://mtosmt.org/issues/mto.18.24.3/mto.18.24.3.lucas.html",
+      "url": "https://mtosmt.org/issues/mto.18.24.3/mto.18.24.3.lucas.html",
+      "carries": "Zyklen über 4/4-Hypermeter, getrennte Tonhöhen-/Rhythmuszyklen, Rotation, Naht"
+    },
+    {
+      "key": "S-EASLEY2015",
+      "citation": "Easley 2015, MTO 21.1, https://mtosmt.org/issues/mto.15.21.1/mto.15.21.1.easley.html",
+      "url": "https://mtosmt.org/issues/mto.15.21.1/mto.15.21.1.easley.html",
+      "carries": "Riff-Schemata AAAB/ABB/AA'/Sequenz, Grundtonschritte, Modul ~4 Wiederholungen, Schluss durch Verlängerung, 160–190 BPM, D-Beat 3+3+2"
+    },
+    {
+      "key": "S-HUDSON2021",
+      "citation": "Hudson 2021, https://www.mtosmt.org/ojs/index.php/mto/article/view/639/143",
+      "url": "https://www.mtosmt.org/ojs/index.php/mto/article/view/639/143",
+      "carries": "Module 2/4/8, Breakdown als Formteil"
+    },
+    {
+      "key": "S-TOUSSAINT2005",
+      "citation": "Toussaint, https://archive.bridgesmathart.org/2005/bridges2005-47.html und https://ar5iv.labs.arxiv.org/html/0705.4085",
+      "url": "https://archive.bridgesmathart.org/2005/bridges2005-47.html",
+      "carries": "Euklidische Rhythmen E(k,n), Rotation"
+    },
+    {
+      "key": "S-LHL",
+      "citation": "Longuet-Higgins & Lee nach Fitch & Rosenfeld 2007, https://web.uvic.ca/~aschloss/course_mat/MUS%20511/ARTICLES%20AND%20REFS%20FOR%20320/FitchRosenfeld20071.pdf",
+      "url": "https://web.uvic.ca/~aschloss/course_mat/MUS%20511/ARTICLES%20AND%20REFS%20FOR%20320/FitchRosenfeld20071.pdf",
+      "carries": "Metrische Gewichte, Synkopenmaß"
+    },
+    {
+      "key": "S-WITEK2014",
+      "citation": "Witek et al. 2014, https://pmc.ncbi.nlm.nih.gov/articles/PMC3989225/",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3989225/",
+      "carries": "Mittlere Synkopierung = meister Groove"
+    },
+    {
+      "key": "S-WNBD2005",
+      "citation": "Gómez et al. 2005, https://archive.bridgesmathart.org/2005/bridges2005-73.html",
+      "url": "https://archive.bridgesmathart.org/2005/bridges2005-73.html",
+      "carries": "WNBD"
+    },
+    {
+      "key": "S-SIOROS2014",
+      "citation": "Sioros & Guedes 2014, https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/4/23414/files/2022/01/SiorosGuedes2014.pdf",
+      "url": "https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/4/23414/files/2022/01/SiorosGuedes2014.pdf",
+      "carries": "Synkopierung als Onset-Verschiebung, Entsynkopieren"
+    },
+    {
+      "key": "S-HURON",
+      "citation": "Huron nach https://mutor-2.github.io/ScienceOfMusic/units/10",
+      "url": "https://mutor-2.github.io/ScienceOfMusic/units/10",
+      "carries": "Regression zur Mitte, Post-Skip-Reversal"
+    },
+    {
+      "key": "S-TABSOLVER",
+      "citation": "Sayegh 1989; Burlet & Fujinaga; Bontempi 2024, https://www.arxiv.org/pdf/2407.09052",
+      "url": "https://www.arxiv.org/pdf/2407.09052",
+      "carries": "Tab-Zuordnung als Kostenminimierung über einen Pfad"
+    },
+    {
+      "key": "S-MUSPY",
+      "citation": "MusPy (Research Abschnitt 6, ohne URL)",
+      "url": "",
+      "carries": "pitch-class entropy, groove consistency"
+    },
+    {
+      "key": "S-WIKI-THRASH",
+      "citation": "https://en.wikipedia.org/wiki/Thrash_metal",
+      "url": "https://en.wikipedia.org/wiki/Thrash_metal",
+      "carries": "Chromatik, Tritonus, verminderte Intervalle, Palm-Mute, Downpicking"
+    },
+    {
+      "key": "S-PG-THRASH",
+      "citation": "https://www.premierguitar.com/lessons/cram-session-thrash-metal-rhythms",
+      "url": "https://www.premierguitar.com/lessons/cram-session-thrash-metal-rhythms",
+      "carries": "Gallop, Reverse Gallop"
+    },
+    {
+      "key": "S-WIKI-DEATH",
+      "citation": "https://en.wikipedia.org/wiki/Death_metal",
+      "url": "https://en.wikipedia.org/wiki/Death_metal",
+      "carries": "Tremolo mit Palm-Mute, chromatische Folgen"
+    },
+    {
+      "key": "S-WIKI-DEATHCORE",
+      "citation": "https://en.wikipedia.org/wiki/Deathcore",
+      "url": "https://en.wikipedia.org/wiki/Deathcore",
+      "carries": "Breakdowns aus wiederholten gedämpften Leersaiten"
+    },
+    {
+      "key": "S-PG-MORT",
+      "citation": "https://www.premierguitar.com/mort-deaths-apprentice-brutal-death-metal-riffs",
+      "url": "https://www.premierguitar.com/mort-deaths-apprentice-brutal-death-metal-riffs",
+      "carries": "Brutal Death: atonal, schnell"
+    },
+    {
+      "key": "S-WIKI-SLAM",
+      "citation": "https://wikiwand.com/en/articles/Slam_metal",
+      "url": "https://wikiwand.com/en/articles/Slam_metal",
+      "carries": "Slam = Mid-Tempo-Grooves"
+    },
+    {
+      "key": "S-RIFFHARD",
+      "citation": "https://www.riffhard.com/?p=39044 (laut Research unverifiziert)",
+      "url": "https://www.riffhard.com/?p=39044",
+      "carries": "Blasts 180–240 BPM, Slams gefühlt 60–95 BPM"
+    },
+    {
+      "key": "S-WIKI-DJENT",
+      "citation": "https://en.wikipedia.org/wiki/Djent",
+      "url": "https://en.wikipedia.org/wiki/Djent",
+      "carries": "Palm-Mute, Synkopen, Polymeter, Extended Range"
+    },
+    {
+      "key": "S-WIKI-FUNK",
+      "citation": "https://en.wikipedia.org/wiki/Funk",
+      "url": "https://en.wikipedia.org/wiki/Funk",
+      "carries": "Call-and-Response (nur als Parameterherkunft)"
+    },
+    {
+      "key": "S-LILJA",
+      "citation": "Lilja, https://uis.brage.unit.no/uis-xmlui/handle/11250/3047843 (laut Research nur Abstract gelesen)",
+      "url": "https://uis.brage.unit.no/uis-xmlui/handle/11250/3047843",
+      "carries": "Aeolisch/Phrygisch über Powerchords im klassischen Heavy Metal"
+    }
+  ]
+}

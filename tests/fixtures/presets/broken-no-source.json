@@ -1,0 +1,61 @@
+{
+  "format": "riff-forge-preset",
+  "version": 1,
+  "id": "minimal",
+  "name": "Minimal",
+  "params": {
+    "global.bpm": {
+      "value": 120,
+      "note": "frei gewählt"
+    },
+    "rhythm.grid": {
+      "value": 240,
+      "source": "PRAXIS"
+    }
+  },
+  "tempoRange": {
+    "value": [
+      100,
+      140
+    ],
+    "source": "PRAXIS"
+  },
+  "riffTypeWeights": {
+    "Normal": {
+      "PedalTone": {
+        "value": 1000,
+        "source": "S-GARZA2021"
+      }
+    }
+  },
+  "schemaWeights": {
+    "AAPrime": {
+      "value": 1000,
+      "source": "S-EASLEY2015"
+    }
+  },
+  "cells": [
+    {
+      "id": "eighths",
+      "tokens": [
+        "8",
+        "8"
+      ],
+      "types": [
+        "PedalTone"
+      ],
+      "class": "straight",
+      "weight": 1000,
+      "source": "PRAXIS"
+    }
+  ],
+  "targets": {
+    "lhlPerBar": {
+      "value": [
+        0,
+        4
+      ],
+      "source": "PRAXIS-REF"
+    }
+  }
+}
