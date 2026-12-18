@@ -396,6 +396,14 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                 }
                 if (! any)
                     ex.push_back (rhythmEntry ("rhythm.op.none", "PRAXIS"));
+                // An operator may multiply an accent; a breakdown tail keeps the limit of applyAccents (PRAXIS).
+                if (any && typeOf (slot.label) == RiffType::Breakdown)
+                {
+                    std::size_t room = tail.onsets.size() / 4;
+                    for (auto& o : tail.onsets)
+                        if ((o.artic & Accent) != 0 && (room == 0 || room-- == 0))
+                            o.artic = static_cast<std::uint16_t> (o.artic & ~Accent);
+                }
                 pat = head;
                 pat.length = slot.length;
                 append (pat, tail, tailStart);

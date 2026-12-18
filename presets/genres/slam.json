@@ -1,0 +1,55 @@
+{
+  "format": "riff-forge-preset", "version": 1, "id": "slam", "name": "Brutal Death / Slam",
+  "params": {
+    "global.bpm": {"value": 160, "source": "S-RIFFHARD", "note": "Gefühlt 80 BPM, im Bereich 60 bis 95; laut Research unverifiziert."},
+    "global.feel": {"value": "Half", "source": "S-RIFFHARD", "note": "Laut Research unverifiziert."},
+    "global.riffBars": {"value": 4, "source": "PRAXIS", "basis": "S-HUDSON2021", "note": "Module 2/4/8"},
+    "global.repeats": {"value": 4, "source": "PRAXIS", "basis": "S-HUDSON2021", "note": "Module 2/4/8"},
+    "global.instrument.tuning": {"value": "B1 E2 A2 D3 G3 B3 E4", "source": "PRAXIS"},
+    "rhythm.grid": {"value": 240, "source": "PRAXIS"},
+    "rhythm.restPermille": {"value": 200, "source": "PRAXIS", "basis": "S-GARZA2021", "note": "Breakdown mit Pausen"},
+    "rhythm.accentPermille": {"value": 250, "source": "PRAXIS"},
+    "pitch.scaleId": {"value": "chromatic", "source": "PRAXIS", "basis": "S-PG-MORT", "note": "atonal"},
+    "pitch.intervalWeights": {"value": [1000, 1600, 1000, 1000, 1000, 1000, 1600, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS", "basis": "S-WIKI-DEATH"},
+    "pitch.stepWeights": {"value": [600, 1400, 1000, 700, 700, 500, 400, 400, 200, 200, 100, 100, 200], "source": "PRAXIS", "basis": "S-WIKI-DEATH", "note": "chromatische Folgen"},
+    "pitch.pedalPermille": {"value": 800, "source": "PRAXIS", "basis": "S-WIKI-DEATHCORE", "note": "wiederholte gedämpfte Leersaiten"},
+    "pitch.pedalOpen": {"value": true, "source": "PRAXIS", "basis": "S-WIKI-DEATHCORE"},
+    "pitch.ambitusHigh": {"value": 8, "source": "PRAXIS"},
+    "pitch.chordId": {"value": "power5", "source": "PRAXIS"},
+    "pitch.chordOn": {"value": "Accents", "source": "PRAXIS"},
+    "technique.palmMute": {"value": "AllButAccents", "source": "PRAXIS", "basis": "S-GARZA2021"},
+    "playability.level": {"value": "Intermediate", "source": "PRAXIS"}
+  },
+  "tempoRange": {"value": [120, 240], "source": "S-RIFFHARD", "note": "Slams gefühlt 60 bis 95, Blasts 180 bis 240; laut Research unverifiziert."},
+  "riffTypeWeights": {
+    "Half": {
+      "Breakdown": {"value": 700, "source": "PRAXIS", "basis": "S-GARZA2021"},
+      "LongDurations": {"value": 150, "source": "PRAXIS", "basis": "S-WIKI-SLAM"},
+      "PedalTone": {"value": 150, "source": "PRAXIS", "basis": "S-GARZA2021"}
+    },
+    "Normal": {
+      "PedalTone": {"value": 400, "source": "PRAXIS", "basis": "S-GARZA2021"},
+      "Tremolo": {"value": 300, "source": "PRAXIS", "basis": "S-GARZA2021"},
+      "Breakdown": {"value": 300, "source": "PRAXIS", "basis": "S-GARZA2021"}
+    },
+    "Quadruple": {
+      "Tremolo": {"value": 800, "source": "PRAXIS", "basis": "S-WIKI-DEATH", "note": "Tremolo mit Palm-Mute"},
+      "PedalTone": {"value": 200, "source": "PRAXIS", "basis": "S-GARZA2021"}
+    }
+  },
+  "schemaWeights": {
+    "AAPrime": {"value": 400, "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "AAAB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "ABB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015"}
+  },
+  "cells": [
+    {"id": "chug", "tokens": ["8", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "chug-gap", "tokens": ["8", "8", "r8", "8"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "stab", "tokens": ["16", "16", "r8"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "hold", "tokens": ["4", "r4"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "three-three-two", "tokens": ["8d", "8d", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "drag", "tokens": ["8t", "8t", "8t"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "long", "tokens": ["2"], "types": ["LongDurations"], "class": "long", "weight": 1000, "source": "PRAXIS"},
+    {"id": "sixteenths", "tokens": ["16", "16", "16", "16"], "types": ["Tremolo", "PedalTone"], "class": "tremolo", "weight": 1000, "source": "PRAXIS"}
+  ]
+}
