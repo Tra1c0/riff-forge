@@ -134,3 +134,37 @@ TEST_CASE ("performance: General MIDI drum notes", "[performance]")
     CHECK (gmDrumNote (DrumVoice::HatClosed) == 42);
     CHECK (gmDrumNote (DrumVoice::Crash) == 49);
 }
+
+TEST_CASE ("performance: harmonics sound at the pitch of their node", "[performance]")
+{
+    const auto p = buildPerformance (parse ("4/4 | 8:6/12o 8:6/7o 8:5/5o 8:6/3o 8:5/5to 8:6/0o 4:6/12 |"), Params {}, 1, 1);
+    REQUIRE (p.notes.size() == 7);
+    CHECK (p.notes[0].midi == 52);    // octave
+    CHECK (p.notes[1].midi == 59);    // octave + fifth
+    CHECK (p.notes[2].midi == 69);    // two octaves over A2
+    CHECK (p.notes[3].midi == 55);    // no natural node: an octave over the fretted note
+    CHECK (p.notes[4].midi == 62);    // tapped: an octave over the fretted note
+    CHECK (p.notes[5].midi == 40);    // open string: unchanged
+    CHECK (p.notes[6].midi == 52);    // without the mark the fretted pitch
+}
+
+TEST_CASE ("performance: let ring sounds until the string is struck again or the riff ends", "[performance]")
+{
+    const auto ring = buildPerformance (parse ("4/4 | 8:6/0l 8:5/2l 2:4/2l 4:6/3 |"), Params {}, 2, 1);
+    const auto dry = buildPerformance (parse ("4/4 | 8:6/0 8:5/2 2:4/2 4:6/3 |"), Params {}, 1, 1);
+    REQUIRE (ring.notes.size() == 8);
+    CHECK (ring.notes[0].off == 3 * kQuarter);                 // next note on string 6 at beat 4
+    CHECK (ring.notes[1].off == ring.riffLength);              // rings to the end of the first repeat
+    CHECK (ring.notes[2].off == ring.riffLength);
+    CHECK (ring.notes[5].off == 2 * ring.riffLength);
+    CHECK (dry.notes[1].off == dry.notes[1].on + kEighth);
+}
+
+TEST_CASE ("performance: the texture chooses clean or distorted", "[performance]")
+{
+    CHECK (prefersCleanTone (buildPerformance (parse ("4/4 | 8:6/0l 8:4/2l 8:3/2l 8:2/0l 8:3/2l 8:4/2l 4:5/2l |"), Params {}, 1, 1)));
+    CHECK (prefersCleanTone (buildPerformance (parse ("4/4 | 8:2/12o 8:3/12o 8:4/12o 8:2/7o 2:1/0 |"), Params {}, 1, 1)));
+    CHECK_FALSE (prefersCleanTone (buildPerformance (parse (kGallop), Params {}, 1, 1)));
+    CHECK_FALSE (prefersCleanTone (buildPerformance (parse ("4/4 | 8:6/0m 8:6/0ml 8:6/0m 8:6/0m 8:6/0ml 8:6/0m 4:6/3 |"), Params {}, 1, 1)));
+    CHECK_FALSE (prefersCleanTone (Performance {}));
+}

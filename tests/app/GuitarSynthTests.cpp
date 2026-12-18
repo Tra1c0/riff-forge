@@ -163,3 +163,32 @@ TEST_CASE ("output does not depend on the block size", "[app][guitar]")
         REQUIRE (maxDiff <= 1.0e-5);
     }
 }
+
+TEST_CASE ("clean voice sounds different, stays bounded and is about as loud", "[app][guitar]")
+{
+    riffapp::GuitarSound clean { 0.6f, 0.5f, 0.8f, true };
+    const auto c = riff (clean, 256);
+    const auto d = riff ({ 0.6f, 0.5f, 0.8f }, 256);
+    REQUIRE (c.size() == d.size());
+    CHECK (audiotest::allFinite (c));
+    CHECK (std::all_of (c.begin(), c.end(), [] (float s) { return s >= -1.0f && s <= 1.0f; }));
+    CHECK (c != d);
+    // Clean is quieter by nature; within 12 dB the switch does not make the player reach for the volume.
+    const double rc = audiotest::rms (c), rd = audiotest::rms (d);
+    UNSCOPED_INFO ("rms clean " << rc << ", distorted " << rd);
+    CHECK (rc > rd / 4.0);
+    CHECK (rc < rd * 2.0);
+}
+
+TEST_CASE ("a harmonic is in tune and rings", "[app][guitar]")
+{
+    riffapp::GuitarSynth g;
+    g.prepare (kSr, 6);
+    g.setSound ({ 0.0f, 0.5f, 0.8f, true });
+    g.noteOn (0, 52, 100, false, false, true);
+    const auto x = renderSeconds (g, 1.2);
+    const double hz = 440.0 * std::pow (2.0, (52 - 69) / 12.0);
+    const double f = audiotest::estimateFrequency (window (x, 0.2, 0.6), kSr, hz);
+    CHECK (std::abs (1200.0 * std::log2 (f / hz)) < 5.0);
+    CHECK (audiotest::rms (window (x, 1.0, 1.2)) > 0.01);
+}

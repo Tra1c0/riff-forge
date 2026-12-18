@@ -49,8 +49,16 @@ struct Performance
     Tick totalLength() const { return riffLength * repeats; }
 };
 
-/** Swing and humanisation come from params.rhythm and exist only in this list, never in the model. */
+/** Swing and humanisation come from params.rhythm and exist only in this list, never in the model.
+    Let-ring notes sound until the same string is struck again or the repeat ends. Harmonics carry the sounding pitch:
+    natural harmonics by fret (12: octave, 7 and 19: octave + fifth, 5 and 24: two octaves, 4, 9 and 16: two octaves +
+    major third), tapped and all other harmonics one octave above the fretted note, open strings unchanged. */
 Performance buildPerformance (const Riff&, const Params&, int repeats, std::uint64_t humanizeSeed, const PerfParams& = {});
 /** General MIDI drum note (DEF): Kick 36, Snare 38, HatClosed 42, Crash 49. */
 int gmDrumNote (DrumVoice);
+/** Sounding MIDI note of a note with the given articulation (see buildPerformance). */
+int soundingMidi (const Note&, std::uint16_t artic, const Instrument&);
+/** Sound choice of the texture (PRAXIS): ringing techniques (let ring, harmonics, tapping) on at least a quarter of the
+    notes and palm mutes or dead notes on less than a quarter ask for a clean sound; everything else for distortion. */
+bool prefersCleanTone (const Performance&);
 }

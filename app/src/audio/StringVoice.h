@@ -14,7 +14,8 @@ class StringVoice
 public:
     void prepare (double sampleRate, double lowestHz);     // allocates the delay line once
     void reset();                                          // silent at once, no allocation
-    void noteOn (double hz, float velocity01, bool palmMute, bool dead, std::uint64_t noiseSeed);
+    // harmonic: a near-pure tone (one sine period as excitation, little damping) instead of a plucked noise burst.
+    void noteOn (double hz, float velocity01, bool palmMute, bool dead, std::uint64_t noiseSeed, bool harmonic = false);
     void noteOff();
     float tick();
     bool active() const;

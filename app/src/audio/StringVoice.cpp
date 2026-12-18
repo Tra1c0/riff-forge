@@ -14,6 +14,9 @@ constexpr double kPi = 3.14159265358979323846;
 // Sound parameters, all PRAXIS (phase 6 plan, P6.1).
 constexpr double kT60Open = 4.0, kT60PalmMute = 0.18, kT60Dead = 0.04, kT60Release = 0.05;
 constexpr float kBrightOpen = 0.3f, kBrightMuted = 0.5f;
+constexpr double kT60Harmonic = 3.0;
+constexpr float kBrightHarmonic = 0.08f;
+constexpr float kHarmonicNoise = 0.05f;          // a trace of pick noise on top of the sine
 constexpr double kPickPosition = 0.13;           // pick-position comb, fraction of the loop
 constexpr double kDcCutoffHz = 20.0;              // output DC blocker
 constexpr float kSilence = 1.0e-5f;
@@ -52,15 +55,16 @@ void StringVoice::setDecay (double t60Seconds)
     rho_ = (float) std::pow (10.0, -3.0 / (hz_ * t60Seconds));
 }
 
-void StringVoice::noteOn (double hz, float velocity01, bool palmMute, bool dead, std::uint64_t noiseSeed)
+void StringVoice::noteOn (double hz, float velocity01, bool palmMute, bool dead, std::uint64_t noiseSeed, bool harmonic)
 {
     if (line_.empty())
         return;
 
     hz_ = std::clamp (hz, lowestHz_, sampleRate_ / 8.0);
     const float velocity = std::clamp (velocity01, 0.0f, 1.0f);
-    brightness_ = (palmMute || dead) ? kBrightMuted : kBrightOpen;
-    setDecay (dead ? kT60Dead : (palmMute ? kT60PalmMute : kT60Open));
+    harmonic = harmonic && ! dead;
+    brightness_ = harmonic ? kBrightHarmonic : ((palmMute || dead) ? kBrightMuted : kBrightOpen);
+    setDecay (dead ? kT60Dead : (palmMute ? (harmonic ? kT60PalmMute * 2.0 : kT60PalmMute) : (harmonic ? kT60Harmonic : kT60Open)));
 
     // Loop length sr / hz = integer delay + damping filter delay + allpass delay.
     // The damping filter y = (1 - S) x[n] + S x[n-1] has its phase delay taken at
@@ -97,7 +101,9 @@ void StringVoice::noteOn (double hz, float velocity01, bool palmMute, bool dead,
     float peak = 0.0f;
     for (int i = 0; i < length; ++i)
     {
-        const float v = scratch_[(std::size_t) i] - scratch_[(std::size_t) ((i - offset + length) % length)];
+        float v = scratch_[(std::size_t) i] - scratch_[(std::size_t) ((i - offset + length) % length)];
+        if (harmonic)
+            v = (float) std::sin (2.0 * kPi * i / length) + kHarmonicNoise * v;
         line_[(std::size_t) i] = v;
         peak = std::max (peak, std::abs (v));
     }

@@ -283,3 +283,30 @@ TEST_CASE ("process never touches the heap", "[app][sequencer]")
     REQUIRE (heapUses == 0);
 }
 #endif
+
+TEST_CASE ("tone mode: auto follows the texture, fixed modes win", "[app][sequencer]")
+{
+    Sequencer s;
+    s.prepare (kSr, 480);
+    auto ring = perftest::band();
+    for (auto& n : ring.notes)
+        n.artic = riff::LetRing;
+    s.setPerformance (share (perftest::band()));
+    CHECK_FALSE (s.cleanTone());
+    s.setPerformance (share (ring));
+    CHECK (s.cleanTone());
+    s.setToneMode (riffapp::ToneMode::Distorted);
+    CHECK_FALSE (s.cleanTone());
+    s.setToneMode (riffapp::ToneMode::Clean);
+    s.setPerformance (share (perftest::band()));
+    CHECK (s.cleanTone());
+
+    // The clean voice with room plays finite and bounded.
+    s.setSpace (1.0f);
+    s.setLevels (1.0f, 0.0f, 0.0f, 1.0f);
+    s.play();
+    const auto out = render (s, 2.0);
+    CHECK (audiotest::allFinite (out.left));
+    CHECK (std::all_of (out.left.begin(), out.left.end(), [] (float v) { return v >= -1.0f && v <= 1.0f; }));
+    CHECK (audiotest::rms (out.left) > 0.01);
+}

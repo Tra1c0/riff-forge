@@ -25,6 +25,7 @@ void Sequencer::prepare (double sampleRate, int maxBlock)
     sampleRate_ = sampleRate > 0.0 ? sampleRate : 48000.0;
     chunkSize_ = std::clamp (maxBlock, 1, kChunk);
     guitar_.prepare (sampleRate_, GuitarSynth::kMaxStrings);
+    room_.prepare (sampleRate_);
     drums_.prepare (sampleRate_);
     events_.reserve (kEventCapacity);
     for (auto* b : { &guitarBuffer_, &drumBuffer_, &clickBuffer_, &mix_ })
@@ -39,6 +40,7 @@ void Sequencer::prepare (double sampleRate, int maxBlock)
 
 void Sequencer::setPerformance (std::shared_ptr<const riff::Performance> p)
 {
+    autoClean_ = p != nullptr && riff::prefersCleanTone (*p);
     {
         const juce::SpinLock::ScopedLockType guard (lock_);
         std::swap (pending_, p);
@@ -73,6 +75,15 @@ void Sequencer::setGuitarSound (const GuitarSound& s)
     drive_ = s.drive;
     tone_ = s.tone;
     guitarSoundLevel_ = s.level;
+}
+
+void Sequencer::setToneMode (ToneMode m) { toneMode_ = (int) m; }
+void Sequencer::setSpace (float amount) { space_ = std::clamp (amount, 0.0f, 1.0f); }
+
+bool Sequencer::cleanTone() const
+{
+    const auto mode = (ToneMode) toneMode_.load();
+    return mode == ToneMode::Clean || (mode == ToneMode::Auto && autoClean_.load());
 }
 
 void Sequencer::play()
@@ -129,12 +140,13 @@ void Sequencer::takeSettings (bool snap)
     scheduler_.setTiming (bpm_.load(), sampleRate_);
     scheduler_.setLoop (loop_.load());
 
-    const GuitarSound s { drive_.load(), tone_.load(), guitarSoundLevel_.load() };
-    if (s.drive != sound_.drive || s.tone != sound_.tone || s.level != sound_.level)
+    const GuitarSound s { drive_.load(), tone_.load(), guitarSoundLevel_.load(), cleanTone() };
+    if (s.drive != sound_.drive || s.tone != sound_.tone || s.level != sound_.level || s.clean != sound_.clean)
     {
         sound_ = s;
         guitar_.setSound (s);
     }
+    room_.set (space_.load(), s.clean, bpm_.load());
 
     const auto set = [snap] (Smoothed& gain, float target)
     {
@@ -152,6 +164,7 @@ void Sequencer::takeSettings (bool snap)
 void Sequencer::silenceSynths()
 {
     guitar_.reset();
+    room_.reset();
     drums_.prepare (sampleRate_);           // only coefficients and state, no allocation
 }
 
@@ -182,7 +195,8 @@ void Sequencer::handle (const ScheduledEvent& e)
     {
         case ScheduledEvent::Kind::NoteOff: guitar_.noteOff (e.string); break;
         case ScheduledEvent::Kind::NoteOn:
-            guitar_.noteOn (e.string, e.midi, e.velocity, (e.artic & riff::PalmMute) != 0, (e.artic & riff::Dead) != 0);
+            guitar_.noteOn (e.string, e.midi, e.velocity, (e.artic & riff::PalmMute) != 0, (e.artic & riff::Dead) != 0,
+                            (e.artic & riff::Harmonic) != 0);
             break;
         case ScheduledEvent::Kind::Drum: drums_.trigger (e.voice, e.velocity); break;
         case ScheduledEvent::Kind::Click: drums_.triggerClick (e.accent); break;
@@ -192,6 +206,7 @@ void Sequencer::handle (const ScheduledEvent& e)
 void Sequencer::renderSynths (int from, int to)
 {
     guitar_.render (guitarBuffer_.data() + from, to - from);
+    room_.process (guitarBuffer_.data() + from, to - from);
     drums_.renderDrums (drumBuffer_.data() + from, to - from);
     drums_.renderClick (clickBuffer_.data() + from, to - from);
 }

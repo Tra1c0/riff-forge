@@ -54,6 +54,38 @@ int gmDrumNote (DrumVoice v)
     return 36;
 }
 
+int soundingMidi (const Note& n, std::uint16_t artic, const Instrument& inst)
+{
+    if ((artic & Harmonic) == 0 || n.midi < 0 || (n.fret == 0 && (artic & Tap) == 0))
+        return n.midi;
+    if ((artic & Tap) == 0 && n.string >= 0 && n.string < inst.strings() && n.fret > 0)
+    {
+        const int open = inst.openMidi[static_cast<std::size_t> (n.string)];
+        switch (n.fret)
+        {
+            case 12: return open + 12;
+            case 7: case 19: return open + 19;
+            case 5: case 24: return open + 24;
+            case 4: case 9: case 16: return open + 28;
+            default: break;
+        }
+    }
+    return std::min (n.midi + 12, 127);
+}
+
+bool prefersCleanTone (const Performance& p)
+{
+    if (p.notes.empty())
+        return false;
+    std::size_t ringing = 0, muted = 0;
+    for (const auto& n : p.notes)
+    {
+        ringing += (n.artic & (LetRing | Harmonic | Tap)) != 0 ? 1 : 0;
+        muted += (n.artic & (PalmMute | Dead)) != 0 ? 1 : 0;
+    }
+    return ringing * 4 >= p.notes.size() && muted * 4 < p.notes.size();
+}
+
 Performance buildPerformance (const Riff& riff, const Params& params, int repeats, std::uint64_t humanizeSeed,
                               const PerfParams& pp)
 {
@@ -83,6 +115,8 @@ Performance buildPerformance (const Riff& riff, const Params& params, int repeat
             const Tick shift = k * out.riffLength;
             Tick on = e.onset + shift;
             Tick off = (e.artic & Staccato) != 0 ? on + e.duration * pp.staccatoPermille / 1000 : on + e.duration;
+            if ((e.artic & LetRing) != 0 && (e.artic & Staccato) == 0)
+                off = std::max (off, shift + out.riffLength);      // rings on; cut below at the next note on its string
             off = std::max (off, on + 1);
             on = swing.apply (on);
             off = std::max (swing.apply (off), on + 1);
@@ -111,7 +145,7 @@ Performance buildPerformance (const Riff& riff, const Params& params, int repeat
                 artic = static_cast<std::uint16_t> (artic | PalmMute);
             }
             for (const auto& n : notes)
-                out.notes.push_back ({ on, off, n.midi, clampVel (velocityFor (artic, pp) + dv), n.string, artic, idx });
+                out.notes.push_back ({ on, off, soundingMidi (n, artic, riff.instrument), clampVel (velocityFor (artic, pp) + dv), n.string, artic, idx });
         }
 
     std::stable_sort (out.notes.begin(), out.notes.end(), [] (const PerfNote& a, const PerfNote& b)

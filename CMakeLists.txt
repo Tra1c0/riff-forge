@@ -100,6 +100,7 @@ target_sources(riffapp
         app/src/MainWindow.cpp
         app/src/audio/StringVoice.cpp
         app/src/audio/GuitarSynth.cpp
+        app/src/audio/Space.cpp
         app/src/audio/DrumSynth.cpp
         app/src/audio/Scheduler.cpp
         app/src/audio/Sequencer.cpp
@@ -235,6 +236,7 @@ add_executable(RiffAppTests
     tests/app/AppSmokeTests.cpp
     tests/app/StringVoiceTests.cpp
     tests/app/GuitarSynthTests.cpp
+    tests/app/SpaceTests.cpp
     tests/app/DrumSynthTests.cpp
     tests/app/SchedulerTests.cpp
     tests/app/SequencerTests.cpp
