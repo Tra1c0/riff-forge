@@ -85,7 +85,8 @@ void assignPicking (std::vector<Event>& events, int bpm, const TechniqueParams& 
                     const Event& p = events[idx[k - 1]];
                     const Event& e = events[idx[k]];
                     const bool restart = e.onset > p.onset + p.duration || e.onset - p.onset >= kPpq;   // PRAXIS
-                    down = restart ? true : ! down;
+                    // Two downstrokes in a row only down to the downpick limit.
+                    down = restart && e.onset - p.onset >= downTicks ? true : ! down;
                 }
                 events[idx[k]].stroke = down ? Stroke::Down : Stroke::Up;
             }

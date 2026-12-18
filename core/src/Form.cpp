@@ -51,29 +51,10 @@ bool onBeat (std::span<const Bar> bars, Tick t)
     return b != nullptr && (t - b->start) % b->sig.beatTicks() == 0;
 }
 
-/** The pieces of the bars inside [from, to) as bars of their own, rebased to from. A partial bar
-    becomes a bar of whole beats of the same denominator (PRAXIS). */
-std::vector<Bar> localBars (std::span<const Bar> bars, Tick from, Tick to)
-{
-    std::vector<Bar> out;
-    for (const auto& b : bars)
-    {
-        const Tick a = std::max (from, b.start);
-        const Tick e = std::min (to, b.start + b.sig.barTicks());
-        if (a >= e)
-            continue;
-        TimeSig sig = b.sig;
-        if (e - a != b.sig.barTicks())
-            sig.num = std::max (1, (e - a) / b.sig.beatTicks());
-        out.push_back ({ sig, a - from });
-    }
-    return out;
-}
-
 std::vector<TimeSig> sigsOf (std::span<const Bar> bars, Tick from, Tick to)
 {
     std::vector<TimeSig> s;
-    for (const auto& b : localBars (bars, from, to))
+    for (const auto& b : barsWithin (bars, from, to))
         s.push_back (b.sig);
     return s;
 }
@@ -180,6 +161,23 @@ Tick stepAtLeast (Tick grid, Tick minIoi)
 }
 }
 
+std::vector<Bar> barsWithin (std::span<const Bar> bars, Tick from, Tick to)
+{
+    std::vector<Bar> out;
+    for (const auto& b : bars)
+    {
+        const Tick a = std::max (from, b.start);
+        const Tick e = std::min (to, b.start + b.sig.barTicks());
+        if (a >= e)
+            continue;
+        TimeSig sig = b.sig;
+        if (e - a != b.sig.barTicks())
+            sig.num = std::max (1, (e - a) / b.sig.beatTicks());
+        out.push_back ({ sig, a - from });
+    }
+    return out;
+}
+
 std::vector<SlotPlan> planForm (const Params& p, const Preset& preset, std::span<const Bar> bars, Rng& rng,
                                 Explanation& ex, Schema* chosen)
 {
@@ -278,7 +276,7 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                     firstOfLabel[si] = static_cast<int> (sj);
                     break;
                 }
-            const auto local = localBars (bars, slot.start, slot.start + slot.length);
+            const auto local = barsWithin (bars, slot.start, slot.start + slot.length);
             const SteerContext sc { { local, grouping, grid }, minIoi };
             if (firstOfLabel[si] < 0)
             {
@@ -351,7 +349,7 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                         tail.onsets.push_back (std::move (o));
                     }
                 }
-                const auto tailBars = localBars (bars, slot.start + tailStart, slot.start + slot.length);
+                const auto tailBars = barsWithin (bars, slot.start + tailStart, slot.start + slot.length);
                 const SteerContext tc { { tailBars, grouping, grid }, minIoi };
                 const Tick lastHead = head.onsets.empty() ? -minIoi : head.onsets.back().onset;
                 auto fits = [&] (const PatternSpan& t)
@@ -471,6 +469,9 @@ RhythmLayer uniformGridLayer (const Params& params, std::span<const Bar> bars, T
     {
         const Tick end = b.start + b.sig.barTicks();
         const auto first = layer.onsets.size();
+        // Bars shorter than the step are passed over until the interval is long enough again.
+        if (! layer.onsets.empty() && b.start - layer.onsets.back().onset < minIoi)
+            continue;
         for (Tick t = b.start; t + s <= end; t += s)
             layer.onsets.push_back ({ t, s, 0, {} });
         if (layer.onsets.size() > first)
