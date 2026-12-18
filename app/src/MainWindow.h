@@ -1,19 +1,17 @@
 #pragma once
 
-#include "audio/AudioEngine.h"
-
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "ui/MainComponent.h"
 
 namespace riffapp
 {
-/** Top-level window: native title bar, resizable. The content is a temporary test
-    button that plays a fixed riff in a loop; phase 7 replaces it. */
+/** Top-level window: native title bar, resizable. */
 class MainWindow : public juce::DocumentWindow
 {
 public:
-    /** The engine must outlive the window. audioMessage is shown if not empty. */
-    MainWindow (juce::String name, AudioEngine&, const juce::String& audioMessage = {});
+    /** Session, engine and settings must outlive the window. message is shown in the hint line if not empty. */
+    MainWindow (juce::String name, Session&, AudioEngine&, AppSettings&, const juce::String& message);
 
+    MainComponent& content() { return *static_cast<MainComponent*> (getContentComponent()); }
     void closeButtonPressed() override;
 
 private:

@@ -1,0 +1,51 @@
+name: Build and test
+
+on:
+  push:
+    branches: [main, "phase-*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: CMake 4.2 or newer
+        run: pip install "cmake>=4.2"
+      - name: Configure
+        run: cmake --preset default
+      - name: Build
+        run: cmake --build --preset release --parallel
+      - name: Test
+        run: ctest --preset release --parallel 4
+      - name: Upload app and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: riff-forge-windows
+          path: |
+            build/RiffForge_artefacts/Release/
+            build/screenshots/
+          if-no-files-found: ignore
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ninja-build xvfb libasound2-dev libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libxi-dev libxext-dev \
+            libxrender-dev libgl1-mesa-dev
+          pip install "cmake>=4.2"
+      - name: Configure
+        run: cmake -S . -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-linux --parallel
+      - name: Test
+        working-directory: build-linux
+        run: xvfb-run -a ctest --output-on-failure --parallel 4

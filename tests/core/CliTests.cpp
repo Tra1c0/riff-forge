@@ -25,10 +25,14 @@ TEST_CASE ("riffcli gen writes the export files the library produces", "[cli]")
     const auto dir = std::filesystem::temp_directory_path() / "riff-forge-cli-test";
     std::filesystem::create_directories (dir);
     const auto ascii = dir / "t.txt", xml = dir / "t.musicxml", text = dir / "t.rifftext", log = dir / "stdout.txt";
-    // cmd.exe strips the outer quotes of the whole command line
-    const std::string cmd = std::string ("\"\"") + RIFFCLI_EXE + "\" gen --preset \"" + RIFF_PRESETS_DIR
-                            + "/genres/thrash.json\" --seed 1 --out-ascii \"" + ascii.string() + "\" --out-xml \"" + xml.string()
-                            + "\" --out-rifftext \"" + text.string() + "\" > \"" + log.string() + "\"\"";
+    const std::string inner = std::string ("\"") + RIFFCLI_EXE + "\" gen --preset \"" + RIFF_PRESETS_DIR
+                              + "/genres/thrash.json\" --seed 1 --out-ascii \"" + ascii.string() + "\" --out-xml \"" + xml.string()
+                              + "\" --out-rifftext \"" + text.string() + "\" > \"" + log.string() + "\"";
+#ifdef _WIN32
+    const std::string cmd = "\"" + inner + "\""; // cmd.exe strips the outer quotes of the whole command line
+#else
+    const std::string cmd = inner;
+#endif
     REQUIRE (std::system (cmd.c_str()) == 0);
 
     const auto preset = test::loadGenre ("thrash");

@@ -64,12 +64,6 @@ endif()
 # ---------------------------------------------------------------------------
 # App: JUCE layer. "riffapp" holds all app sources except Main.cpp, shared by
 # the app and the app tests.
-# Temporary demo riff for the "Test abspielen" button (replaced in phase 7).
-juce_add_binary_data(RiffDemoData
-    NAMESPACE DemoData
-    HEADER_NAME DemoData.h
-    SOURCES tests/golden/thrash-coupled-seed1.rifftext)
-
 add_library(riffapp INTERFACE)
 
 target_sources(riffapp
@@ -81,7 +75,26 @@ target_sources(riffapp
         app/src/audio/Scheduler.cpp
         app/src/audio/Sequencer.cpp
         app/src/audio/AudioEngine.cpp
-        app/src/export/MidiFileWriter.cpp)
+        app/src/export/MidiFileWriter.cpp
+        app/src/export/ProjectFiles.cpp
+        app/src/state/Session.cpp
+        app/src/state/ParamTable.cpp
+        app/src/state/ExplainText.cpp
+        app/src/state/Settings.cpp
+        app/src/state/Startup.cpp
+        app/src/ui/Look.cpp
+        app/src/ui/Widgets.cpp
+        app/src/ui/HintLine.cpp
+        app/src/ui/TopBar.cpp
+        app/src/ui/ParamControls.cpp
+        app/src/ui/ParamPanel.cpp
+        app/src/ui/TabLayout.cpp
+        app/src/ui/TabView.cpp
+        app/src/ui/Dialogs.cpp
+        app/src/ui/InfoPanel.cpp
+        app/src/ui/BottomBar.cpp
+        app/src/ui/MidiDragButton.cpp
+        app/src/ui/MainComponent.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -94,7 +107,6 @@ target_compile_definitions(riffapp
 target_link_libraries(riffapp
     INTERFACE
         riffcore
-        RiffDemoData
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags
@@ -106,6 +118,11 @@ juce_add_gui_app(RiffForge
 
 target_sources(RiffForge PRIVATE app/src/Main.cpp)
 target_link_libraries(RiffForge PRIVATE riffapp)
+# The app reads its presets from the folder next to the EXE.
+add_custom_command(TARGET RiffForge POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/presets" "$<TARGET_FILE_DIR:RiffForge>/presets"
+    VERBATIM)
+
 # ---------------------------------------------------------------------------
 # Tests
 enable_testing()
@@ -177,7 +194,20 @@ add_executable(RiffAppTests
     tests/app/AudioSamplesTests.cpp
     tests/app/MusicXmlParseTests.cpp
     tests/app/MidiFileWriterTests.cpp
-    tests/app/ExportSamplesTests.cpp)
+    tests/app/ExportSamplesTests.cpp
+    tests/app/SessionTests.cpp
+    tests/app/ParamTableTests.cpp
+    tests/app/ExplainTextTests.cpp
+    tests/app/SettingsTests.cpp
+    tests/app/StartupTests.cpp
+    tests/app/MainComponentTests.cpp
+    tests/app/ParamPanelTests.cpp
+    tests/app/TabLayoutTests.cpp
+    tests/app/TabViewTests.cpp
+    tests/app/InfoPanelTests.cpp
+    tests/app/FileActionsTests.cpp
+    tests/app/LookTests.cpp
+    tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
     RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"

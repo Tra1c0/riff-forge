@@ -3,6 +3,7 @@ privat/
 
 # Build output
 build/
+build-*/
 out/
 .vs/
 *.user

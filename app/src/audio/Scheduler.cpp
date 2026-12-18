@@ -86,7 +86,7 @@ std::int64_t Scheduler::sampleAt (std::int64_t cycleTick) const
 {
     const double ticks = double (cycleStart_ + cycleTick) - anchorTick_;
     // After a tempo change an event that was due at now_ can round to just before it.
-    return std::max (now_, anchorSample_ + std::llround (ticks * samplesPerTick_));
+    return std::max<std::int64_t> (now_, anchorSample_ + std::llround (ticks * samplesPerTick_));
 }
 
 double Scheduler::positionTicks() const
