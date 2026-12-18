@@ -31,6 +31,37 @@ if (MSVC)
 endif()
 
 # ---------------------------------------------------------------------------
+# App: JUCE layer. "riffapp" holds all app sources except Main.cpp, shared by
+# the app and the app tests.
+add_library(riffapp INTERFACE)
+
+target_sources(riffapp
+    INTERFACE
+        app/src/MainWindow.cpp)
+
+target_include_directories(riffapp INTERFACE app/src)
+
+target_compile_definitions(riffapp
+    INTERFACE
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_ASIO=1)
+
+target_link_libraries(riffapp
+    INTERFACE
+        riffcore
+        juce::juce_audio_utils
+        juce::juce_dsp
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)
+
+juce_add_gui_app(RiffForge
+    PRODUCT_NAME "Riff Forge"
+    COMPANY_NAME "riff-forge")
+
+target_sources(RiffForge PRIVATE app/src/Main.cpp)
+target_link_libraries(RiffForge PRIVATE riffapp)
+# ---------------------------------------------------------------------------
 # Tests
 enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
@@ -46,3 +77,7 @@ if (MSVC)
     target_compile_options(RiffCoreTests PRIVATE /W4 /permissive- /utf-8)
 endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
+add_executable(RiffAppTests
+    tests/app/AppSmokeTests.cpp)
+target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
+catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
