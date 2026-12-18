@@ -64,11 +64,23 @@ endif()
 # ---------------------------------------------------------------------------
 # App: JUCE layer. "riffapp" holds all app sources except Main.cpp, shared by
 # the app and the app tests.
+# Temporary demo riff for the "Test abspielen" button (replaced in phase 7).
+juce_add_binary_data(RiffDemoData
+    NAMESPACE DemoData
+    HEADER_NAME DemoData.h
+    SOURCES tests/golden/thrash-coupled-seed1.rifftext)
+
 add_library(riffapp INTERFACE)
 
 target_sources(riffapp
     INTERFACE
         app/src/MainWindow.cpp
+        app/src/audio/StringVoice.cpp
+        app/src/audio/GuitarSynth.cpp
+        app/src/audio/DrumSynth.cpp
+        app/src/audio/Scheduler.cpp
+        app/src/audio/Sequencer.cpp
+        app/src/audio/AudioEngine.cpp
         app/src/export/MidiFileWriter.cpp
         app/src/state/Session.cpp
         app/src/state/ParamTable.cpp
@@ -86,6 +98,7 @@ target_compile_definitions(riffapp
 target_link_libraries(riffapp
     INTERFACE
         riffcore
+        RiffDemoData
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags
@@ -159,6 +172,13 @@ catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
     tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp
+    tests/app/StringVoiceTests.cpp
+    tests/app/GuitarSynthTests.cpp
+    tests/app/DrumSynthTests.cpp
+    tests/app/SchedulerTests.cpp
+    tests/app/SequencerTests.cpp
+    tests/app/AudioEngineTests.cpp
+    tests/app/AudioSamplesTests.cpp
     tests/app/MusicXmlParseTests.cpp
     tests/app/MidiFileWriterTests.cpp
     tests/app/ExportSamplesTests.cpp
@@ -170,5 +190,6 @@ target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
     RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
     RIFF_BUILD_DIR="${CMAKE_BINARY_DIR}")
+target_include_directories(RiffAppTests PRIVATE tests)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
