@@ -294,7 +294,9 @@ std::string gestureText (const std::string& key)
                 break;
             a = b + 1;
         }
-        std::string part = durationName (f[0]) + ", " + stepName (f[1]);
+        std::string part = durationName (f[0]);
+        if (f[1] != "-")
+            part += ", " + stepName (f[1]);
         if (f[2] != "einzel" && ! f[2].empty())
             part += ", " + keyName ("akkord", f[2]);
         if (const auto t = techName (f[3]); ! t.empty())

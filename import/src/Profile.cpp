@@ -373,13 +373,16 @@ void findMarkers (BandProfile& b, const Groups& others, const Groups& pooled, co
             keys.insert (k);
         for (const auto& k : keys)
         {
+            // A key that is (nearly) everything in the genre cannot stand out; the odds would divide by zero.
+            if (pt->second.p (k) > 0.995)
+                continue;
             const double a = std::max (1e-3, a0 * pt->second.p (k));
             const double yi = bd.counts.count (k) != 0 ? bd.counts.at (k) : 0.0;
             const double yj = od.counts.count (k) != 0 ? od.counts.at (k) : 0.0;
             const double delta = std::log ((yi + a) / (ni + a0 - yi - a)) - std::log ((yj + a) / (nj + a0 - yj - a));
             const double z = delta / std::sqrt (1.0 / (yi + a) + 1.0 / (yj + a));
             const double bs = bd.p (k), os = od.p (k);
-            if (std::abs (z) < set.markerZ || std::max (bs, os) < 0.03)
+            if (! std::isfinite (z) || std::abs (z) < set.markerZ || std::max (bs, os) < 0.03)
                 continue;
             Marker m;
             m.group = group;
@@ -396,9 +399,8 @@ void findMarkers (BandProfile& b, const Groups& others, const Groups& pooled, co
                 for (std::size_t i = 0; i < by.size() && i < 5; ++i)
                     m.songs.push_back (by[i].second);
             }
-            const auto pct = [] (double v) { return std::to_string (static_cast<int> (std::lround (v * 100))) + " %"; };
-            m.text = groupName (group) + ": " + keyName (group, k) + (z > 0 ? " deutlich öfter" : " deutlich seltener") + " ("
-                     + pct (bs) + " gegenüber " + pct (os) + " bei den anderen Bands)";
+            m.text = groupName (group) + ": " + keyName (group, k) + (z > 0 ? " deutlich öfter" : " deutlich seltener")
+                     + " als bei den anderen Bands";
             b.markers.push_back (std::move (m));
         }
     }
@@ -764,9 +766,13 @@ StyleProfile buildProfile (const fs::path& corpusRoot, const ProfileSettings& se
             }
             int correct = 0, tested = 0, largest = 0;
             for (const auto& [bi, c] : perBand)
-                largest = std::max (largest, c);
+                if (c >= 2)
+                    largest = std::max (largest, c);
             for (std::size_t s = 0; s < songsV.size(); ++s)
             {
+                // A song whose band has no other song cannot be found again; it does not count.
+                if (perBand[songsV[s].band] < 2)
+                    continue;
                 double best = 1e300;
                 std::size_t bestBand = list.size();
                 for (std::size_t bi = 0; bi < list.size(); ++bi)
@@ -795,7 +801,7 @@ StyleProfile buildProfile (const fs::path& corpusRoot, const ProfileSettings& se
                 ++tested;
                 correct += bestBand == songsV[s].band ? 1 : 0;
             }
-            if (tested > 0)
+            if (tested > 0 && largest < tested)
             {
                 gp.separability = static_cast<double> (correct) / tested;
                 gp.chance = static_cast<double> (largest) / tested;
