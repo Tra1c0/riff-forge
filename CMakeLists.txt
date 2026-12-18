@@ -32,7 +32,8 @@ add_library(riffcore STATIC
     core/src/Form.cpp
     core/src/Scales.cpp
     core/src/PitchCell.cpp
-    core/src/PitchAssign.cpp)
+    core/src/PitchAssign.cpp
+    core/src/Fretboard.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -107,7 +108,8 @@ add_executable(RiffCoreTests
     tests/core/ScalesTests.cpp
     tests/core/PitchCellTests.cpp
     tests/core/PitchOpsTests.cpp
-    tests/core/PitchAssignTests.cpp)
+    tests/core/PitchAssignTests.cpp
+    tests/core/FretboardTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
