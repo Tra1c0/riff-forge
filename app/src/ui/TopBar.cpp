@@ -70,6 +70,9 @@ TopBar::TopBar (Session& session, AudioEngine& engine, AppSettings& settings)
     seedPitch_.setTitle (de ("Seed Töne"));
 
     const auto calls = [] (std::function<void()>& f) { return [&f] { if (f) f(); }; };
+    open_.setTitle (de ("Öffnen"));
+    save_.setTitle ("Speichern");
+    audio_.setTitle ("Audio");
     open_.setTooltip (de ("Gespeichertes Projekt öffnen (Strg+O)"));
     open_.onClick = calls (onOpen);
     save_.setTooltip (de ("Projekt speichern (Strg+S). Unter neuem Namen: Rechtsklick oder Strg+Umschalt+S."));
@@ -284,6 +287,21 @@ void TopBar::paint (juce::Graphics& g)
 }
 
 void TopBar::resized()
+{
+    // The file buttons lose their captions (icon, tooltip and screen reader title stay) only when the first
+    // row would otherwise overlap, e.g. with a wider system font than Segoe UI.
+    for (const bool withText : { true, false })
+    {
+        open_.setButtonText (withText ? de ("Öffnen") : juce::String());
+        save_.setButtonText (withText ? juce::String ("Speichern") : juce::String());
+        audio_.setButtonText (withText ? juce::String ("Audio") : juce::String());
+        layoutRows();
+        if (seedPitch_.getRight() + metrics::gap <= open_.getX())
+            break;
+    }
+}
+
+void TopBar::layoutRows()
 {
     using namespace metrics;
     const auto place = [] (juce::Rectangle<int>& row, juce::Component& c, int width, int height, int gapAfter)

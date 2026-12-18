@@ -2,11 +2,71 @@
 
 #include "ui/Widgets.h"
 
+#include <functional>
+#include <map>
+#include <mutex>
+
 namespace riffapp
 {
+namespace
+{
+// Segoe UI exists on every Windows. Elsewhere (Linux build for tests and screenshots) it is missing and JUCE
+// would draw no text at all, so fall back to the system sans serif and its nearest styles.
+juce::String findFamily (const juce::String& wanted)
+{
+    const auto names = juce::Font::findAllTypefaceNames();
+    if (names.contains (wanted))
+        return wanted;
+    // getDefaultSansSerifFontName() is only a placeholder name; a concrete family is needed here.
+    for (const juce::String candidate : { "Noto Sans", "DejaVu Sans", "Liberation Sans", "Inter", "FreeSans" })
+        if (names.contains (candidate))
+            return candidate;
+    return names.isEmpty() ? wanted : names[0];
+}
+
+juce::String findStyle (const juce::String& family, bool strong)
+{
+    const auto styles = juce::Font::findAllTypefaceStyles (family);
+    static constexpr const char* strongStyles[] = { "Semibold", "SemiBold", "Bold" };
+    static constexpr const char* plainStyles[] = { "Regular", "Book", "Normal" };
+    for (const char* s : strong ? strongStyles : plainStyles)
+        if (styles.contains (s))
+            return s;
+    return styles.isEmpty() ? juce::String ("Regular") : styles[0];
+}
+
+// Typeface lists are costly to query, so each answer is kept. std::string keys avoid juce::String objects
+// that outlive the JUCE instance in tests.
+std::string cached (const std::string& key, const std::function<juce::String()>& find)
+{
+    static std::mutex lock;
+    static std::map<std::string, std::string> cache;
+    const std::scoped_lock guard (lock);
+    if (const auto it = cache.find (key); it != cache.end())
+        return it->second;
+    return cache[key] = find().toStdString();
+}
+
+juce::String installedFamily (const juce::String& wanted)
+{
+    return juce::String (cached ("family:" + wanted.toStdString(), [&] { return findFamily (wanted); }));
+}
+
+juce::String installedStyle (const juce::String& family, bool strong)
+{
+    return juce::String (cached ("style:" + family.toStdString() + (strong ? ":1" : ":0"), [&] { return findStyle (family, strong); }));
+}
+} // namespace
+
+juce::String Style::resolvedFontName() const
+{
+    return installedFamily (fontName);
+}
+
 juce::Font Style::font (float size, bool strong) const
 {
-    return juce::Font (juce::FontOptions().withName (fontName).withStyle (strong ? "Semibold" : "Regular").withPointHeight (size));
+    const auto family = resolvedFontName();
+    return juce::Font (juce::FontOptions().withName (family).withStyle (installedStyle (family, strong)).withPointHeight (size));
 }
 
 int textWidth (const juce::Font& font, const juce::String& text)
@@ -23,7 +83,7 @@ const Style& Look::of (const juce::Component& c)
 
 Look::Look (Style s) : style_ (std::move (s))
 {
-    setDefaultSansSerifTypefaceName (style_.fontName);
+    setDefaultSansSerifTypefaceName (style_.resolvedFontName());
     setColourScheme ({ style_.panel, style_.raised, style_.raised, style_.border, style_.text, style_.selected, style_.text,
                        style_.selected, style_.text });
     const std::pair<int, juce::Colour> table[] = {

@@ -20,7 +20,7 @@ riff::Performance makePerf (const char* bars, int repeats = 1)
 
 juce::MidiFile roundTrip (const riff::Performance& perf, const MidiExportOptions& options = {})
 {
-    const auto file = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("riff-forge-test-roundtrip.mid");
+    const auto file = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("riff-forge-test-roundtrip-" + juce::Uuid().toString() + ".mid"); // tests run in parallel processes
     juce::String error;
     REQUIRE (writeMidiFile (perf, file, options, error));
     juce::FileInputStream in (file);

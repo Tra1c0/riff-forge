@@ -35,6 +35,8 @@ struct Style
     float disabledAlpha = 0.42f;
 
     juce::String fontName = "Segoe UI";
+    /** fontName if installed, otherwise the system sans serif. */
+    juce::String resolvedFontName() const;
     float sizeSmall = 11.5f, sizeLabel = 12.0f, sizeBody = 13.0f, sizeTitle = 14.5f;
 
     /** size is the em square in pixels, like in CSS. */

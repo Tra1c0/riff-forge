@@ -34,6 +34,7 @@ public:
     void mouseDown (const juce::MouseEvent&) override;
 
 private:
+    void layoutRows();
     void commitSeeds();
     void commitBpm();
 
