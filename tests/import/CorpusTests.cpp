@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <random>
+
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -73,8 +75,10 @@ struct TempRoot
     fs::path path;
     TempRoot()
     {
+        // Unique across parallel test processes (ctest -j): rand() is unseeded and the same in each.
         static int counter = 0;
-        path = fs::temp_directory_path() / ("riffforge-korpus-test-" + std::to_string (++counter) + "-" + std::to_string (std::rand()));
+        std::random_device rd;
+        path = fs::temp_directory_path() / ("riffforge-korpus-test-" + std::to_string (++counter) + "-" + std::to_string (rd()) + std::to_string (rd()));
         fs::remove_all (path);
         fs::create_directories (path);
     }
