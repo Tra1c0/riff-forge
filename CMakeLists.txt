@@ -43,7 +43,8 @@ add_library(riffcore STATIC
     core/src/GoldenCases.cpp
     core/src/Spelling.cpp
     core/src/Performance.cpp
-    core/src/AsciiTab.cpp)
+    core/src/AsciiTab.cpp
+    core/src/MusicXml.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -136,7 +137,8 @@ add_executable(RiffCoreTests
     tests/core/ExtensibilityTests.cpp
     tests/core/SpellingTests.cpp
     tests/core/PerformanceTests.cpp
-    tests/core/AsciiTabTests.cpp)
+    tests/core/AsciiTabTests.cpp
+    tests/core/MusicXmlTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
@@ -148,6 +150,10 @@ endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
     tests/support/NoCrtDialogs.cpp
-    tests/app/AppSmokeTests.cpp)
+    tests/app/AppSmokeTests.cpp
+    tests/app/MusicXmlParseTests.cpp)
+target_compile_definitions(RiffAppTests PRIVATE
+    RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
+    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
