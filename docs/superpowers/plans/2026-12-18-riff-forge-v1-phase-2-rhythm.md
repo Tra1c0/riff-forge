@@ -75,7 +75,7 @@ double grooveConsistency (const PatternSpan&, const MetricContext&);
 ```
 
 Definitionen. Das Riff wird als Schleife gelesen: nach dem letzten Anschlag folgt wieder der erste.
-- **LHL-Synkopierung (S-LHL):** Für jeden Anschlag N mit Gewicht `w(N)`: Betrachte alle Rasterpositionen ohne Anschlag zwischen N und dem nächsten Anschlag. Ist das größte Gewicht `w(R)` unter ihnen größer als `w(N)`, zählt `w(R) - w(N)`. Summe über alle Anschläge.
+- **LHL-Synkopierung (S-LHL):** Nach Fitch & Rosenfeld 2007, Anhang (Prüfschritt P2.2): Jede Pause R, der ein klingender Anschlag N mit kleinerem Gewicht vorausgeht, zählt `w(R) - w(N)`. Eine metrische Einheit, die nur aus Pausen besteht, zählt als eine Pause an ihrem Anfang (Einheit = von R bis zur nächsten Position mit Gewicht >= `w(R)`). Summe über alle Pausen. (Ursprünglich: nur die stärkste Pause je Anschlag; die Tests oben ergeben in beiden Fassungen dasselbe.)
 - **WNBD (S-WNBD2005):** Schläge sind die Nennereinheiten jedes Takts. Für jeden Anschlag x zwischen den Schlägen `e_i <= x < e_(i+1)`: `T(x)` ist der kleinere Abstand zu `e_i` oder `e_(i+1)` in Schlägen. Die Note endet am nächsten Anschlag. `D(x) = 0`, wenn x auf einem Schlag liegt; `1/T(x)`, wenn die Note spätestens bei `e_(i+1)` endet; `2/T(x)`, wenn sie nach `e_(i+1)` und spätestens bei `e_(i+2)` endet; `1/T(x)`, wenn sie nach `e_(i+2)` endet. WNBD ist der Mittelwert von `D`.
 - **IOI-Entropie:** Shannon-Entropie zur Basis 2 der Häufigkeiten der Abstände aufeinanderfolgender Anschläge.
 - **Groove-Konsistenz (S-MUSPY):** Je Takt ein Vektor „Anschlag ja/nein“ je Rasterschritt. Wert = 1 minus Mittel über benachbarte, gleich lange Takte von (Zahl abweichender Positionen / Zahl der Positionen). Ohne vergleichbares Paar: 1.
