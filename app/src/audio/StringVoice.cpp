@@ -1,6 +1,6 @@
 #include "audio/StringVoice.h"
 
-#include "audio/CorePlaceholders.h"
+#include <riffcore/Rng.h>
 
 #include <algorithm>
 #include <cmath>

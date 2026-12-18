@@ -1,7 +1,8 @@
 #pragma once
 
 #include "audio/Biquad.h"
-#include "audio/CorePlaceholders.h"
+#include <riffcore/Model.h>
+#include <riffcore/Rng.h>
 
 namespace riffapp
 {
