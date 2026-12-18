@@ -25,7 +25,8 @@ add_library(riffcore STATIC
     core/src/MetricWeights.cpp
     core/src/RhythmMetrics.cpp
     core/src/Euclid.cpp
-    core/src/Steer.cpp)
+    core/src/Steer.cpp
+    core/src/Ops.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -92,7 +93,8 @@ add_executable(RiffCoreTests
     tests/core/RhythmMetricsTests.cpp
     tests/core/EuclidTests.cpp
     tests/core/CellsTests.cpp
-    tests/core/SteerTests.cpp)
+    tests/core/SteerTests.cpp
+    tests/core/RhythmOpsTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
