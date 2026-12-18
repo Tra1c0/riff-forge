@@ -57,11 +57,20 @@ endif()
 # ---------------------------------------------------------------------------
 # riffimport: reading tabs from PDF (and later Guitar Pro, MusicXML), no JUCE.
 add_library(riffimport STATIC
-    import/src/Pdf.cpp)
+    import/src/Pdf.cpp
+    import/src/Songsterr.cpp)
 target_include_directories(riffimport PUBLIC import/include)
 target_link_libraries(riffimport PUBLIC riffcore PRIVATE miniz)
 if (MSVC)
     target_compile_options(riffimport PRIVATE /W4 /permissive- /utf-8)
+endif()
+
+# riffimport tool: Songsterr PDF to .rifftext plus a check list.
+add_executable(riffimport-cli tools/riffimport/Main.cpp)
+set_target_properties(riffimport-cli PROPERTIES OUTPUT_NAME riffimport)
+target_link_libraries(riffimport-cli PRIVATE riffimport)
+if (MSVC)
+    target_compile_options(riffimport-cli PRIVATE /W4 /permissive- /utf-8)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -142,6 +151,7 @@ include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 add_executable(RiffCoreTests
     tests/support/NoCrtDialogs.cpp
     tests/import/PdfTests.cpp
+    tests/import/SongsterrTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
