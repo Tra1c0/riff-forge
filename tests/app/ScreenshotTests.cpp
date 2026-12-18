@@ -21,6 +21,7 @@ TEST_CASE ("screenshots of the main window", "[app][screenshot]")
     MainComponent main (r.session, r.engine, settings);
     shoot (main, 1280, 800, "main-1280x800");
     shoot (main, 1100, 700, "main-1100x700");
+    shoot (main, 1920, 1080, "main-1920x1080");
 }
 
 TEST_CASE ("screenshot without an audio device", "[app][screenshot]")
@@ -73,6 +74,13 @@ TEST_CASE ("screenshots of the states in the sketch", "[app][screenshot]")
         shoot (main, 1280, 800, juce::String ("preset-") + preset);
         shoot (main, 1100, 700, juce::String ("preset-") + preset + "-1100x700");
     }
+
+    // Djent polymeter over 8 bars, also on a large screen.
+    REQUIRE (r.session.selectPreset ("djent"));
+    REQUIRE (r.session.setParams ({ { "global.riffBars", 8 } }));
+    r.session.setSeeds (1, 1);
+    shoot (main, 1280, 800, "preset-djent-8-bars");
+    shoot (main, 1920, 1080, "preset-djent-8-bars-1920x1080");
 
     // Position shifts above the limit.
     REQUIRE (r.session.selectPreset ("thrash"));
