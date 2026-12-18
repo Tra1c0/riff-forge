@@ -1,6 +1,8 @@
 #include "ui/MainComponent.h"
 
+#include "export/ProjectFiles.h"
 #include "state/Startup.h"
+#include "state/TabImport.h"
 
 namespace riffapp
 {
@@ -27,6 +29,7 @@ MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings
         guardUnsaved ([this, id] { selectPreset (id); });
     };
     topBar_.onOpen = [this] { open(); };
+    topBar_.onImport = [this] { importTab(); };
     topBar_.onSave = [this] { save(); };
     topBar_.onSaveAs = [this] { saveAs(); };
     topBar_.onAudioSettings = [this] { dialogs_->showAudioSettings (engine_, settings_, [safe = SafePointer<MainComponent> (this)] { if (safe != nullptr) safe->topBar_.refreshLevels(); }); };
@@ -37,6 +40,7 @@ MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings
             guardEdits ([this, m] { session_.setMode (m); });
     };
     topBar_.onSeeds = [this] (std::uint64_t r, std::uint64_t p) { guardEdits ([this, r, p] { session_.setSeeds (r, p); }); };
+    tab_.onShowIssues = [this] { showIssues(); };
     tab_.onRegenerateBar = [this] (int bar) { guardEdits ([this, bar] { session_.regenerateBar (bar); }); };
     info_.onShowBar = [this] (int bar) { tab_.showBar (bar); };
     bottom_.onVariation = [this] (riff::Op op, int slot) { guardEdits ([this, op, slot] { session_.applyVariation (op, slot); }); };
@@ -75,8 +79,17 @@ void MainComponent::selectPreset (const std::string& id)
 
 void MainComponent::regenerate()
 {
-    if (session_.canRegenerate())
-        guardEdits ([this] { session_.regenerate(); });
+    if (! session_.canRegenerate())
+        return;
+    if (! session_.importedRiff())
+        return guardEdits ([this] { session_.regenerate(); });
+    // An imported tab cannot be rebuilt from a recipe, so it is only dropped after a yes (undo brings it back).
+    dialogs_->confirm (de ("Importierten Tab ersetzen?"), de ("Neu erzeugen ersetzt den importierten Tab durch ein neues Riff. Fortfahren?"),
+                       "Ersetzen", [safe = SafePointer<MainComponent> (this)] (bool yes)
+                       {
+                           if (yes && safe != nullptr)
+                               safe->session_.regenerate();
+                       });
 }
 
 void MainComponent::guardEdits (std::function<void()> action)
@@ -127,8 +140,19 @@ void MainComponent::rememberFolder (const juce::File& f) { settings_.lastFolder 
 void MainComponent::setProjectFile (const juce::File& f)
 {
     projectFile_ = f;
+    refreshTitle();
+}
+
+void MainComponent::refreshTitle()
+{
+    // The project file names the window; without one an imported tab does.
+    juce::String name;
+    if (projectFile_ != juce::File())
+        name = projectFile_.getFileNameWithoutExtension();
+    else if (session_.importedRiff())
+        name = juce::String::fromUTF8 (session_.importTitle().c_str());
     if (auto* window = findParentComponentOfClass<juce::DocumentWindow>())
-        window->setName (f == juce::File() ? juce::String ("Riff Forge") : f.getFileNameWithoutExtension() + de (" – Riff Forge"));
+        window->setName (name.isEmpty() ? juce::String ("Riff Forge") : name + de (" – Riff Forge"));
 }
 
 void MainComponent::chooseTarget (const juce::String& title, const juce::String& name, const juce::String& extension,
@@ -199,6 +223,36 @@ void MainComponent::open()
                   });
 }
 
+void MainComponent::importTab()
+{
+    if (session_.presetIds().empty())
+        return;
+    guardUnsaved ([this]
+                  {
+                      dialogs_->chooseFileToOpen (de ("Tab importieren"), folder(), "*.pdf;*" + juce::String (kRiffTextExtension),
+                                                  [safe = SafePointer<MainComponent> (this)] (juce::File f)
+                                                  {
+                                                      if (safe == nullptr || f == juce::File())
+                                                          return;
+                                                      juce::String error;
+                                                      if (! importTabFrom (safe->session_, f, error))
+                                                          return safe->dialogs_->showError (de ("Import nicht möglich"), error);
+                                                      safe->rememberFolder (f);
+                                                      // A new riff without a file of its own, like after choosing a preset.
+                                                      safe->setProjectFile ({});
+                                                      if (! safe->session_.importIssues().empty())
+                                                          safe->showIssues();
+                                                  });
+                  });
+}
+
+void MainComponent::showIssues()
+{
+    if (session_.importedRiff())
+        dialogs_->showIssues (de ("Prüfliste: ") + juce::String::fromUTF8 (session_.importTitle().c_str()), session_.importIssues(),
+                              [safe = SafePointer<MainComponent> (this)] (int bar) { if (safe != nullptr) safe->tab_.showBar (bar - 1); });
+}
+
 void MainComponent::exportAs (ExportKind kind)
 {
     if (! session_.hasRiff())
@@ -251,7 +305,10 @@ void MainComponent::feedSequencer()
 void MainComponent::sessionChanged (unsigned changes)
 {
     if ((changes & Session::RiffChanged) != 0)
+    {
         feedSequencer();
+        refreshTitle();
+    }
     if ((changes & (Session::RiffChanged | Session::NoticeChanged)) != 0)
         message_ = {};
     topBar_.refresh();
@@ -286,6 +343,8 @@ bool MainComponent::keyPressed (const juce::KeyPress& key)
         saveAs();
     else if (ctrl ('o'))
         open();
+    else if (ctrl ('i'))
+        importTab();
     else if (ctrl ('e'))
         bottom_.showExportMenu();
     else

@@ -4,7 +4,8 @@ namespace riffapp
 {
 Hint hintFor (const Session& s, bool hasDevice)
 {
-    Hint h { juce::String::fromUTF8 (s.notice().c_str()), s.legacyRiff() };
+    // An imported tab is no old file; it is only a warning while the check list is not empty.
+    Hint h { juce::String::fromUTF8 (s.notice().c_str()), s.importedRiff() ? ! s.importIssues().empty() : s.legacyRiff() };
     if (s.hasRiff() && ! s.legacyRiff())
         for (const auto& v : s.result().playability.violations)
             if (v.kind == riff::ViolationKind::ShiftsPerBar)

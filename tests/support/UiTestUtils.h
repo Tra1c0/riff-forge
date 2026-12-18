@@ -89,6 +89,8 @@ struct FakeDialogs : riffapp::Dialogs
     Unsaved unsaved = Unsaved::Cancel;
     juce::File file;                            // answer of both file dialogs
     juce::StringArray questions, errors;
+    std::vector<riff::import::Issue> shownIssues;
+    int issuesShown = 0;
     juce::File suggestion;
     int unsavedAsked = 0, audioShown = 0;
 
@@ -108,6 +110,11 @@ struct FakeDialogs : riffapp::Dialogs
     {
         suggestion = s;
         done (file);
+    }
+    void showIssues (const juce::String&, const std::vector<riff::import::Issue>& issues, std::function<void (int)>) override
+    {
+        ++issuesShown;
+        shownIssues = issues;
     }
     void showAudioSettings (riffapp::AudioEngine&, riffapp::AppSettings&, std::function<void()>) override { ++audioShown; }
 };

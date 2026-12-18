@@ -183,6 +183,7 @@ bool Session::selectPreset (std::string_view id)
     presetId_ = p->id;
     legacy_ = false;
     legacyRiff_.reset();
+    forgetImport();
     recompute();
     commit (RiffChanged | PresetsChanged, "");
     return true;
@@ -195,11 +196,24 @@ const riff::Request& Session::request() const { return request_; }
 const riff::Result& Session::result() const { return result_; }
 bool Session::hasRiff() const { return hasRiff_; }
 bool Session::legacyRiff() const { return legacy_; }
+bool Session::importedRiff() const { return importId_ != 0; }
+const std::string& Session::importTitle() const { return importTitle_; }
+const std::vector<riff::import::Issue>& Session::importIssues() const { return importIssues_; }
 bool Session::rhythmLocked() const { return rhythmLock_; }
 bool Session::pitchLocked() const { return pitchLock_; }
 std::string Session::notice() const { return notice_; }
 
-Session::Snapshot Session::snapshot() const { return { recipe_, presetId_, legacy_, legacyRiff_, legacyEngine_ }; }
+Session::Snapshot Session::snapshot() const
+{
+    return { recipe_, presetId_, legacy_, legacyRiff_, legacyEngine_, importId_, importTitle_, importIssues_ };
+}
+
+void Session::forgetImport()
+{
+    importId_ = 0;
+    importTitle_.clear();
+    importIssues_.clear();
+}
 
 void Session::restore (const Snapshot& s)
 {
@@ -208,6 +222,9 @@ void Session::restore (const Snapshot& s)
     legacy_ = s.legacy;
     legacyRiff_ = s.legacyRiff;
     legacyEngine_ = s.legacyEngine;
+    importId_ = s.importId;
+    importTitle_ = s.importTitle;
+    importIssues_ = s.importIssues;
     recompute();
 }
 
@@ -244,14 +261,14 @@ bool Session::isDirty() const
 {
     if (! hasRiff_)
         return false;
-    return ! saved_ || ! (*saved_ == SavedMark { recipe_, presetId_, legacy_ });
+    return ! saved_ || ! (*saved_ == SavedMark { recipe_, presetId_, legacy_, importId_ });
 }
 
 bool Session::dirty() const { return isDirty(); }
 
 void Session::markSaved()
 {
-    saved_ = SavedMark { recipe_, presetId_, legacy_ };
+    saved_ = SavedMark { recipe_, presetId_, legacy_, importId_ };
     notify (0);
 }
 
@@ -405,10 +422,12 @@ void Session::regenerate()
         const auto s = seedSource_();
         recipe_.base.seeds = { s, s };
         recipe_.steps.clear();
+        const bool imported = importedRiff();
         legacy_ = false;
         legacyRiff_.reset();
+        forgetImport();
         recompute();
-        commit (RiffChanged, "Neu erzeugt. Das gespeicherte Riff wurde ersetzt.");
+        commit (RiffChanged, imported ? "Neu erzeugt. Das importierte Riff wurde ersetzt." : "Neu erzeugt. Das gespeicherte Riff wurde ersetzt.");
         return;
     }
     const auto mode = recipe_.base.mode;
@@ -497,6 +516,31 @@ void Session::redo()
     commit (RiffChanged, "Wiederhergestellt.");
 }
 
+// --- import ------------------------------------------------------------------
+
+bool Session::importSong (riff::import::Song song)
+{
+    if (preset() == nullptr || song.riff.bars.empty() || ! riff::checkInvariants (song.riff).empty())
+        return false;
+    if (hasRiff_)
+        pushUndo();
+    legacy_ = true;                             // shown like a stored riff: no recipe behind it
+    legacyRiff_ = std::move (song.riff);
+    legacyEngine_ = riff::kEngineVersion;
+    importId_ = ++importCounter_;
+    importTitle_ = song.title;
+    importIssues_ = std::move (song.issues);
+    recompute();
+    const auto bars = std::to_string (result_.riff.bars.size());
+    std::string text = "Importiert: " + (importTitle_.empty() ? std::string ("Tab") : importTitle_) + ", " + bars
+                       + (result_.riff.bars.size() == 1 ? " Takt. " : " Takte. ");
+    text += importIssues_.empty() ? std::string ("Nichts zu prüfen.")
+                                  : std::to_string (importIssues_.size()) + (importIssues_.size() == 1 ? " Stelle" : " Stellen")
+                                        + " zu prüfen, siehe Prüfliste.";
+    commit (RiffChanged, text);
+    return true;
+}
+
 // --- project -----------------------------------------------------------------
 
 riff::ProjectFile Session::toProject() const
@@ -533,12 +577,13 @@ std::vector<std::string> Session::loadProject (const riff::ProjectFile& f)
     legacy_ = differs;
     legacyEngine_ = f.engineVersion;
     legacyRiff_.reset();
+    forgetImport();
     if (differs)
         legacyRiff_ = f.cachedRiff ? *f.cachedRiff : o.result.riff;
     undo_.clear();
     redo_.clear();
     recompute();
-    saved_ = SavedMark { recipe_, presetId_, legacy_ };
+    saved_ = SavedMark { recipe_, presetId_, legacy_, 0 };
     std::string text;
     if (legacy_)
         text = "Diese Datei stammt von einem anderen Programmstand. Angezeigt wird das gespeicherte Riff. Neu erzeugen ersetzt es.";
@@ -567,7 +612,9 @@ std::shared_ptr<const riff::Performance> Session::playbackPerformance() const
 
 riff::Performance Session::exportPerformance() const
 {
-    return riff::buildPerformance (result_.riff, request_.params, request_.params.global.repeats, request_.seeds.rhythm);
+    // An imported song is already the whole piece; the repeats belong to generated riffs.
+    const int passes = importedRiff() ? 1 : request_.params.global.repeats;
+    return riff::buildPerformance (result_.riff, request_.params, passes, request_.seeds.rhythm);
 }
 
 void Session::addListener (Listener* l) { listeners_.push_back (l); }

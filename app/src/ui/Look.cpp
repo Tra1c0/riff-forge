@@ -152,6 +152,11 @@ void Look::drawIcon (juce::Graphics& g, Icon icon, juce::Rectangle<float> area, 
             poly ({ { 4.8f, 5.3f }, { 8.0f, 2.1f }, { 11.2f, 5.3f } });
             poly ({ { 2.5f, 9.5f }, { 2.5f, 13.5f }, { 13.5f, 13.5f }, { 13.5f, 9.5f } });
             break;
+        case Icon::Import:
+            poly ({ { 2.0f, 8.0f }, { 9.0f, 8.0f } });
+            poly ({ { 6.2f, 4.8f }, { 9.4f, 8.0f }, { 6.2f, 11.2f } });
+            poly ({ { 9.5f, 2.5f }, { 13.5f, 2.5f }, { 13.5f, 13.5f }, { 9.5f, 13.5f } });
+            break;
         case Icon::Sliders:
             poly ({ { 2.0f, 5.0f }, { 8.0f, 5.0f } });
             poly ({ { 12.0f, 5.0f }, { 14.0f, 5.0f } });

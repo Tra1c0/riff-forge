@@ -36,6 +36,10 @@ public:
     void save (std::function<void()> then = {});
     void saveAs (std::function<void()> then = {});
     void open();
+    /** Asks for a PDF or .rifftext file and shows it; a fatal problem is an error dialog. */
+    void importTab();
+    /** Shows the check list of the imported tab. */
+    void showIssues();
     void exportAs (ExportKind);
     /** Calls quit at once, after saving, or not at all if the user cancels. */
     void requestQuit (std::function<void()> quit);
@@ -59,6 +63,7 @@ private:
     juce::File folder() const;
     void rememberFolder (const juce::File&);
     void setProjectFile (const juce::File&);
+    void refreshTitle();
     void selectPreset (const std::string& id);
     void regenerate();
     void reloadPresets();

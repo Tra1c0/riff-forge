@@ -104,6 +104,7 @@ target_sources(riffapp
         app/src/state/ExplainText.cpp
         app/src/state/Settings.cpp
         app/src/state/Startup.cpp
+        app/src/state/TabImport.cpp
         app/src/ui/Look.cpp
         app/src/ui/Widgets.cpp
         app/src/ui/HintLine.cpp
@@ -129,6 +130,7 @@ target_compile_definitions(riffapp
 target_link_libraries(riffapp
     INTERFACE
         riffcore
+        riffimport
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags
@@ -233,6 +235,7 @@ add_executable(RiffAppTests
     tests/app/TabViewTests.cpp
     tests/app/InfoPanelTests.cpp
     tests/app/FileActionsTests.cpp
+    tests/app/TabImportTests.cpp
     tests/app/LookTests.cpp
     tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
