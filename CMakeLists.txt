@@ -42,7 +42,8 @@ add_library(riffcore STATIC
     core/src/Drums.cpp
     core/src/GoldenCases.cpp
     core/src/Spelling.cpp
-    core/src/Performance.cpp)
+    core/src/Performance.cpp
+    core/src/AsciiTab.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -134,7 +135,8 @@ add_executable(RiffCoreTests
     tests/core/GoldenTests.cpp
     tests/core/ExtensibilityTests.cpp
     tests/core/SpellingTests.cpp
-    tests/core/PerformanceTests.cpp)
+    tests/core/PerformanceTests.cpp
+    tests/core/AsciiTabTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
