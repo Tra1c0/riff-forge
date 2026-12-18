@@ -1,6 +1,7 @@
 #pragma once
 
 #include <span>
+#include <vector>
 
 #include "riffcore/Pattern.h"
 #include "riffcore/Time.h"
@@ -17,6 +18,8 @@ struct MetricContext
 
 /** Longuet-Higgins & Lee syncopation as in Fitch & Rosenfeld 2007, appendix (S-LHL). */
 int    lhlSyncopation (const PatternSpan&, const MetricContext&);
+/** Contribution of each onset to lhlSyncopation (same order as the onsets). */
+std::vector<int> lhlPerOnset (const PatternSpan&, const MetricContext&);
 /** lhlSyncopation / bar count. */
 double lhlPerBar (const PatternSpan&, const MetricContext&);
 /** Weighted note-to-beat distance (S-WNBD2005). */

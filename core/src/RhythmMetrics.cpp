@@ -39,12 +39,20 @@ Tick firstGridAfter (Tick t, Tick grid)
 
 int lhlSyncopation (const PatternSpan& p, const MetricContext& ctx)
 {
+    int total = 0;
+    for (const int v : lhlPerOnset (p, ctx))
+        total += v;
+    return total;
+}
+
+std::vector<int> lhlPerOnset (const PatternSpan& p, const MetricContext& ctx)
+{
     // S-LHL (Fitch & Rosenfeld 2007, appendix): every rest R preceded by a sounded note N of lower
     // weight adds R - N. A metrical unit made up only of rests counts as one rest at its start.
     if (p.onsets.empty() || ctx.bars.empty() || ctx.grid <= 0 || p.length <= 0)
-        return 0;
+        return std::vector<int> (p.onsets.size(), 0);
     auto w = [&] (Tick t) { return weightAt (ctx.bars, ctx.grouping, ctx.grid, t); };
-    int total = 0;
+    std::vector<int> per (p.onsets.size(), 0);
     for (std::size_t i = 0; i < p.onsets.size(); ++i)
     {
         const Tick n = p.onsets[i].onset;
@@ -57,7 +65,7 @@ int lhlSyncopation (const PatternSpan& p, const MetricContext& ctx)
                 continue;
             const int wr = w (r);
             if (wr > wn)
-                total += wr - wn;
+                per[i] += wr - wn;
             // End of the metrical unit starting at r: next position with weight >= wr.
             Tick u = r + ctx.grid;
             while (u < r + p.length && w (u) < wr)
@@ -66,7 +74,7 @@ int lhlSyncopation (const PatternSpan& p, const MetricContext& ctx)
                 absorbedUntil = u;
         }
     }
-    return total;
+    return per;
 }
 
 double lhlPerBar (const PatternSpan& p, const MetricContext& ctx)

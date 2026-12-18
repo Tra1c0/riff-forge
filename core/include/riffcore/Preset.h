@@ -30,7 +30,7 @@ struct Preset
 {
     std::string id, name;
     Params defaults;
-    std::map<std::string, std::string> provenance;    // param path -> source key of the value
+    std::map<std::string, std::string> provenance;    // param path (also "riffTypeWeights.<Feel>.<Type>", "schemaWeights.<Schema>") -> source key of the value
     std::map<std::string, std::string> basis;         // param path -> source key of the underlying rule (optional)
     std::map<std::string, std::string> notes;         // param path -> free text
     int tempoLo = 0, tempoHi = 0;
