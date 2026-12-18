@@ -1,4 +1,5 @@
 #include "riffcore/Params.h"
+#include "riffcore/Scales.h"
 
 #include <algorithm>
 #include <set>
@@ -241,6 +242,21 @@ private:
     {
         auto& t = p_.pitch;
         const PitchParams d;
+        if (t.rootMidi != -1 && (t.rootMidi < 12 || t.rootMidi > 88))             // PRAXIS
+        {
+            issue ("pitch.rootMidi", "must be -1 or in 12..88");
+            t.rootMidi = -1;
+        }
+        if (findScale (t.scaleId) == nullptr)
+        {
+            issue ("pitch.scaleId", "unknown scale");
+            t.scaleId = d.scaleId;
+        }
+        if (findChord (t.chordId) == nullptr)
+        {
+            issue ("pitch.chordId", "unknown chord shape");
+            t.chordId = d.chordId;
+        }
         permille (t.outOfScalePermille, "pitch.outOfScalePermille");
         weights (t.intervalWeights, "pitch.intervalWeights");
         weights (t.stepWeights, "pitch.stepWeights");
