@@ -13,7 +13,38 @@ include(cmake/Dependencies.cmake)
 # ---------------------------------------------------------------------------
 # riffcore: plain C++, no JUCE.
 add_library(riffcore STATIC
-    core/src/Version.cpp)
+    core/src/Version.cpp
+    core/src/Rng.cpp
+    core/src/Time.cpp
+    core/src/Model.cpp
+    core/src/Params.cpp
+    core/src/Json.cpp
+    core/src/RiffText.cpp
+    core/src/Cells.cpp
+    core/src/Preset.cpp
+    core/src/MetricWeights.cpp
+    core/src/RhythmMetrics.cpp
+    core/src/Euclid.cpp
+    core/src/Steer.cpp
+    core/src/Ops.cpp
+    core/src/RiffTypes.cpp
+    core/src/Polymeter.cpp
+    core/src/Form.cpp
+    core/src/Scales.cpp
+    core/src/PitchCell.cpp
+    core/src/PitchAssign.cpp
+    core/src/Fretboard.cpp
+    core/src/Playability.cpp
+    core/src/Technique.cpp
+    core/src/Metrics.cpp
+    core/src/Generate.cpp
+    core/src/Recipe.cpp
+    core/src/Drums.cpp
+    core/src/GoldenCases.cpp
+    core/src/Spelling.cpp
+    core/src/Performance.cpp
+    core/src/AsciiTab.cpp
+    core/src/MusicXml.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -40,7 +71,8 @@ target_sources(riffapp
         app/src/MainWindow.cpp
         app/src/audio/StringVoice.cpp
         app/src/audio/GuitarSynth.cpp
-        app/src/audio/DrumSynth.cpp)
+        app/src/audio/DrumSynth.cpp
+        app/src/export/MidiFileWriter.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -70,23 +102,72 @@ enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
+    tests/support/NoCrtDialogs.cpp
     tests/core/SmokeTests.cpp
-    tests/support/NoCrtDialogs.cpp)
+    tests/core/RngTests.cpp
+    tests/core/TimeTests.cpp
+    tests/core/ModelTests.cpp
+    tests/core/ParamsTests.cpp
+    tests/core/JsonTests.cpp
+    tests/core/RiffTextTests.cpp
+    tests/core/PresetTests.cpp
+    tests/core/MetricWeightsTests.cpp
+    tests/core/RhythmMetricsTests.cpp
+    tests/core/EuclidTests.cpp
+    tests/core/CellsTests.cpp
+    tests/core/SteerTests.cpp
+    tests/core/RhythmOpsTests.cpp
+    tests/core/RiffTypesTests.cpp
+    tests/core/PolymeterTests.cpp
+    tests/core/FormTests.cpp
+    tests/core/ScalesTests.cpp
+    tests/core/PitchCellTests.cpp
+    tests/core/PitchOpsTests.cpp
+    tests/core/PitchAssignTests.cpp
+    tests/core/FretboardTests.cpp
+    tests/core/PlayabilityTests.cpp
+    tests/core/TechniqueTests.cpp
+    tests/core/MetricsTests.cpp
+    tests/core/GenerateTests.cpp
+    tests/core/GeneratePropertyTests.cpp
+    tests/core/RegenerateTests.cpp
+    tests/core/RecipeTests.cpp
+    tests/core/DrumsTests.cpp
+    tests/core/PresetThrashTests.cpp
+    tests/core/PresetSlamTests.cpp
+    tests/core/PresetDjentTests.cpp
+    tests/core/ReferenceTests.cpp
+    tests/core/GoldenTests.cpp
+    tests/core/ExtensibilityTests.cpp
+    tests/core/SpellingTests.cpp
+    tests/core/PerformanceTests.cpp
+    tests/core/AsciiTabTests.cpp
+    tests/core/MusicXmlTests.cpp
+    tests/core/CliTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
-    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
+    RIFFCLI_EXE="$<TARGET_FILE:riffcli>")
+add_dependencies(RiffCoreTests riffcli)
 target_link_libraries(RiffCoreTests PRIVATE riffcore Catch2::Catch2WithMain)
 if (MSVC)
     target_compile_options(RiffCoreTests PRIVATE /W4 /permissive- /utf-8)
 endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
+    tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp
     tests/app/StringVoiceTests.cpp
     tests/app/GuitarSynthTests.cpp
     tests/app/DrumSynthTests.cpp
-    tests/support/NoCrtDialogs.cpp)
+    tests/app/MusicXmlParseTests.cpp
+    tests/app/MidiFileWriterTests.cpp
+    tests/app/ExportSamplesTests.cpp)
+target_compile_definitions(RiffAppTests PRIVATE
+    RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
+    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
+    RIFF_BUILD_DIR="${CMAKE_BINARY_DIR}")
 target_include_directories(RiffAppTests PRIVATE tests)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)

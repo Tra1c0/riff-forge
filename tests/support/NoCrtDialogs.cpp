@@ -1,17 +1,15 @@
-// Routes debug CRT assertions and aborts to stderr instead of modal dialogs, so a
-// failing test run never blocks waiting for a click.
-
+// Routes MSVC debug CRT reports (asserts, errors, warnings) to stderr instead of modal
+// dialogs, so a failing check in a test runner never blocks an unattended run.
 #if defined(_MSC_VER) && defined(_DEBUG)
 
 #include <crtdbg.h>
 #include <cstdlib>
-#include <initializer_list>
 
 #ifndef WIN32_LEAN_AND_MEAN
- #define WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
 #endif
 #ifndef NOMINMAX
- #define NOMINMAX
+#define NOMINMAX
 #endif
 #include <windows.h>
 
@@ -21,7 +19,8 @@ struct NoCrtDialogs
 {
     NoCrtDialogs()
     {
-        for (const int type : { _CRT_ASSERT, _CRT_ERROR, _CRT_WARN })
+        const int types[] { _CRT_ASSERT, _CRT_ERROR, _CRT_WARN };
+        for (const int type : types)
         {
             _CrtSetReportMode (type, _CRTDBG_MODE_FILE | _CRTDBG_MODE_DEBUG);
             _CrtSetReportFile (type, _CRTDBG_FILE_STDERR);
@@ -32,6 +31,6 @@ struct NoCrtDialogs
 };
 
 const NoCrtDialogs noCrtDialogs;
-} // namespace
+}
 
 #endif

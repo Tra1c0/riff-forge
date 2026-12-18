@@ -24,6 +24,10 @@ ctest --preset debug
 Die App liegt danach unter `build\RiffForge_artefacts\Debug\Riff Forge.exe`, das Konsolenprogramm unter
 `build\Debug\riffcli.exe`, die Tests unter `build\Debug\RiffCoreTests.exe` und `build\Debug\RiffAppTests.exe`.
 
+## Exporte
+
+Ein Riff lässt sich als ASCII-TAB (`.txt`), als MusicXML mit TAB-Notation und als MIDI-Datei (Format 1) exportieren; `riffcli gen` schreibt die Textformate mit `--out-ascii`, `--out-xml` und `--out-rifftext`. Die MIDI-Datei hat drei Spuren: Tempo und Taktarten, Gitarre (Kanal 1, GM 31) und Drum-Guide (Kanal 10). Palm-Mute und Akzent erscheinen in MIDI nur als Anschlagstärke (84 und 118 gegenüber 100).
+
 ## Lizenzhinweis zu Abhängigkeiten
 
 Der riff-forge-Quelltext steht unter MIT. JUCE 9 ist doppelt lizenziert (AGPLv3 oder kommerzielle JUCE-Lizenz mit EULA);

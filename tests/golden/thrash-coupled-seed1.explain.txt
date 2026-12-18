@@ -1,0 +1,14 @@
+form form.schema [PRAXIS-REF] -1 schema=AAPrime
+rhythm type.chosen [PRAXIS-REF] -1 feel=Normal type=StraightOpen
+rhythm rhythm.cell [S-WIKI-THRASH] 0 cell=eighths
+rhythm rhythm.cell [S-WIKI-THRASH] 0 cell=eighths
+rhythm rhythm.cell [S-WIKI-THRASH] 0 cell=eighths
+rhythm rhythm.cell [S-WIKI-THRASH] 0 cell=eighths
+rhythm rhythm.accents [PRAXIS] -1 added=1
+rhythm rhythm.op [S-SIOROS2014] -1 a=11 op=sioros-sync
+pitch pitch.cell [S-HURON] -1 degrees=8,3
+pitch pitch.roles [S-GARZA2021] 0 breaks=0 pedal=0 type=straightOpen
+pitch pitch.op [PRAXIS] 2 a=0 op=retrograde
+pitch pitch.roles [S-GARZA2021] 2 breaks=0 pedal=0 type=straightOpen
+fretboard fretboard.solved [S-TABSOLVER] -1 cost=346
+drums drums.pattern [S-GARZA2021] -1 feel=Normal kickUnison=false

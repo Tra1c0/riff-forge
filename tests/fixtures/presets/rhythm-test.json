@@ -1,0 +1,37 @@
+{
+  "format": "riff-forge-preset", "version": 1, "id": "rhythm-test", "name": "Rhythmus-Test",
+  "params": {
+    "rhythm.grid": { "value": 240, "source": "PRAXIS" }
+  },
+  "tempoRange": { "value": [100, 200], "source": "PRAXIS" },
+  "riffTypeWeights": {
+    "Normal": { "PedalTone": { "value": 500, "source": "PRAXIS" },
+                "StraightOpen": { "value": 250, "source": "PRAXIS" },
+                "Tremolo": { "value": 250, "source": "PRAXIS" } },
+    "Half": { "Breakdown": { "value": 750, "source": "PRAXIS" },
+              "LongDurations": { "value": 250, "source": "PRAXIS" } }
+  },
+  "schemaWeights": {
+    "AAAB": { "value": 250, "source": "PRAXIS" }, "ABB": { "value": 250, "source": "PRAXIS" },
+    "AAPrime": { "value": 250, "source": "PRAXIS" }, "Sequence": { "value": 250, "source": "PRAXIS" },
+    "Loop": { "value": 250, "source": "PRAXIS" }
+  },
+  "cells": [
+    { "id": "eighths", "tokens": ["8", "8"], "class": "straight", "weight": 1000, "source": "PRAXIS",
+      "types": ["StraightOpen", "Breakdown", "LongDurations", "PedalTone", "WeakBeatSyncopation", "Tremolo", "Compound"] },
+    { "id": "gallop", "tokens": ["8", "16", "16"], "class": "gallop", "weight": 1000, "source": "S-PG-THRASH",
+      "types": ["PedalTone"] },
+    { "id": "revgallop", "tokens": ["16", "16", "8"], "class": "gallop", "weight": 1000, "source": "S-PG-THRASH",
+      "types": ["PedalTone"] },
+    { "id": "sixteenths", "tokens": ["16", "16", "16", "16"], "class": "tremolo", "weight": 1000, "source": "PRAXIS",
+      "types": ["Tremolo", "PedalTone"] },
+    { "id": "quarter", "tokens": ["4"], "class": "long", "weight": 1000, "source": "PRAXIS",
+      "types": ["StraightOpen", "Breakdown", "LongDurations", "PedalTone", "WeakBeatSyncopation", "Tremolo", "Compound"] },
+    { "id": "half", "tokens": ["2"], "class": "long", "weight": 1000, "source": "PRAXIS",
+      "types": ["LongDurations"] },
+    { "id": "chug-rest", "tokens": ["8", "r8", "8>", "8"], "class": "break", "weight": 1000, "source": "PRAXIS",
+      "types": ["Breakdown"] },
+    { "id": "triplet", "tokens": ["8t", "8t", "8t"], "class": "straight", "weight": 1000, "source": "PRAXIS",
+      "types": ["PedalTone"] }
+  ]
+}
