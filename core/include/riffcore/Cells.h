@@ -1,11 +1,15 @@
 #pragma once
 
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "riffcore/Model.h"
 #include "riffcore/Params.h"
+#include "riffcore/Pattern.h"
+#include "riffcore/Rng.h"
 #include "riffcore/Time.h"
 
 namespace riff
@@ -35,4 +39,17 @@ struct CellDef
 
 /** "8", "16t", "r8", "8>": optional 'r' prefix (rest), optional '>' suffix (accent, not on rests). */
 std::optional<CellElem> parseCellToken (std::string_view token);
+
+struct PhraseContext
+{
+    RiffType type = RiffType::PedalTone;
+    Tick length = 0;
+    Tick grid = 240;
+    Tick minIoi = 0;
+    int bar = -1;
+};
+
+/** Phrase of exactly ctx.length ticks from weighted cells (motif logic "cell -> repetition", research section 2)
+    or from E(k,n) (S-TOUSSAINT2005). Every inter-onset interval is >= minIoi. */
+PatternSpan buildPhrase (std::span<const CellDef> cells, const PhraseContext&, const RhythmParams&, Rng&, Explanation&);
 }

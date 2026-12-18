@@ -287,7 +287,7 @@ Vorgaben für die Referenz-Riffs:
 - Jedes Riff nutzt nur Merkmale, die für das Genre in der Research belegt sind:
   - Thrash: gedämpftes Pedal auf der tiefen Leersaite, Gallop und Reverse Gallop, Powerchords auf Akzenten, kleine Sekunde und Tritonus über dem Grundton, Schema AA' oder AAAB (S-WIKI-THRASH, S-PG-THRASH, S-GARZA2021, S-EASLEY2015).
   - Slam: Half-Feel, gedämpfte Leersaiten, Pausen, Staccato, chromatische Schritte, Schluss mit Akkord (S-GARZA2021, S-WIKI-DEATHCORE, S-PG-MORT, S-WIKI-SLAM).
-  - Djent: Zyklus aus Zweier- und Dreiergruppen mit ungerader Länge, wiederholt über 8 Takte und am Ende abgeschnitten, gedämpftes Pedal, Akzent am Zyklusanfang (S-LUCAS2018, S-WIKI-DJENT). Die sechs Riffs nutzen mindestens drei verschiedene Zykluslängen.
+  - Djent: Zyklus aus Zweier- und Dreiergruppen mit ungerader Länge, wiederholt über 8 Takte und am Ende abgeschnitten, gedämpftes Pedal, Akzent am Zyklusanfang (Zyklus S-LUCAS2018, S-WIKI-DJENT; Akzent `PRAXIS`, siehe Prüfschritt P2.8). Die sechs Riffs nutzen mindestens drei verschiedene Zykluslängen.
 - Jedes Riff besteht `checkInvariants` und ist nach `analyzePlayability` mit dem Niveau des Presets spielbar.
 
 Ableitung der Zielbereiche je Messwert aus den sechs Werten eines Genres: `lo = min - 0,15 * (max - min)`, `hi = max + 0,15 * (max - min)`. Mindest-Halbbreite um die Mitte: 0,25 bei `lhlPerBar` und `wnbd`, 0,1 bei den Entropien, 0,05 bei `grooveConsistency`, 1,0 bei `playabilityCostPerNote`. Untergrenze 0, bei `grooveConsistency` Obergrenze 1. Die Werte kommen mit `source: "PRAXIS-REF"` in `targets` des Presets, gerundet auf zwei Nachkommastellen.

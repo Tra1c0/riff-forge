@@ -199,6 +199,7 @@ void loadWeights (const Json& j, const SourceRegistry& reg, Preset& p, Errors& e
             }
             const int w = vo.value->get<int>();
             p.riffTypeWeights[*feel][*type] = w;
+            p.provenance[tpath] = vo.source;
             anyPositive = anyPositive || w > 0;
         }
     }
@@ -227,6 +228,7 @@ void loadSchemaWeights (const Json& j, const SourceRegistry& reg, Preset& p, Err
             continue;
         }
         p.schemaWeights[*schema] = vo.value->get<int>();
+        p.provenance[path] = vo.source;
     }
 }
 
