@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
@@ -11,6 +12,7 @@
 #include <vector>
 
 #include "riffcore/Generate.h"
+#include "riffcore/GoldenCases.h"
 #include "riffcore/Json.h"
 #include "riffcore/Preset.h"
 #include "riffcore/RiffText.h"
@@ -172,6 +174,107 @@ int targets (const Args& a)
     }
     return 0;
 }
+
+std::optional<std::uint64_t> readSeed (const std::string& s)
+{
+    std::uint64_t v = 0;
+    const auto r = std::from_chars (s.data(), s.data() + s.size(), v);
+    if (s.empty() || r.ec != std::errc() || r.ptr != s.data() + s.size())
+        return std::nullopt;
+    return v;
+}
+
+/** riffcli gen: RiffText on stdout, with --explain followed by the explanation. */
+int gen (const Args& a)
+{
+    const auto file = a.get ("--preset");
+    const auto seedText = a.get ("--seed");
+    if (! file || ! seedText || ! a.words.empty())
+        return fail ("gen needs --preset <file> and --seed <n>");
+    const auto seed = readSeed (*seedText);
+    const auto pitchSeed = readSeed (a.get ("--pitch-seed").value_or (*seedText));
+    if (! seed || ! pitchSeed)
+        return fail ("seeds must be whole numbers >= 0");
+    const std::map<std::string, riff::Mode> modes { { "coupled", riff::Mode::Coupled }, { "rhythm", riff::Mode::RhythmOnly },
+                                                    { "pitch", riff::Mode::PitchOnly } };
+    const auto mode = modes.find (a.get ("--mode").value_or ("coupled"));
+    if (mode == modes.end())
+        return fail ("--mode must be coupled, rhythm or pitch");
+    const auto preset = readPreset (*file, a.get ("--sources"));
+    if (! preset)
+        return 1;
+
+    riff::Json params = riff::toJson (preset->defaults);
+    const auto known = riff::flatten (params);
+    for (const auto& [name, value] : a.options)
+    {
+        if (name != "--set")
+            continue;
+        const auto eq = value.find ('=');
+        const auto path = value.substr (0, eq);
+        if (eq == std::string::npos || known.count (path) == 0)
+            return fail ("unknown parameter in --set " + value);
+        auto parsed = riff::Json::parse (value.substr (eq + 1), nullptr, false);
+        if (parsed.is_discarded())
+            parsed = value.substr (eq + 1);             // bare text, e.g. global.feel=Half
+        riff::Json* node = &params;
+        std::stringstream keys (path);
+        for (std::string key; std::getline (keys, key, '.');)
+            node = &(*node)[key];
+        *node = parsed;
+    }
+    riff::Request request { mode->second, {}, { *seed, *pitchSeed } };
+    std::vector<riff::JsonError> errors;
+    if (! riff::fromJson (params, request.params, errors))
+    {
+        for (const auto& e : errors)
+            std::cerr << e.path << ": " << e.message << "\n";
+        return 1;
+    }
+    for (const auto& issue : riff::validate (request.params))
+        std::cerr << "adjusted " << issue.path << ": " << issue.message << "\n";
+    const auto result = riff::generate (request, *preset);
+    std::cout << riff::printRiffText (result.riff);
+    if (a.get ("--explain"))
+        std::cout << riff::explanationText (result.riff.explanation);
+    return 0;
+}
+
+/** riffcli golden: compares the golden files, or writes them with --update. */
+int golden (const Args& a)
+{
+    const auto dir = a.get ("--dir");
+    if (! dir || ! a.words.empty())
+        return fail ("golden needs --dir <dir>");
+    const fs::path presets = a.get ("--presets").value_or ("presets/genres");
+    int differences = 0;
+    for (const char* id : { "thrash", "slam", "djent" })
+    {
+        const auto preset = readPreset (presets / (std::string (id) + ".json"), a.get ("--sources"));
+        if (! preset)
+            return 1;
+        for (const auto& f : riff::goldenFiles (*preset))
+        {
+            const auto file = fs::path (*dir) / f.name;
+            if (a.get ("--update"))
+            {
+                std::ofstream out (file, std::ios::binary);
+                out << f.content;
+                if (! out)
+                    return fail ("cannot write " + file.string());
+                continue;
+            }
+            auto text = readFile (file).value_or ("");
+            std::erase (text, '\r');
+            if (text != f.content)
+            {
+                std::cout << "differs: " << f.name << "\n";
+                ++differences;
+            }
+        }
+    }
+    return differences == 0 ? 0 : 1;
+}
 }
 
 int main (int argc, char** argv)
@@ -189,7 +292,18 @@ int main (int argc, char** argv)
             return fail (a.error);
         return command == "measure" ? measure (a) : targets (a);
     }
+    if (command == "gen" || command == "golden")
+    {
+        const Args a (argc, argv, { "--preset", "--sources", "--seed", "--pitch-seed", "--mode", "--set", "--dir", "--presets" },
+                      { "--explain", "--update" });
+        if (! a.error.empty())
+            return fail (a.error);
+        return command == "gen" ? gen (a) : golden (a);
+    }
     return fail ("Usage: riffcli --version\n"
+                 "       riffcli gen --preset <file> --seed <n> [--pitch-seed <m>] [--mode coupled|rhythm|pitch]\n"
+                 "                   [--set <path>=<json>]... [--explain] [--sources <file>]\n"
+                 "       riffcli golden --dir <dir> [--update] [--presets <dir>]\n"
                  "       riffcli measure <file.rifftext> [--preset <file>]\n"
                  "       riffcli targets <dir> [--preset <file>]");
 }
