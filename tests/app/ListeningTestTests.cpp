@@ -134,10 +134,11 @@ TEST_CASE ("trials are balanced per band and short riffs only", "[app][hoertest]
         if (t.source == ht::Source::Real)
             CHECK (t.barCount <= 4);
     }
-    // seeds seed + i for the requests of each band
+    // seeds seed + 1000 * band + i for the requests of each band
     CHECK (gen.calls == 8);
     CHECK (gen.seeds[0] == 7);
     CHECK (gen.seeds[3] == 10);
+    CHECK (gen.seeds[4] == 1007);
 }
 
 TEST_CASE ("trial building is deterministic per seed", "[app][hoertest]")

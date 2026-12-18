@@ -186,7 +186,8 @@ Built buildTrials (const riff::style::StyleProfile& profile, const Setup& setup,
             q.band = band->band;
             q.signature = setup.signature;
             q.distance = setup.distance;
-            q.seed = setup.seed + (std::uint64_t) i;
+            // Each band gets its own seed range, so two bands are not drawn with the same random choices.
+            q.seed = setup.seed + 1000u * (std::uint64_t) (bandIndex - 1) + (std::uint64_t) i;
             const auto result = generate ? generate (profile, q) : riff::style::StyleResult {};
             if (! result.ok || result.best.riff.bars.empty())
             {
