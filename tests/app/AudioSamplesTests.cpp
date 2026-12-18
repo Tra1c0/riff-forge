@@ -45,7 +45,8 @@ void writeWav (const juce::File& file, const std::vector<float>& left, const std
 namespace
 {
 /** Renders two passes of perf to <dir>/<name>.wav and prints level and load. */
-void render (const juce::File& dir, const std::shared_ptr<const riff::Performance>& perf, bool drums, const std::string& name)
+void render (const juce::File& dir, const std::shared_ptr<const riff::Performance>& perf, bool drums, const std::string& name,
+             double tailSeconds = 1.0)
 {
                 riffapp::Sequencer s;
                 s.prepare (kSr, kBlock);
@@ -55,7 +56,7 @@ void render (const juce::File& dir, const std::shared_ptr<const riff::Performanc
                 s.play();
 
                 const double riffSeconds = perf->totalLength() * 60.0 / (perf->bpm * double (riff::kPpq));
-                const auto blocks = (std::size_t) std::ceil ((riffSeconds + 1.0) * kSr / kBlock);
+                const auto blocks = (std::size_t) std::ceil ((riffSeconds + tailSeconds) * kSr / kBlock);
                 std::vector<float> l (blocks * kBlock), r (blocks * kBlock);
                 double worstBlock = 0.0;
                 const auto t0 = std::chrono::steady_clock::now();
@@ -147,5 +148,34 @@ TEST_CASE ("render listening samples", "[.samples]")
             const auto perf = std::make_shared<const riff::Performance> (riff::buildPerformance (ref, preset.defaults, 2, 1));
             render (dir, perf, true, "ref-" + id + "-" + std::to_string (n));
         }
+    }
+}
+
+TEST_CASE ("render clean listening samples", "[.samples]")
+{
+    const auto fromEnv = juce::SystemStats::getEnvironmentVariable ("RIFF_SAMPLES_DIR", {});
+    const auto dir = fromEnv.isNotEmpty() ? juce::File (fromEnv)
+                                          : juce::File (RIFF_BUILD_DIR).getChildFile ("samples/audio");
+    REQUIRE (dir.createDirectory().wasOk());
+
+    // Own example figures, not taken from any song: the automatic sound choice picks clean for all three.
+    const std::pair<const char*, const char*> riffs[] = {
+        { "clean-arpeggio", "tuning: E2 A2 D3 G3 B3 E4\nbpm: 84\n"
+                            "4/4 | 8:5/3l 8:4/2l 8:3/0l 8:2/3l 8:1/3l 8:2/3l 8:3/0l 8:4/2l | 8:6/3l 8:4/0l 8:3/0l 8:2/3l 8:1/2l 8:2/3l 8:3/0l 8:4/0l |\n" },
+        { "clean-flageolett", "tuning: E2 A2 D3 G3 B3 E4\nbpm: 76\n"
+                              "4/4 | 4:3/12o 4:2/12o 4:1/12o 4:2/7o | 4:4/7o 4:3/7o 4d:2/5o 8:1/5o |\n" },
+        { "clean-tapping", "tuning: E2 A2 D3 G3 B3 E4\nbpm: 132\n"
+                           "4/4 | 16:2/12t 16:2/5p 16:2/8h 16:2/12t 16:2/5p 16:2/8h 16:2/12t 16:2/5p "
+                           "16:2/13t 16:2/5p 16:2/8h 16:2/13t 16:2/5p 16:2/8h 16:2/13t 16:2/5p |\n" },
+    };
+    for (const auto& [name, text] : riffs)
+    {
+        std::vector<riff::RiffTextError> errors;
+        auto r = riff::parseRiffText (text, errors);
+        for (const auto& e : errors)
+            UNSCOPED_INFO (e.line << ": " << e.message);
+        REQUIRE (r.has_value());
+        const auto perf = std::make_shared<const riff::Performance> (riff::buildPerformance (*r, riff::Params {}, 2, 1));
+        render (dir, perf, false, name, 3.0);
     }
 }
