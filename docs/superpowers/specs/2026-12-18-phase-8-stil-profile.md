@@ -1,4 +1,4 @@
-# riff-forge Phase 8: Stil-Signaturen aus eigenen Tabs (Entwurf 2, wartet auf Abnahme)
+# riff-forge Phase 8: Stil-Signaturen aus eigenen Tabs (abgenommen 18.12.2026)
 
 Grundlagen:
 - `../../research/2026-12-18-stil-profile-research.md` (Literatur zu Meshuggah, Plini, Unprocessed, Indie)
@@ -26,7 +26,9 @@ ist eine Kopie eines Originals.
   - Daraus berechnete Profile liegen nur in `privat/profile/`.
   - `privat/` steht in `.gitignore`. Ins öffentliche Repo kommen nur Code, das leere Profilformat, selbst komponierte
     Test-Riffs und die Literatur-Presets. Keine Tabs, keine Kennzahlen aus Tabs, keine N-Gramm-Listen.
-- Ein Ordner ist ein Stil. Der Autor sortiert; die App trennt Stile nicht selbst.
+- Ordnerstruktur `privat/korpus/<genre>/<band>/`. Der Autor sortiert; die App trennt Stile nicht selbst.
+- Ähnliche Bands (z. B. vier Deathcore-Bands) klingen für Kenner deutlich verschieden. Die App darf sie weder zu einem
+  generischen Genre verschmelzen noch künstlich hart trennen.
 - Bewertung bleibt das Hören des Autors. Die App misst, er entscheidet.
 
 ## Festgelegtes Wie (Claudes Entscheidungen, aus beiden Berichten)
@@ -84,6 +86,16 @@ Beide Berichte: Ohne diese Basis sieht der Analysator bei Plini, Unprocessed und
 - Riff-Arten innerhalb eines Stils: K-Medoids oder hierarchisches Clustering, kein K-Means. Gruppenzahl über Silhouette
   und Bootstrap-Stabilität. Gruppen aus 2 oder 3 Riffs sind nur Vorlagen, keine Statistik. Der Autor kann Gruppen
   benennen, zusammenlegen und trennen.
+- Schichten Genre, Band, Riff-Art mit Rückfall (hierarchische Glättung, Shrinkage): Wo eine Band zu einem Merkmal viele
+  Daten hat, gelten ihre Werte; wo wenige, rückt der Wert Richtung Genre. Vokabular anderer Bands desselben Genres bleibt
+  erlaubt, nur schwächer gewichtet. (Verfahren gut gestützt; Übertragung auf Riffs ungeprüft)
+- Kennzeichen über Kontrast: Je Band wird gemessen, was gegenüber dem Genre auffällig häufiger oder seltener ist
+  (Log-Odds mit Prior nach Monroe, Colaresi & Quinn 2008, aus der Textanalyse; Übertragung ist Vermutung). Ergebnis ist
+  eine lesbare Liste „das macht Band X anders“ mit Herkunft aus konkreten Songs.
+- Gesten als Merkmal: kurze Folgen aus Rhythmus, Ton und Technik über 2 bis 6 Anschläge (z. B. wohin der Pinch Harmonic
+  fällt, der Übergang vom Tremolo in den Breakdown, der chromatische Anlauf, die Pedal-Leersaite). Kurze Gesten sind
+  Stil und erlaubt; lange Folgen sind Werk und gesperrt (siehe D).
+- Kennzeichen des Autors: Der Autor kann Stellen im Korpus als typisch markieren; markierte Gesten bekommen Extragewicht.
 - Getrennte Achsen statt einem Regler: hell/dunkel, ruhig/energisch, einfach/verschachtelt, leicht/schwer zu spielen.
   „Hell“ hängt laut Forschung stärker am Register als an Dur/Moll; enge Intervalle unter etwa C3 klingen rau.
 - Sättigung messen statt Mindestzahl raten: Kurve, wie stark sich Profil und Vokabular je weiterem Song ändern.
@@ -98,6 +110,8 @@ Beide Berichte: Ohne diese Basis sieht der Analysator bei Plini, Unprocessed und
 - Schutz gegen Abkupfern direkt beim Erzeugen: keine längere zusammenhängende Folge aus dem Korpus, transpositions-
   unabhängig auf Intervall und Rhythmus (MaxOrder nach Papadopoulos, Roy & Pachet 2014). Dazu ein Ähnlichkeitstest gegen
   leicht veränderte Kopien. Grenzwerte sind Startwerte; ein rechtlich gültiger Grenzwert existiert nicht.
+- Regler „Signatur-Stärke“: 0 genretypisch, 1 die Band wie gemessen, über 1 überzeichnet. Wirkt auf die Kennzeichen
+  aus C.
 - Regler „Abstand“: auf Wunsch gezielt etwas außerhalb des Üblichen der Riff-Art suchen, damit Überraschung möglich
   bleibt.
 - Die Literatur-Presets (Thrash, Slam, Djent und die Regeln aus der Stil-Research) bleiben als Startpunkte ohne Korpus.
@@ -106,12 +120,37 @@ Beide Berichte: Ohne diese Basis sieht der Analysator bei Plini, Unprocessed und
 - Verteilungsvergleich je Riff-Art nach MGEval: überlappende Fläche und symmetrisierte KL-Divergenz, Jensen-Shannon für
   Kategorien. Einzelne Songs werden zurückgehalten und nur zum Prüfen benutzt.
 - Vielfalt messen: Zu ähnliche erzeugte Riffs sind ein Warnzeichen.
+- Trennbarkeit: Ein einfacher Zuordner (nächster Medoid auf den Merkmalen) ordnet zurückgehaltene Songs ihrer Band zu.
+  Gelingt das nicht besser als Zufall, sind die Bands in den Tabs nicht unterscheidbar; die App zeigt das an und schlägt
+  vor, sie zusammenzufassen, statt Unterschiede zu erfinden.
+- Zuordnung erzeugter Riffs: Derselbe Zuordner soll ein erzeugtes Band-X-Riff Band X zuordnen, ohne dass es einem
+  Original zu nahe kommt.
+- Blinder Hörtest „welche Band?“ als Teil des Hörvergleichs.
 - Blinder Hörvergleich in der App: erzeugte und echte Riffs mit gleichem Klang, zufällig gemischt, bewertet nach
   Stiltreue, Groove, Spielbarkeit, Eigenständigkeit und „würde ich spielen?“.
 
 ### F. Klang
 - Clean-Stimme der Synth-Saite mit Hall und Delay; die Textur wählt verzerrt oder clean. Kein Ziel ist ein
   realistischer Klang.
+
+## Absicherungen gegen weitere Lücken
+- Reproduzierbarkeit trotz wachsendem Korpus: Jedes Profil trägt eine Version und einen Hash über Korpus und
+  Einstellungen. Rezepte und Projektdateien speichern diesen Hash. Fehlt das passende Profil, sagt die App das und zeigt
+  das gespeicherte Riff unverändert.
+- Keine Korpusdaten in Exporte: Projektdateien enthalten nur Profil-Name und Hash, nie Profilinhalte. MIDI, MusicXML
+  und TAB enthalten nur das erzeugte Riff.
+- Stimmung und Tempo normieren: Merkmale werden relativ zum Grundton und zur tiefsten Saite gemessen, Dauern relativ zum
+  Schlag, damit Bands in verschiedenen Stimmungen und Tempi vergleichbar sind. Die absolute Stimmung bleibt als eigenes
+  Merkmal erhalten.
+- Doppelte Songs (Live-Versionen, mehrere Tabs desselben Songs) werden erkannt und einmal gezählt.
+- Album-Gewichtung: Kein einzelnes Album darf das Bandprofil beherrschen; Gewicht je Song, gedeckelt je Album.
+- Fremde Songs im Bandordner (Cover) markiert der Autor; die App kann sie nicht sicher erkennen.
+- Spuren: Nur Rhythmusgitarre geht ins Riff-Profil. Lead- und Zweitgitarre werden, wenn importiert, als Kontext gespeichert
+  (Harmonien, Doppelungen), aber nicht als Riffs gezählt.
+- Zurückgehaltene Songs und nahe Duplikate liegen nie gleichzeitig in Lern- und Prüfmenge.
+- Ausgabe ohne Netz: Analyse und Erzeugung laufen lokal; nichts verlässt den Rechner.
+- Was in keinem Tab steht (Klang, Produktion, Tightness, Mikrotiming, Drums, Vocals), kann die App aus Tabs nicht
+  lernen. Die Erklärung sagt das, statt es zu überspielen.
 
 ## Nicht-Ziele (Phase 8)
 - Kein neuronales Netz, keine Cloud-Dienste, keine Audio-LLMs als Messinstrument.
@@ -123,6 +162,8 @@ Beide Berichte: Ohne diese Basis sieht der Analysator bei Plini, Unprocessed und
 ## Startwerte zum Kalibrieren (Vermutungen aus den Berichten, am Korpus prüfen)
 - Markov-Ordnung 0 bis 2, höher nur bei besserem Ergebnis auf zurückgehaltenen Songs.
 - Gruppenzahl je Stil höchstens min(6, Riffs/8); Bootstrap-Stabilität Jaccard ab 0,75.
+- Rückfall Band auf Genre: Gewicht der Band = n / (n + k) mit k = 5 bis 20 Beobachtungen.
+- Gesten: 2 bis 6 Anschläge; Kopierschutz ab 7.
 - Glättung: 5 bis 20 Pseudobeobachtungen für das übergeordnete Modell.
 - Kopierschutz: keine exakte Übernahme von mehr als 4 bis 6 aufeinanderfolgenden Intervall-Dauer-Paaren.
 - Sättigung: drei Stufen zu je 5 Songs mit Jensen-Shannon unter 0,02 und keiner neuen stabilen Gruppe.
@@ -138,7 +179,7 @@ Beide Berichte: Ohne diese Basis sieht der Analysator bei Plini, Unprocessed und
 1. Zeitraster 6720 und Datenmodell (Akkorde, Texturen, Artikulationen, Picking, Herkunft und Qualität je Note).
 2. PDF-Import mit Fehlerliste, an den Beispiel-PDFs des Autors; Guitar Pro und MusicXML, sobald Dateien vorliegen.
 3. Ausdrucksmittel: Akkordfolgen, Texturen, Lucas-Polymeter, Anzeige und Export.
-4. Analyse: Riff-Extraktion, Merkmale, Riff-Arten, Achsen, Sättigung.
+4. Analyse: Riff-Extraktion, Merkmale, Gesten, Schichten Genre–Band–Riff-Art, Kennzeichen, Achsen, Sättigung.
 5. Erzeugen aus Profil: Vokabular, Glättung, Suche, Kopierschutz, Abstand-Regler.
 6. Bewertung und blinder Hörvergleich; Clean-Klang.
 7. Hörprüfung durch den Autor.
