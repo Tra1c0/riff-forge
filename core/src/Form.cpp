@@ -140,6 +140,12 @@ void append (PatternSpan& dst, const PatternSpan& src, Tick offset)
     }
 }
 
+bool sameAttacks (const PatternSpan& a, const PatternSpan& b)
+{
+    return std::equal (a.onsets.begin(), a.onsets.end(), b.onsets.begin(), b.onsets.end(),
+                       [] (const Onset& x, const Onset& y) { return x.onset == y.onset; });
+}
+
 int segmentCount (const PatternSpan& p)
 {
     int n = 0;
@@ -291,29 +297,42 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                     for (Tick a = b.start; a < end; a += step)
                         units.push_back ({ a, std::min (end, a + step) - a });
                 }
-                PatternSpan firstUnit;
-                for (std::size_t u = 0; u < units.size(); ++u)
+                // A new label contrasts with the first one (S-EASLEY2015 schemata): drawn again while its attacks
+                // equal the start of slot A (PRAXIS, at most 3 times; uniform types cannot differ).
+                const Explanation before = ex;
+                for (std::uint32_t draw = 0; draw < 4; ++draw)
                 {
-                    const auto [at, len] = units[u];
-                    const auto uIdx = static_cast<std::uint32_t> (u);
-                    if (u > 0)
+                    ex = before;
+                    pat.onsets.clear();
+                    PatternSpan firstUnit;
+                    for (std::size_t u = 0; u < units.size(); ++u)
                     {
-                        auto rep = substream (seeds.rhythm, Stage::Form,
-                                              100 + static_cast<std::uint32_t> (labelIdx) * 1000 + uIdx);
-                        if (rep.chance (rp.cellRepeatPermille) && len == firstUnit.length)
+                        const auto [at, len] = units[u];
+                        const auto uIdx = static_cast<std::uint32_t> (u);
+                        if (u > 0)
                         {
-                            append (pat, firstUnit, at);
-                            continue;
+                            auto rep = substream (seeds.rhythm, Stage::Form,
+                                                  100 + static_cast<std::uint32_t> (labelIdx) * 1000 + uIdx);
+                            if (rep.chance (rp.cellRepeatPermille) && len == firstUnit.length)
+                            {
+                                append (pat, firstUnit, at);
+                                continue;
+                            }
                         }
+                        auto rng = substream (seeds.rhythm, Stage::RhythmCell, static_cast<std::uint32_t> (labelIdx) * 1000 + uIdx
+                                                                                    + draw * 100000);
+                        const Bar* bar = barAt (bars, slot.start + at);
+                        const int barIndex = bar == nullptr ? -1 : static_cast<int> (bar - bars.data());
+                        const PhraseContext pc { typeOf (slot.label), len, grid, minIoi, barIndex };
+                        auto phrase = buildPhrase (cells, pc, rp, rng, ex);
+                        if (u == 0)
+                            firstUnit = phrase;
+                        append (pat, phrase, at);
                     }
-                    auto rng = substream (seeds.rhythm, Stage::RhythmCell, static_cast<std::uint32_t> (labelIdx) * 1000 + uIdx);
-                    const Bar* bar = barAt (bars, slot.start + at);
-                    const int barIndex = bar == nullptr ? -1 : static_cast<int> (bar - bars.data());
-                    const PhraseContext pc { typeOf (slot.label), len, grid, minIoi, barIndex };
-                    auto phrase = buildPhrase (cells, pc, rp, rng, ex);
-                    if (u == 0)
-                        firstUnit = phrase;
-                    append (pat, phrase, at);
+                    PatternSpan first = material[0];
+                    std::erase_if (first.onsets, [&] (const Onset& o) { return o.onset >= slot.length; });
+                    if (si == 0 || ! sameAttacks (pat, first))
+                        break;
                 }
                 // 4. Type rules, steering and accents over the whole slot.
                 auto rng = substream (seeds.rhythm, Stage::RhythmSteer, static_cast<std::uint32_t> (labelIdx));
@@ -354,6 +373,21 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                 const Tick lastHead = head.onsets.empty() ? -minIoi : head.onsets.back().onset;
                 auto fits = [&] (const PatternSpan& t)
                 { return t.onsets.empty() || t.onsets.front().onset + tailStart - lastHead >= minIoi; };
+                // A' differs from A in its attacks (S-EASLEY2015); an operator without effect does not count.
+                const PatternSpan plainTail = tail;
+                auto changes = [&] (const PatternSpan& t) { return ! sameAttacks (t, plainTail); };
+                // A syncopation target also holds for the varied slot: at most the target plus tolerance,
+                // but always room for one step, else no variation would be left (PRAXIS).
+                auto keepsTarget = [&] (const PatternSpan& t)
+                {
+                    if (rp.syncopationTarget < 0)
+                        return true;
+                    PatternSpan whole = head;
+                    whole.length = slot.length;
+                    append (whole, t, tailStart);
+                    const int n = static_cast<int> (local.size());
+                    return lhlSyncopation (whole, sc.metric) <= rp.syncopationTarget * n + std::max (1, rp.syncopationTolerance * n);
+                };
                 const int count = 1 + rp.variationStrength / 400;
                 bool any = false;
                 const auto& ops = rp.allowedOps;
@@ -379,9 +413,16 @@ RhythmLayer buildRhythmLayer (const Params& params, const Preset& preset, std::s
                             order.push_back (ops[i]);
                     for (const auto id : order)
                     {
-                        const Op op { id, argFor (id) };
+                        Op op { id, argFor (id) };
                         auto r = applyRhythmOp (tail, op, tc);
-                        if (! r || ! fits (*r))
+                        // With a target the Sioros operators try their other shifts as well.
+                        const bool sioros = id == OpId::RhSiorosSync || id == OpId::RhSiorosDesync;
+                        for (int retry = 0; sioros && retry < 15 && r && ! (fits (*r) && keepsTarget (*r) && changes (*r)); ++retry)
+                        {
+                            ++op.a;
+                            r = applyRhythmOp (tail, op, tc);
+                        }
+                        if (! r || ! fits (*r) || ! keepsTarget (*r) || ! changes (*r))
                             continue;
                         tail = std::move (*r);
                         auto e = rhythmEntry ("rhythm.op", id == OpId::RhSiorosSync || id == OpId::RhSiorosDesync

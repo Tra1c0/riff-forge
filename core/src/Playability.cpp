@@ -125,7 +125,11 @@ PlayabilityReport analyzePlayability (const Riff& riff, const Params& params)
     const Tick downTicks = minIoiTicks (bpm, play.maxDownpickNpsX10);
     const Tick altTicks = minIoiTicks (bpm, play.maxAlternateNpsX10);
     const auto& ev = riff.events;
-    rep.cost = fingeringCost (ev, params.pitch);
+    // The bonus for open pedals only steers the solver. Without it the cost is a difficulty >= 0 that does not
+    // depend on roles, so generated riffs and parsed reference riffs compare.
+    SolverWeights difficulty;
+    difficulty.openPedalBonus = 0;
+    rep.cost = fingeringCost (ev, params.pitch, difficulty);
 
     std::vector<int> shifts (std::max<std::size_t> (1, riff.bars.size()), 0);
     int carried = -1;
