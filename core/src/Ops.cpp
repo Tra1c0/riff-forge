@@ -1,6 +1,7 @@
 #include "riffcore/Ops.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 namespace riff
 {
@@ -140,11 +141,70 @@ std::optional<PatternSpan> applyRhythmOp (const PatternSpan& in, Op op, const St
     return out;
 }
 
+namespace
+{
+int snap (int d, std::span<const int> candidates)
+{
+    if (candidates.empty())
+        return d;
+    int best = candidates.front();
+    for (int c : candidates)
+    {
+        const int dist = std::abs (c - d);
+        const int bestDist = std::abs (best - d);
+        if (dist < bestDist || (dist == bestDist && c < best))
+            best = c;
+    }
+    return best;
+}
+}
+
+PitchCell applyPitchOp (const PitchCell& cell, Op op, std::span<const int> candidates)
+{
+    const auto& in = cell.degrees;
+    const std::size_t n = in.size();
+    PitchCell out;
+    out.degrees.reserve (n);
+    switch (op.id)
+    {
+        case OpId::PiSequence:
+            for (int d : in)
+                out.degrees.push_back (snap (d + op.a, candidates));
+            break;
+        case OpId::PiInvert:
+            for (int d : in)
+                out.degrees.push_back (snap (2 * op.a - d, candidates));
+            break;
+        case OpId::PiRetrograde:
+            out.degrees.assign (in.rbegin(), in.rend());
+            break;
+        case OpId::PiAugment:
+            for (std::size_t i = 0; i < n; ++i)
+                out.degrees.push_back (in[i / 2]);
+            break;
+        case OpId::PiFragment:
+        {
+            const std::size_t k = std::clamp<std::size_t> (static_cast<std::size_t> (std::max (1, op.a)), 1, std::max<std::size_t> (1, n));
+            for (std::size_t i = 0; i < n; ++i)
+                out.degrees.push_back (in[i % k]);
+            break;
+        }
+        default:
+            return cell;
+    }
+    return out;
+}
+
 std::optional<Op> inverseOf (Op op)
 {
-    if (op.id == OpId::RhRotate)
-        return Op { OpId::RhRotate, -op.a };
-    return std::nullopt;
+    switch (op.id)
+    {
+        case OpId::RhRotate: return Op { OpId::RhRotate, -op.a };
+        case OpId::PiSequence: return Op { OpId::PiSequence, -op.a };
+        case OpId::PiInvert: return op;
+        case OpId::PiRetrograde: return op;
+        default: return std::nullopt;
+    }
 }
 
 std::string opName (OpId id)
