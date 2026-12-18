@@ -139,11 +139,14 @@ add_executable(RiffCoreTests
     tests/core/SpellingTests.cpp
     tests/core/PerformanceTests.cpp
     tests/core/AsciiTabTests.cpp
-    tests/core/MusicXmlTests.cpp)
+    tests/core/MusicXmlTests.cpp
+    tests/core/CliTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
-    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
+    RIFFCLI_EXE="$<TARGET_FILE:riffcli>")
+add_dependencies(RiffCoreTests riffcli)
 target_link_libraries(RiffCoreTests PRIVATE riffcore Catch2::Catch2WithMain)
 if (MSVC)
     target_compile_options(RiffCoreTests PRIVATE /W4 /permissive- /utf-8)
@@ -153,9 +156,11 @@ add_executable(RiffAppTests
     tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp
     tests/app/MusicXmlParseTests.cpp
-    tests/app/MidiFileWriterTests.cpp)
+    tests/app/MidiFileWriterTests.cpp
+    tests/app/ExportSamplesTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
-    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
+    RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
+    RIFF_BUILD_DIR="${CMAKE_BINARY_DIR}")
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)

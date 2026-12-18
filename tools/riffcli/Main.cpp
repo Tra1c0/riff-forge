@@ -11,9 +11,11 @@
 #include <string>
 #include <vector>
 
+#include "riffcore/AsciiTab.h"
 #include "riffcore/Generate.h"
 #include "riffcore/GoldenCases.h"
 #include "riffcore/Json.h"
+#include "riffcore/MusicXml.h"
 #include "riffcore/Preset.h"
 #include "riffcore/RiffText.h"
 #include "riffcore/Version.h"
@@ -237,7 +239,24 @@ int gen (const Args& a)
     std::cout << riff::printRiffText (result.riff);
     if (a.get ("--explain"))
         std::cout << riff::explanationText (result.riff.explanation);
-    return 0;
+
+    // Optional exports. The title names preset, mode and seed, e.g. "thrash-coupled-seed1".
+    const std::string title = preset->id + "-" + mode->first + "-seed" + *seedText;
+    const auto write = [&] (const char* option, const std::string& content) -> bool
+    {
+        const auto target = a.get (option);
+        if (! target)
+            return true;
+        std::ofstream out (*target, std::ios::binary);
+        out << content;
+        if (! out)
+            std::cerr << "cannot write " << *target << "\n";
+        return static_cast<bool> (out);
+    };
+    bool ok = write ("--out-rifftext", riff::printRiffText (result.riff));
+    ok = write ("--out-ascii", riff::toAsciiTab (result.riff, { 100, title })) && ok;
+    ok = write ("--out-xml", riff::toMusicXml (result.riff, { title, 1 })) && ok;
+    return ok ? 0 : 1;
 }
 
 /** riffcli golden: compares the golden files, or writes them with --update. */
@@ -294,7 +313,8 @@ int main (int argc, char** argv)
     }
     if (command == "gen" || command == "golden")
     {
-        const Args a (argc, argv, { "--preset", "--sources", "--seed", "--pitch-seed", "--mode", "--set", "--dir", "--presets" },
+        const Args a (argc, argv, { "--preset", "--sources", "--seed", "--pitch-seed", "--mode", "--set", "--dir", "--presets",
+                                  "--out-ascii", "--out-xml", "--out-rifftext" },
                       { "--explain", "--update" });
         if (! a.error.empty())
             return fail (a.error);
@@ -303,6 +323,7 @@ int main (int argc, char** argv)
     return fail ("Usage: riffcli --version\n"
                  "       riffcli gen --preset <file> --seed <n> [--pitch-seed <m>] [--mode coupled|rhythm|pitch]\n"
                  "                   [--set <path>=<json>]... [--explain] [--sources <file>]\n"
+                 "                   [--out-ascii <file>] [--out-xml <file>] [--out-rifftext <file>]\n"
                  "       riffcli golden --dir <dir> [--update] [--presets <dir>]\n"
                  "       riffcli measure <file.rifftext> [--preset <file>]\n"
                  "       riffcli targets <dir> [--preset <file>]");
