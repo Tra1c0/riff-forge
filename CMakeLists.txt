@@ -104,7 +104,8 @@ add_executable(RiffCoreTests
     tests/core/PolymeterTests.cpp
     tests/core/FormTests.cpp
     tests/core/ScalesTests.cpp
-    tests/core/PitchCellTests.cpp)
+    tests/core/PitchCellTests.cpp
+    tests/core/PitchOpsTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
