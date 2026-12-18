@@ -112,6 +112,7 @@ target_sources(riffapp
         app/src/state/Settings.cpp
         app/src/state/Startup.cpp
         app/src/state/TabImport.cpp
+        app/src/state/ListeningTest.cpp
         app/src/ui/Look.cpp
         app/src/ui/Widgets.cpp
         app/src/ui/HintLine.cpp
@@ -119,6 +120,7 @@ target_sources(riffapp
         app/src/ui/ParamControls.cpp
         app/src/ui/ParamPanel.cpp
         app/src/ui/StylePanel.cpp
+        app/src/ui/ListeningTestView.cpp
         app/src/ui/TabLayout.cpp
         app/src/ui/TabView.cpp
         app/src/ui/Dialogs.cpp
@@ -250,6 +252,7 @@ add_executable(RiffAppTests
     tests/app/ParamPanelTests.cpp
     tests/app/TabLayoutTests.cpp
     tests/app/StyleProfileTests.cpp
+    tests/app/ListeningTestTests.cpp
     tests/app/TabViewTests.cpp
     tests/app/InfoPanelTests.cpp
     tests/app/FileActionsTests.cpp

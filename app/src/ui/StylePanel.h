@@ -14,7 +14,7 @@ class StylePanel : public juce::Component
 public:
     StylePanel();
 
-    std::function<void()> onGenerate, onChooseProfile;
+    std::function<void()> onGenerate, onChooseProfile, onListeningTest;
     /** The wanted height changed (folded or unfolded); the owner places the panel again. */
     std::function<void()> onHeightChanged;
 
@@ -28,6 +28,8 @@ public:
     bool isOpen() const { return open_; }
     void setOpen (bool);
     int preferredHeight() const;
+    /** Genre the controls say (empty without a profile). */
+    std::string genreName() const { auto* g = genre(); return g != nullptr ? g->genre : std::string(); }
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -43,7 +45,7 @@ private:
     std::optional<riff::style::StyleProfile> profile_;
     juce::String status_;
     bool open_ = false;
-    AppButton header_, generate_, load_;
+    AppButton header_, generate_, load_, listening_;
     TextLabel genreLabel_, bandLabel_, typeLabel_, signatureLabel_, distanceLabel_, signatureValue_, distanceValue_;
     juce::ComboBox genre_, band_, type_;
     AppSlider signature_, distance_;
