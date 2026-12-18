@@ -39,7 +39,8 @@ target_sources(riffapp
     INTERFACE
         app/src/MainWindow.cpp
         app/src/audio/StringVoice.cpp
-        app/src/audio/GuitarSynth.cpp)
+        app/src/audio/GuitarSynth.cpp
+        app/src/audio/DrumSynth.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -84,6 +85,7 @@ add_executable(RiffAppTests
     tests/app/AppSmokeTests.cpp
     tests/app/StringVoiceTests.cpp
     tests/app/GuitarSynthTests.cpp
+    tests/app/DrumSynthTests.cpp
     tests/support/NoCrtDialogs.cpp)
 target_include_directories(RiffAppTests PRIVATE tests)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
