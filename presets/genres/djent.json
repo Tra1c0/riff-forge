@@ -11,22 +11,26 @@
     "rhythm.seam": {"value": "Cut", "source": "S-LUCAS2018", "note": "Nur Cut ist belegt; Pad und Blend sowie der Akzent am Zyklusanfang sind PRAXIS. Fußnote 6 bei Lucas: Die letzte Wiederholung wird teils verändert, damit sie zum Hypermeter zurückführt."},
     "rhythm.cycleSteps": {"value": 23, "source": "PRAXIS", "basis": "S-LUCAS2018", "note": "Lucas nennt Zyklen von 6, 7, 9 und 23 Schlägen; die Einheit Sechzehntel ist PRAXIS."},
     "rhythm.cycleRotation": {"value": 0, "source": "PRAXIS", "basis": "S-LUCAS2018"},
-    "rhythm.cellRepeatPermille": {"value": 300, "source": "PRAXIS"},
+    "rhythm.cellRepeatPermille": {"value": 150, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt, vorher 300."},
     "pitch.scaleId": {"value": "phrygian", "source": "PRAXIS"},
-    "pitch.pedalPermille": {"value": 800, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
+    "pitch.pedalPermille": {"value": 700, "source": "PRAXIS-REF", "basis": "S-WIKI-DJENT", "note": "An den Referenz-Riffs nachgestellt, vorher 800."},
     "pitch.pedalOpen": {"value": true, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
     "pitch.pitchCycleLength": {"value": 0, "source": "PRAXIS", "basis": "S-LUCAS2018", "note": "Werte über 0 trennen Tonhöhen- und Rhythmuszyklus."},
     "pitch.chordId": {"value": "power5", "source": "PRAXIS"},
     "pitch.chordOn": {"value": "Accents", "source": "PRAXIS"},
     "technique.palmMute": {"value": "PedalOnly", "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
-    "playability.level": {"value": "Intermediate", "source": "PRAXIS"}
+    "playability.level": {"value": "Intermediate", "source": "PRAXIS"},
+    "pitch.ambitusHigh": {"value": 6, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.regressionPermille": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.intervalWeights": {"value": [0, 1000, 1000, 1000, 1000, 100, 1000, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt. Ausbruchstöne liegen nie auf dem Grundton; die Quarte liegt auf der leeren Nachbarsaite und ist deshalb selten."},
+    "pitch.stepWeights": {"value": [50, 600, 400, 1200, 700, 500, 400, 400, 200, 200, 100, 100, 600], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."}
   },
   "tempoRange": {"value": [90, 170], "source": "PRAXIS", "note": "Die Research nennt kein Djent-Tempo."},
   "riffTypeWeights": {
     "Half": {
-      "PedalTone": {"value": 600, "source": "PRAXIS", "basis": "S-GARZA2021"},
-      "WeakBeatSyncopation": {"value": 250, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
-      "Breakdown": {"value": 150, "source": "PRAXIS", "basis": "S-GARZA2021"}
+      "PedalTone": {"value": 900, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 600."},
+      "WeakBeatSyncopation": {"value": 50, "source": "PRAXIS-REF", "basis": "S-WIKI-DJENT", "note": "An den Referenz-Riffs nachgestellt, vorher 250."},
+      "Breakdown": {"value": 30, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 150."}
     },
     "Normal": {
       "PedalTone": {"value": 600, "source": "PRAXIS", "basis": "S-GARZA2021"},
@@ -38,12 +42,20 @@
     "AAAB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "gilt nur ohne Polymeter"},
     "Sequence": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "gilt nur ohne Polymeter"}
   },
+  "targets": {
+    "lhlPerBar": {"value": [6.72, 8.03], "source": "PRAXIS-REF"},
+    "wnbd": {"value": [3.58, 4.08], "source": "PRAXIS-REF"},
+    "ioiEntropy": {"value": [0.81, 1.15], "source": "PRAXIS-REF"},
+    "pitchClassEntropy": {"value": [1.04, 1.53], "source": "PRAXIS-REF"},
+    "grooveConsistency": {"value": [0.09, 0.88], "source": "PRAXIS-REF"},
+    "playabilityCostPerNote": {"value": [3.39, 9.8], "source": "PRAXIS-REF"}
+  },
   "cells": [
-    {"id": "three", "tokens": ["8d"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
-    {"id": "two", "tokens": ["8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 1000, "source": "PRAXIS"},
-    {"id": "two-split", "tokens": ["16", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 1000, "source": "PRAXIS"},
-    {"id": "three-split", "tokens": ["8", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
-    {"id": "three-rest", "tokens": ["16", "r8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
-    {"id": "five", "tokens": ["8d", "8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"}
+    {"id": "three", "tokens": ["8d"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1300, "source": "PRAXIS"},
+    {"id": "two", "tokens": ["8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 1300, "source": "PRAXIS"},
+    {"id": "two-split", "tokens": ["16", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 10, "source": "PRAXIS"},
+    {"id": "three-split", "tokens": ["8", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 10, "source": "PRAXIS"},
+    {"id": "three-rest", "tokens": ["16", "r8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 10, "source": "PRAXIS"},
+    {"id": "five", "tokens": ["8d", "8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 500, "source": "PRAXIS"}
   ]
 }

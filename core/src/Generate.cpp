@@ -128,6 +128,18 @@ Result generate (const Request& request, const Preset& preset)
     return finish (layers, request, preset, std::move (ex));
 }
 
+Measured measureRiff (Riff riff, const Params& raw)
+{
+    auto params = sanitize (raw);
+    params.global.instrument = riff.instrument;
+    if (std::all_of (riff.events.begin(), riff.events.end(), [] (const Event& e) { return e.stroke == Stroke::None; }))
+        assignPicking (riff.events, riff.bpm, params.technique, params.playability);
+    Measured out;
+    out.playability = analyzePlayability (riff, params);
+    out.metrics = computeMetrics (riff, params, out.playability);
+    return out;
+}
+
 bool sameMusic (const Riff& a, const Riff& b)
 {
     return a.engineVersion == b.engineVersion && a.bars == b.bars && a.events == b.events && a.drums == b.drums

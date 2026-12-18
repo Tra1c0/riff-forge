@@ -7,25 +7,29 @@
     "global.repeats": {"value": 4, "source": "PRAXIS", "basis": "S-HUDSON2021", "note": "Module 2/4/8"},
     "global.instrument.tuning": {"value": "B1 E2 A2 D3 G3 B3 E4", "source": "PRAXIS"},
     "rhythm.grid": {"value": 240, "source": "PRAXIS"},
-    "rhythm.restPermille": {"value": 200, "source": "PRAXIS", "basis": "S-GARZA2021", "note": "Breakdown mit Pausen"},
-    "rhythm.accentPermille": {"value": 250, "source": "PRAXIS"},
+    "rhythm.restPermille": {"value": 300, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 200. Breakdown mit Pausen"},
+    "rhythm.accentPermille": {"value": 700, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt, vorher 250. Im Breakdown trägt höchstens ein Viertel der Anschläge einen Akzent."},
     "pitch.scaleId": {"value": "chromatic", "source": "PRAXIS", "basis": "S-PG-MORT", "note": "atonal"},
-    "pitch.intervalWeights": {"value": [1000, 1600, 1000, 1000, 1000, 1000, 1600, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS", "basis": "S-WIKI-DEATH"},
+    "pitch.intervalWeights": {"value": [200, 1600, 1000, 1000, 1000, 1000, 1600, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS-REF", "basis": "S-WIKI-DEATH", "note": "An den Referenz-Riffs nachgestellt, vorher [1000, 1600, 1000, 1000, 1000, 1000, 1600, 1000, 1000, 1000, 1000, 1000]."},
     "pitch.stepWeights": {"value": [600, 1400, 1000, 700, 700, 500, 400, 400, 200, 200, 100, 100, 200], "source": "PRAXIS", "basis": "S-WIKI-DEATH", "note": "chromatische Folgen"},
-    "pitch.pedalPermille": {"value": 800, "source": "PRAXIS", "basis": "S-WIKI-DEATHCORE", "note": "wiederholte gedämpfte Leersaiten"},
+    "pitch.pedalPermille": {"value": 200, "source": "PRAXIS-REF", "basis": "S-WIKI-DEATHCORE", "note": "An den Referenz-Riffs nachgestellt, vorher 800. wiederholte gedämpfte Leersaiten Im Breakdown bleiben Anschläge ohne Akzent ohnehin auf dem Grundton; der Wert steuert die Akzente."},
     "pitch.pedalOpen": {"value": true, "source": "PRAXIS", "basis": "S-WIKI-DEATHCORE"},
-    "pitch.ambitusHigh": {"value": 8, "source": "PRAXIS"},
+    "pitch.ambitusHigh": {"value": 6, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt, vorher 8."},
     "pitch.chordId": {"value": "power5", "source": "PRAXIS"},
     "pitch.chordOn": {"value": "Accents", "source": "PRAXIS"},
     "technique.palmMute": {"value": "AllButAccents", "source": "PRAXIS", "basis": "S-GARZA2021"},
-    "playability.level": {"value": "Intermediate", "source": "PRAXIS"}
+    "playability.level": {"value": "Intermediate", "source": "PRAXIS"},
+    "rhythm.cellRepeatPermille": {"value": 900, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "rhythm.allowedOps": {"value": ["RhSiorosSync", "RhSiorosDesync"], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.cellLength": {"value": 2, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.regressionPermille": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."}
   },
   "tempoRange": {"value": [120, 240], "source": "S-RIFFHARD", "note": "Slams gefühlt 60 bis 95, Blasts 180 bis 240; laut Research unverifiziert."},
   "riffTypeWeights": {
     "Half": {
-      "Breakdown": {"value": 700, "source": "PRAXIS", "basis": "S-GARZA2021"},
-      "LongDurations": {"value": 150, "source": "PRAXIS", "basis": "S-WIKI-SLAM"},
-      "PedalTone": {"value": 150, "source": "PRAXIS", "basis": "S-GARZA2021"}
+      "Breakdown": {"value": 700, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt."},
+      "LongDurations": {"value": 30, "source": "PRAXIS-REF", "basis": "S-WIKI-SLAM", "note": "An den Referenz-Riffs nachgestellt, vorher 150."},
+      "PedalTone": {"value": 150, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt."}
     },
     "Normal": {
       "PedalTone": {"value": 400, "source": "PRAXIS", "basis": "S-GARZA2021"},
@@ -38,18 +42,26 @@
     }
   },
   "schemaWeights": {
-    "AAPrime": {"value": 400, "source": "PRAXIS", "basis": "S-EASLEY2015"},
-    "AAAB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015"},
-    "ABB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015"}
+    "AAPrime": {"value": 700, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 400."},
+    "AAAB": {"value": 150, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 300."},
+    "ABB": {"value": 50, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 300."}
+  },
+  "targets": {
+    "lhlPerBar": {"value": [0.0, 4.6], "source": "PRAXIS-REF"},
+    "wnbd": {"value": [0.25, 3.18], "source": "PRAXIS-REF"},
+    "ioiEntropy": {"value": [0.48, 2.28], "source": "PRAXIS-REF"},
+    "pitchClassEntropy": {"value": [0.97, 1.97], "source": "PRAXIS-REF"},
+    "grooveConsistency": {"value": [0.9, 1.0], "source": "PRAXIS-REF"},
+    "playabilityCostPerNote": {"value": [1.08, 6.01], "source": "PRAXIS-REF"}
   },
   "cells": [
-    {"id": "chug", "tokens": ["8", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "chug", "tokens": ["8", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 500, "source": "PRAXIS"},
     {"id": "chug-gap", "tokens": ["8", "8", "r8", "8"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
     {"id": "stab", "tokens": ["16", "16", "r8"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
-    {"id": "hold", "tokens": ["4", "r4"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
-    {"id": "three-three-two", "tokens": ["8d", "8d", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 1000, "source": "PRAXIS"},
+    {"id": "hold", "tokens": ["4", "r4"], "types": ["Breakdown"], "class": "break", "weight": 500, "source": "PRAXIS"},
+    {"id": "three-three-two", "tokens": ["8d", "8d", "8"], "types": ["Breakdown", "PedalTone"], "class": "break", "weight": 300, "source": "PRAXIS"},
     {"id": "drag", "tokens": ["8t", "8t", "8t"], "types": ["Breakdown"], "class": "break", "weight": 1000, "source": "PRAXIS"},
     {"id": "long", "tokens": ["2"], "types": ["LongDurations"], "class": "long", "weight": 1000, "source": "PRAXIS"},
-    {"id": "sixteenths", "tokens": ["16", "16", "16", "16"], "types": ["Tremolo", "PedalTone"], "class": "tremolo", "weight": 1000, "source": "PRAXIS"}
+    {"id": "sixteenths", "tokens": ["16", "16", "16", "16"], "types": ["Tremolo", "PedalTone"], "class": "tremolo", "weight": 100, "source": "PRAXIS"}
   ]
 }

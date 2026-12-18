@@ -7,13 +7,13 @@
     "global.repeats": {"value": 4, "source": "S-EASLEY2015", "note": "Hardcore-Korpus"},
     "global.instrument.tuning": {"value": "E2 A2 D3 G3 B3 E4", "source": "PRAXIS", "note": "Stimmungen sind in der Research ohne Quelle."},
     "rhythm.grid": {"value": 240, "source": "PRAXIS"},
-    "rhythm.gallopPermille": {"value": 350, "source": "PRAXIS", "basis": "S-PG-THRASH"},
+    "rhythm.gallopPermille": {"value": 550, "source": "PRAXIS-REF", "basis": "S-PG-THRASH", "note": "An den Referenz-Riffs nachgestellt, vorher 350."},
     "rhythm.accentPermille": {"value": 300, "source": "PRAXIS"},
     "rhythm.variationStrength": {"value": 300, "source": "PRAXIS"},
     "pitch.scaleId": {"value": "aeolian", "source": "PRAXIS", "basis": "S-LILJA"},
-    "pitch.outOfScalePermille": {"value": 400, "source": "PRAXIS", "basis": "S-WIKI-THRASH", "note": "Chromatik"},
-    "pitch.intervalWeights": {"value": [1000, 2200, 1000, 1300, 1000, 1000, 2200, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS", "basis": "S-WIKI-THRASH", "note": "Kleine Sekunde und Tritonus von 1600 auf 2200 angehoben: mit 1600 lagen sie nur in 44 % der Riffs (Ziel 50 %). Tritonus und verminderte Intervalle; kleine Terz aus S-EASLEY2015, von Hardcore übertragen."},
-    "pitch.pedalPermille": {"value": 650, "source": "PRAXIS", "basis": "S-GARZA2021"},
+    "pitch.outOfScalePermille": {"value": 600, "source": "PRAXIS-REF", "basis": "S-WIKI-THRASH", "note": "An den Referenz-Riffs nachgestellt, vorher 400. Chromatik"},
+    "pitch.intervalWeights": {"value": [400, 3000, 1000, 1300, 1000, 400, 3000, 400, 1000, 1000, 400, 1000], "source": "PRAXIS-REF", "basis": "S-WIKI-THRASH", "note": "An den Referenz-Riffs nachgestellt, vorher [1000, 2200, 1000, 1300, 1000, 1000, 2200, 1000, 1000, 1000, 1000, 1000]. Kleine Sekunde und Tritonus von 1600 auf 2200 angehoben: mit 1600 lagen sie nur in 44 % der Riffs (Ziel 50 %). Tritonus und verminderte Intervalle; kleine Terz aus S-EASLEY2015, von Hardcore übertragen. Quarte und kleine Septime liegen auf den leeren Nachbarsaiten und sind deshalb seltener."},
+    "pitch.pedalPermille": {"value": 550, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 650."},
     "pitch.pedalOpen": {"value": true, "source": "PRAXIS", "basis": "S-GARZA2021"},
     "pitch.chordId": {"value": "power5", "source": "PRAXIS", "basis": "S-EASLEY2015"},
     "pitch.chordOn": {"value": "Breaks", "source": "PRAXIS", "basis": "S-EASLEY2015"},
@@ -25,15 +25,24 @@
     "playability.maxFret": {"value": 24, "source": "PRAXIS", "note": "Wert der Stufe Advanced (playabilityDefaults)"},
     "playability.maxShiftsPerBar": {"value": 4, "source": "PRAXIS", "note": "Wert der Stufe Advanced (playabilityDefaults)"},
     "playability.maxDownpickNpsX10": {"value": 73, "source": "PRAXIS", "note": "Wert der Stufe Advanced (playabilityDefaults)"},
-    "playability.maxAlternateNpsX10": {"value": 160, "source": "PRAXIS", "note": "Wert der Stufe Advanced (playabilityDefaults)"}
+    "playability.maxAlternateNpsX10": {"value": 160, "source": "PRAXIS", "note": "Wert der Stufe Advanced (playabilityDefaults)"},
+    "rhythm.cellRepeatPermille": {"value": 900, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt. Takte wiederholen sich, die Abwechslung kommt aus A und B."},
+    "rhythm.syncopationTarget": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt. Die Riffs sitzen auf dem Schlag; mittlere Werte nach S-WITEK2014 sind ein Regler."},
+    "rhythm.syncopationTolerance": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.ambitusHigh": {"value": 14, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.cellLength": {"value": 2, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.holdTicks": {"value": 960, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.regressionPermille": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.allowedOps": {"value": ["PiRetrograde"], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt. Die Antwort nutzt dieselben Töne."},
+    "pitch.stepWeights": {"value": [100, 1000, 1000, 700, 700, 500, 900, 400, 200, 200, 100, 100, 200], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."}
   },
   "tempoRange": {"value": [140, 220], "source": "PRAXIS", "note": "Die Research nennt kein Thrash-Tempo."},
   "riffTypeWeights": {
     "Normal": {
-      "PedalTone": {"value": 500, "source": "PRAXIS", "basis": "S-GARZA2021"},
-      "StraightOpen": {"value": 250, "source": "PRAXIS", "basis": "S-GARZA2021"},
-      "Compound": {"value": 150, "source": "PRAXIS", "basis": "S-GARZA2021"},
-      "Tremolo": {"value": 100, "source": "PRAXIS", "basis": "S-GARZA2021"}
+      "PedalTone": {"value": 800, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 500."},
+      "StraightOpen": {"value": 50, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 250."},
+      "Compound": {"value": 100, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 150."},
+      "Tremolo": {"value": 20, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 100."}
     },
     "Double": {
       "PedalTone": {"value": 400, "source": "PRAXIS", "basis": "S-GARZA2021"},
@@ -42,17 +51,25 @@
     }
   },
   "schemaWeights": {
-    "AAPrime": {"value": 400, "source": "PRAXIS", "basis": "S-EASLEY2015"},
-    "AAAB": {"value": 250, "source": "PRAXIS", "basis": "S-EASLEY2015"},
-    "ABB": {"value": 200, "source": "PRAXIS", "basis": "S-EASLEY2015"},
-    "Sequence": {"value": 150, "source": "PRAXIS", "basis": "S-EASLEY2015"}
+    "AAPrime": {"value": 900, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 400."},
+    "AAAB": {"value": 100, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 250."},
+    "ABB": {"value": 60, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 200."},
+    "Sequence": {"value": 10, "source": "PRAXIS-REF", "basis": "S-EASLEY2015", "note": "An den Referenz-Riffs nachgestellt, vorher 150."}
+  },
+  "targets": {
+    "lhlPerBar": {"value": [0.0, 0.25], "source": "PRAXIS-REF"},
+    "wnbd": {"value": [0.83, 2.05], "source": "PRAXIS-REF"},
+    "ioiEntropy": {"value": [0.01, 1.73], "source": "PRAXIS-REF"},
+    "pitchClassEntropy": {"value": [1.59, 2.23], "source": "PRAXIS-REF"},
+    "grooveConsistency": {"value": [0.84, 0.97], "source": "PRAXIS-REF"},
+    "playabilityCostPerNote": {"value": [6.37, 15.03], "source": "PRAXIS-REF"}
   },
   "cells": [
-    {"id": "gallop", "tokens": ["8", "16", "16"], "types": ["PedalTone"], "class": "gallop", "weight": 1000, "source": "S-PG-THRASH"},
-    {"id": "revgallop", "tokens": ["16", "16", "8"], "types": ["PedalTone"], "class": "gallop", "weight": 1000, "source": "S-PG-THRASH"},
-    {"id": "eighths", "tokens": ["8", "8"], "types": ["PedalTone", "StraightOpen", "WeakBeatSyncopation"], "class": "straight", "weight": 1000, "source": "S-WIKI-THRASH"},
-    {"id": "sixteenths", "tokens": ["16", "16", "16", "16"], "types": ["PedalTone", "Tremolo"], "class": "tremolo", "weight": 1000, "source": "PRAXIS"},
-    {"id": "quarter", "tokens": ["4"], "types": ["StraightOpen", "LongDurations"], "class": "long", "weight": 1000, "source": "PRAXIS"},
-    {"id": "push", "tokens": ["8d", "8d", "8"], "types": ["WeakBeatSyncopation", "StraightOpen"], "class": "sync", "weight": 1000, "source": "PRAXIS"}
+    {"id": "gallop", "tokens": ["8", "16", "16"], "types": ["PedalTone"], "class": "gallop", "weight": 1500, "source": "S-PG-THRASH"},
+    {"id": "revgallop", "tokens": ["16", "16", "8"], "types": ["PedalTone"], "class": "gallop", "weight": 600, "source": "S-PG-THRASH"},
+    {"id": "eighths", "tokens": ["8", "8"], "types": ["PedalTone", "StraightOpen", "WeakBeatSyncopation"], "class": "straight", "weight": 2500, "source": "S-WIKI-THRASH"},
+    {"id": "sixteenths", "tokens": ["16", "16", "16", "16"], "types": ["PedalTone", "Tremolo"], "class": "tremolo", "weight": 200, "source": "PRAXIS"},
+    {"id": "quarter", "tokens": ["4"], "types": ["StraightOpen", "LongDurations"], "class": "long", "weight": 200, "source": "PRAXIS"},
+    {"id": "push", "tokens": ["8d", "8d", "8"], "types": ["WeakBeatSyncopation", "StraightOpen"], "class": "sync", "weight": 200, "source": "PRAXIS"}
   ]
 }

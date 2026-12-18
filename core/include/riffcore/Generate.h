@@ -56,6 +56,15 @@ Result generate (const Request&, const Preset&);
     keepFingeringFrom. explanation holds the entries of the earlier stages. */
 Result finish (const Layers&, const Request&, const Preset&, Explanation explanation,
                const Riff* keepFingeringFrom = nullptr, std::span<const std::uint8_t> frozen = {});
+struct Measured
+{
+    Metrics metrics;
+    PlayabilityReport playability;
+};
+
+/** Metrics of a riff that did not come from generate (reference riffs). Strokes are assigned
+    when the riff has none. */
+Measured measureRiff (Riff, const Params&);
 /** Everything equal except the explanation. */
 bool sameMusic (const Riff&, const Riff&);
 
