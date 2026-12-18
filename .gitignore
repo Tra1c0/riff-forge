@@ -1,0 +1,13 @@
+# Private notes, real data, reports with private details
+privat/
+
+# Build output
+build/
+out/
+.vs/
+*.user
+CMakeUserPresets.json
+
+# OS
+Thumbs.db
+desktop.ini
