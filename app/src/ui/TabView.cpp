@@ -386,7 +386,8 @@ void TabView::paint (juce::Graphics& g)
     if (! session_.hasRiff())
         return;
     if (session_.legacyRiff())
-        return g.drawText (session_.importedRiff() ? de ("Nur ansehen und abspielen: Ein importierter Tab lässt sich hier nicht bearbeiten.")
+        return g.drawText (session_.styleRiff()      ? de ("Nur ansehen und abspielen: Ein Riff aus dem Stilprofil lässt sich hier nicht bearbeiten.")
+                                                   : session_.importedRiff() ? de ("Nur ansehen und abspielen: Ein importierter Tab lässt sich hier nicht bearbeiten.")
                                                    : de ("Nur ansehen und abspielen: Dieses Riff lässt sich nicht bearbeiten."), foot, juce::Justification::centredLeft, true);
     if (selected_ < 0)
         return g.drawText (session_.request().mode == riff::Mode::RhythmOnly ? de ("Nur Rhythmus: Anschläge ohne Bundzahlen. Für Töne „Gekoppelt“ wählen.") : de ("Eine Bundzahl anklicken, um den Ton zu ändern."), foot, juce::Justification::centredLeft, true);

@@ -35,6 +35,7 @@ AppSettings loadSettings (const juce::File& file)
     s.lastPreset = p.getValue ("lastPreset");
     s.lastFolder = p.getValue ("lastFolder");
     s.windowState = p.getValue ("windowState");
+    s.profilePath = p.getValue ("profilePath");
     s.guitarLevel = level (p, "guitarLevel", s.guitarLevel);
     s.drumLevel = level (p, "drumLevel", s.drumLevel);
     s.clickLevel = level (p, "clickLevel", s.clickLevel);
@@ -55,6 +56,7 @@ bool saveSettings (const AppSettings& s, const juce::File& file)
     p.setValue ("lastPreset", s.lastPreset);
     p.setValue ("lastFolder", s.lastFolder);
     p.setValue ("windowState", s.windowState);
+    p.setValue ("profilePath", s.profilePath);
     p.setValue ("guitarLevel", static_cast<double> (s.guitarLevel));
     p.setValue ("drumLevel", static_cast<double> (s.drumLevel));
     p.setValue ("clickLevel", static_cast<double> (s.clickLevel));
@@ -71,5 +73,15 @@ juce::File defaultSettingsFile()
     return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
         .getChildFile ("riff-forge")
         .getChildFile ("settings.xml");
+}
+
+juce::File defaultProfileFile()
+{
+    return juce::File::getCurrentWorkingDirectory().getChildFile ("privat").getChildFile ("profile").getChildFile ("profil.json");
+}
+
+juce::File profileFile (const AppSettings& s)
+{
+    return juce::File::isAbsolutePath (s.profilePath) ? juce::File (s.profilePath) : defaultProfileFile();
 }
 }

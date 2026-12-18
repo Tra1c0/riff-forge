@@ -8,11 +8,15 @@
 #include "ui/HintLine.h"
 #include "ui/InfoPanel.h"
 #include "ui/ParamPanel.h"
+#include "ui/StylePanel.h"
 #include "ui/TabView.h"
 #include "ui/TopBar.h"
 
 namespace riffapp
 {
+/** Builds a riff from a style profile. Replaceable so that tests need no real generator. */
+using StyleGenerator = std::function<riff::style::StyleResult (const riff::style::StyleProfile&, const riff::style::StyleRequest&)>;
+
 struct MainAreas
 {
     juce::Rectangle<int> top, left, centre, right, bottom;
@@ -38,6 +42,13 @@ public:
     void open();
     /** Asks for a PDF or .rifftext file and shows it; a fatal problem is an error dialog. */
     void importTab();
+    /** Reads the style profile (profil.json). Missing or broken: a German message in the style area, no crash. */
+    void loadProfile (const juce::File&);
+    /** Asks for a profile file and loads it. */
+    void chooseProfile();
+    /** Builds a riff from the profile with the values of the style area and shows it like an imported tab. */
+    void generateFromProfile();
+    void setStyleGenerator (StyleGenerator);
     /** Shows the check list of the imported tab. */
     void showIssues();
     void exportAs (ExportKind);
@@ -74,6 +85,8 @@ private:
     std::unique_ptr<Dialogs> dialogs_;
     TopBar topBar_;
     ParamPanel params_;
+    StylePanel style_;
+    StyleGenerator styleGenerator_;
     TabView tab_;
     InfoPanel info_;
     BottomBar bottom_;

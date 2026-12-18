@@ -4,6 +4,11 @@
 #include "state/Startup.h"
 #include "state/TabImport.h"
 
+#include "riffimport/ProfileIo.h"
+
+#include <fstream>
+#include <sstream>
+
 namespace riffapp
 {
 MainAreas mainAreas (juce::Rectangle<int> r)
@@ -20,7 +25,7 @@ MainAreas mainAreas (juce::Rectangle<int> r)
 
 MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings& settings, std::unique_ptr<Dialogs> dialogs)
     : session_ (session), engine_ (engine), settings_ (settings), dialogs_ (dialogs != nullptr ? std::move (dialogs) : makeDialogs (*this)),
-      topBar_ (session, engine, settings), params_ (session), tab_ (session, engine),
+      topBar_ (session, engine, settings), params_ (session), styleGenerator_ (riff::style::generateFromProfile), tab_ (session, engine),
       info_ (session), bottom_ (session)
 {
     setWantsKeyboardFocus (true);
@@ -52,12 +57,17 @@ MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings
     };
     bottom_.midiDrag().onError = [this] (const juce::String& text) { showMessage (text, true); };
     params_.onReloadPresets = [this] { reloadPresets(); };
+    style_.onGenerate = [this] { generateFromProfile(); };
+    style_.onChooseProfile = [this] { chooseProfile(); };
+    style_.onHeightChanged = [this] { resized(); };
     addAndMakeVisible (topBar_);
     addAndMakeVisible (params_);
+    addAndMakeVisible (style_);
     addAndMakeVisible (tab_);
     addAndMakeVisible (info_);
     addAndMakeVisible (bottom_);
     addAndMakeVisible (hint_);
+    loadProfile (profileFile (settings_));
     session_.addListener (this);
     hadDevice_ = engine_.hasDevice();
     feedSequencer();
@@ -246,6 +256,80 @@ void MainComponent::importTab()
                   });
 }
 
+void MainComponent::setStyleGenerator (StyleGenerator g)
+{
+    styleGenerator_ = g ? std::move (g) : StyleGenerator (riff::style::generateFromProfile);
+}
+
+void MainComponent::loadProfile (const juce::File& file)
+{
+    const auto missing = de ("Kein Stilprofil geladen – erst riffimport korpus und riffimport profil laufen lassen");
+    std::ifstream in (toPath (file), std::ios::binary);
+    if (! file.existsAsFile() || ! in)
+        return style_.setProfile (std::nullopt, missing);
+    std::ostringstream text;
+    text << in.rdbuf();
+    std::string error;
+    auto profile = riff::style::profileFromJson (text.str(), error);
+    if (! profile)
+        return style_.setProfile (std::nullopt, de ("Das Stilprofil „") + file.getFileName() + de ("“ ist nicht lesbar: ") + juce::String::fromUTF8 (error.c_str()));
+    int bands = 0;
+    for (const auto& g : profile->genres)
+        bands += (int) g.bands.size();
+    if (bands == 0)
+        return style_.setProfile (std::nullopt, de ("Das Stilprofil enthält keine Band. Erst riffimport korpus und riffimport profil laufen lassen."));
+    const auto info = de ("Profil: ") + file.getFileName() + ", " + juce::String (bands) + (bands == 1 ? " Band." : " Bands.");
+    style_.setProfile (std::move (profile), info);
+}
+
+void MainComponent::chooseProfile()
+{
+    const auto current = profileFile (settings_);
+    dialogs_->chooseFileToOpen (de ("Stilprofil laden"), current.getParentDirectory().isDirectory() ? current.getParentDirectory() : folder(), "*.json",
+                                [safe = SafePointer<MainComponent> (this)] (juce::File f)
+                                {
+                                    if (safe == nullptr || f == juce::File())
+                                        return;
+                                    safe->settings_.profilePath = f.getFullPathName();
+                                    safe->loadProfile (f);
+                                });
+}
+
+void MainComponent::generateFromProfile()
+{
+    const auto* profile = style_.profile();
+    if (profile == nullptr)
+        return showMessage (style_.statusText(), true);
+    if (session_.presetIds().empty())
+        return;
+    // A style riff is replaced without a question (undo brings it back); anything else may hold unsaved work.
+    const auto run = [this]
+    {
+        const auto* p = style_.profile();
+        if (p == nullptr)
+            return;
+        auto request = style_.request();
+        request.seed = session_.nextSeed();
+        const auto result = styleGenerator_ (*p, request);
+        if (! result.ok)
+        {
+            juce::String text;
+            for (const auto& line : result.problems)
+                text << (text.isEmpty() ? "" : "\n") << juce::String::fromUTF8 (line.c_str());
+            if (text.isEmpty())
+                text = de ("Es kam kein Riff heraus.");
+            return dialogs_->showError (de ("Erzeugen aus dem Profil nicht möglich"), text);
+        }
+        if (! session_.importStyleRiff (result.best, request.band + " · Stil"))
+            return dialogs_->showError (de ("Erzeugen aus dem Profil nicht möglich"), de ("Das Riff ist nicht brauchbar und wurde nicht übernommen."));
+        setProjectFile ({});
+    };
+    if (session_.styleRiff())
+        run();
+    else
+        guardUnsaved (run);
+}
+
 void MainComponent::showIssues()
 {
     if (session_.importedRiff())
@@ -361,6 +445,8 @@ void MainComponent::resized()
 {
     auto a = mainAreas (getLocalBounds());
     topBar_.setBounds (a.top);
+    const int styleHeight = juce::jmin (style_.preferredHeight(), a.left.getHeight() / 2);
+    style_.setBounds (a.left.removeFromBottom (styleHeight));
     params_.setBounds (a.left);
     tab_.setBounds (a.centre);
     info_.setBounds (a.right);

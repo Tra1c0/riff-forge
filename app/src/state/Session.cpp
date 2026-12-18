@@ -199,13 +199,16 @@ bool Session::legacyRiff() const { return legacy_; }
 bool Session::importedRiff() const { return importId_ != 0; }
 const std::string& Session::importTitle() const { return importTitle_; }
 const std::vector<riff::import::Issue>& Session::importIssues() const { return importIssues_; }
+bool Session::styleRiff() const { return importId_ != 0 && ! styleLines_.empty(); }
+const std::vector<std::string>& Session::styleLines() const { return styleLines_; }
+std::uint64_t Session::nextSeed() { return seedSource_(); }
 bool Session::rhythmLocked() const { return rhythmLock_; }
 bool Session::pitchLocked() const { return pitchLock_; }
 std::string Session::notice() const { return notice_; }
 
 Session::Snapshot Session::snapshot() const
 {
-    return { recipe_, presetId_, legacy_, legacyRiff_, legacyEngine_, importId_, importTitle_, importIssues_ };
+    return { recipe_, presetId_, legacy_, legacyRiff_, legacyEngine_, importId_, importTitle_, importIssues_, styleLines_ };
 }
 
 void Session::forgetImport()
@@ -213,6 +216,7 @@ void Session::forgetImport()
     importId_ = 0;
     importTitle_.clear();
     importIssues_.clear();
+    styleLines_.clear();
 }
 
 void Session::restore (const Snapshot& s)
@@ -225,6 +229,7 @@ void Session::restore (const Snapshot& s)
     importId_ = s.importId;
     importTitle_ = s.importTitle;
     importIssues_ = s.importIssues;
+    styleLines_ = s.styleLines;
     recompute();
 }
 
@@ -530,6 +535,7 @@ bool Session::importSong (riff::import::Song song)
     importId_ = ++importCounter_;
     importTitle_ = song.title;
     importIssues_ = std::move (song.issues);
+    styleLines_.clear();
     recompute();
     const auto bars = std::to_string (result_.riff.bars.size());
     std::string text = "Importiert: " + (importTitle_.empty() ? std::string ("Tab") : importTitle_) + ", " + bars
@@ -538,6 +544,27 @@ bool Session::importSong (riff::import::Song song)
                                   : std::to_string (importIssues_.size()) + (importIssues_.size() == 1 ? " Stelle" : " Stellen")
                                         + " zu prüfen, siehe Prüfliste.";
     commit (RiffChanged, text);
+    return true;
+}
+
+bool Session::importStyleRiff (const riff::style::StyleRiff& styled, const std::string& title)
+{
+    if (preset() == nullptr || styled.riff.bars.empty() || ! riff::checkInvariants (styled.riff).empty())
+        return false;
+    if (hasRiff_)
+        pushUndo();
+    legacy_ = true;                             // shown like an imported tab: no recipe behind it
+    legacyRiff_ = styled.riff;
+    legacyEngine_ = riff::kEngineVersion;
+    importId_ = ++importCounter_;
+    importTitle_ = title;
+    importIssues_.clear();
+    styleLines_ = styled.explanation;
+    const auto percent = [] (double v) { return std::to_string (static_cast<int> (v * 100.0 + 0.5)); };
+    styleLines_.push_back ("Nähe zum Korpus: längste gleiche Anschlagfolge " + std::to_string (styled.longestCopy)
+                           + " Anschläge, Überlappung 4er-Figuren " + percent (styled.overlap) + " %.");
+    recompute();
+    commit (RiffChanged, "Aus dem Stilprofil erzeugt: " + title + ".");
     return true;
 }
 
