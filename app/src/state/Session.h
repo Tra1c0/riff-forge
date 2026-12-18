@@ -52,6 +52,8 @@ public:
     void setMode (riff::Mode);
     /** path in JSON dot notation ("global.bpm"); false and no change for unknown path or wrong type. */
     bool setParam (std::string_view path, const riff::Json& value);
+    /** All or nothing, one undo step. */
+    bool setParams (const std::vector<std::pair<std::string, riff::Json>>& values);
     void setSeeds (std::uint64_t rhythm, std::uint64_t pitch);
     void setLocks (bool rhythm, bool pitch);
     bool rhythmLocked() const;

@@ -1,5 +1,7 @@
 #include "ui/MainComponent.h"
 
+#include "state/Startup.h"
+
 namespace riffapp
 {
 MainAreas mainAreas (juce::Rectangle<int> r)
@@ -15,14 +17,16 @@ MainAreas mainAreas (juce::Rectangle<int> r)
 }
 
 MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings& settings)
-    : session_ (session), engine_ (engine), settings_ (settings), topBar_ (session, engine, settings)
+    : session_ (session), engine_ (engine), settings_ (settings), topBar_ (session, engine, settings), params_ (session)
 {
     setWantsKeyboardFocus (true);
     topBar_.onSelectPreset = [this] (const std::string& id) { selectPreset (id); };
     topBar_.onRegenerate = [this] { regenerate(); };
     topBar_.onMode = [this] (riff::Mode m) { session_.setMode (m); };
     topBar_.onSeeds = [this] (std::uint64_t r, std::uint64_t p) { session_.setSeeds (r, p); };
+    params_.onReloadPresets = [this] { reloadPresets(); };
     addAndMakeVisible (topBar_);
+    addAndMakeVisible (params_);
     addAndMakeVisible (hint_);
     session_.addListener (this);
     hadDevice_ = engine_.hasDevice();
@@ -43,6 +47,12 @@ void MainComponent::regenerate()
 {
     if (session_.canRegenerate())
         session_.regenerate();
+}
+
+void MainComponent::reloadPresets()
+{
+    const auto text = loadErrorText (session_.loadPresets (toPath (presetsFolder())));
+    showMessage (text.isEmpty() ? de ("Presets neu geladen.") : text, text.isNotEmpty());
 }
 
 void MainComponent::showMessage (const juce::String& text, bool warn)
@@ -120,6 +130,7 @@ void MainComponent::resized()
 {
     auto a = mainAreas (getLocalBounds());
     topBar_.setBounds (a.top);
+    params_.setBounds (a.left);
     hint_.setBounds (a.bottom.removeFromBottom (metrics::hintRow));
 }
 }

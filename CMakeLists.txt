@@ -85,6 +85,8 @@ target_sources(riffapp
         app/src/ui/Widgets.cpp
         app/src/ui/HintLine.cpp
         app/src/ui/TopBar.cpp
+        app/src/ui/ParamControls.cpp
+        app/src/ui/ParamPanel.cpp
         app/src/ui/MainComponent.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
@@ -192,6 +194,7 @@ add_executable(RiffAppTests
     tests/app/SettingsTests.cpp
     tests/app/StartupTests.cpp
     tests/app/MainComponentTests.cpp
+    tests/app/ParamPanelTests.cpp
     tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

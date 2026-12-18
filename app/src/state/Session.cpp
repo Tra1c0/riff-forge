@@ -286,14 +286,22 @@ void Session::commit (unsigned changes, const std::string& action)
 
 bool Session::setParam (std::string_view path, const riff::Json& value)
 {
-    if (! hasRiff_ || legacy_ || path == "global.presetId")
+    return setParams ({ { std::string (path), value } });
+}
+
+bool Session::setParams (const std::vector<std::pair<std::string, riff::Json>>& values)
+{
+    if (! hasRiff_ || legacy_)
         return false;
     auto j = riff::toJson (recipe_.base.params);
     const auto flat = riff::flatten (j);
-    const auto it = flat.find (std::string (path));
-    if (it == flat.end() || ! sameKind (it->second, value))
-        return false;
-    j[riff::Json::json_pointer (pointerOf (path))] = value;
+    for (const auto& [path, value] : values)
+    {
+        const auto it = flat.find (path);
+        if (path == "global.presetId" || it == flat.end() || ! sameKind (it->second, value))
+            return false;
+        j[riff::Json::json_pointer (pointerOf (path))] = value;
+    }
     auto p = recipe_.base.params;
     std::vector<riff::JsonError> errors;
     if (! riff::fromJson (j, p, errors))

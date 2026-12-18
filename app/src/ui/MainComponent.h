@@ -4,6 +4,7 @@
 #include "state/Session.h"
 #include "state/Settings.h"
 #include "ui/HintLine.h"
+#include "ui/ParamPanel.h"
 #include "ui/TopBar.h"
 
 namespace riffapp
@@ -39,11 +40,13 @@ private:
     void refreshHint();
     void selectPreset (const std::string& id);
     void regenerate();
+    void reloadPresets();
 
     Session& session_;
     AudioEngine& engine_;
     AppSettings& settings_;
     TopBar topBar_;
+    ParamPanel params_;
     HintLine hint_;
     Hint message_;
     double playbackBpm_ = 0.0;

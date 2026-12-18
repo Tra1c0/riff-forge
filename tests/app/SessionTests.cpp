@@ -406,3 +406,18 @@ TEST_CASE ("session survives hostile project contents", "[app][session]")
         REQUIRE (s.result().riff == good.cachedRiff);
     }
 }
+
+TEST_CASE ("session sets several parameters in one undo step", "[app][session]")
+{
+    Counter c;
+    auto s = makeSession (c);
+    s.selectPreset ("thrash");
+    const auto before = s.request().params;
+    REQUIRE (s.setParams ({ { "playability.maxSpan", 3 }, { "playability.maxFret", 12 } }));
+    REQUIRE (s.request().params.playability.maxSpan == 3);
+    REQUIRE (s.request().params.playability.maxFret == 12);
+    s.undo();
+    REQUIRE (s.request().params == before);
+    REQUIRE_FALSE (s.setParams ({ { "playability.maxSpan", 3 }, { "playability.nope", 12 } }));
+    REQUIRE (s.request().params == before);
+}
