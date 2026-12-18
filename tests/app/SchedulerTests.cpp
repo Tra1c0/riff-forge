@@ -73,12 +73,12 @@ TEST_CASE ("no drift over 100 loops at an uneven tempo", "[app][scheduler]")
     s.setPerformance (&p);
     s.setTiming (137.0, 44100.0);
     s.setLoop (true);
-    const double spt = 44100.0 * 60.0 / (137.0 * 960.0);
-    const auto on = samplesOf (run (s, std::llround (100 * 3840 * spt), 441), Kind::NoteOn);
+    const double spt = 44100.0 * 60.0 / (137.0 * riff::kPpq);
+    const auto on = samplesOf (run (s, std::llround (100 * riff::kWhole * spt), 441), Kind::NoteOn);
     REQUIRE (on.size() == 400);
     double worst = 0.0;
     for (std::size_t i = 0; i < on.size(); ++i)
-        worst = std::max (worst, std::abs (double (on[i]) - double (i) * 960.0 * spt));
+        worst = std::max (worst, std::abs (double (on[i]) - double (i) * riff::kQuarter * spt));
     REQUIRE (worst <= 0.5 + 1.0e-6);
 }
 
@@ -139,7 +139,7 @@ TEST_CASE ("clicks fall on every beat with the first one accented", "[app][sched
 TEST_CASE ("without loop the list ends once and stays finished", "[app][scheduler]")
 {
     auto p = perftest::oneBar();
-    p.notes.back().off += 500;              // rings past the end
+    p.notes.back().off += 3500;             // rings past the end
     Scheduler s;
     s.setPerformance (&p);
     s.setTiming (120.0, 48000.0);
@@ -162,11 +162,11 @@ TEST_CASE ("tempo change inside a bar keeps the position and moves the next even
     s.setPerformance (&p);
     s.setTiming (120.0, 48000.0);
     s.setLoop (true);
-    run (s, 36000, 512);                    // tick 1440
-    REQUIRE (s.positionTicks() == Catch::Approx (1440.0));
+    run (s, 36000, 512);                    // tick 10080
+    REQUIRE (s.positionTicks() == Catch::Approx (10080.0));
     s.setTiming (60.0, 48000.0);
-    REQUIRE (s.positionTicks() == Catch::Approx (1440.0));
-    // 480 ticks to the next beat at 50 samples per tick.
+    REQUIRE (s.positionTicks() == Catch::Approx (10080.0));
+    // 3360 ticks (an eighth) to the next beat at 50/7 samples per tick.
     REQUIRE (samplesOf (run (s, 30000, 512), Kind::NoteOn) == std::vector<std::int64_t> { 24000 });
 }
 
@@ -205,7 +205,7 @@ TEST_CASE ("sample rate change inside a bar keeps the position", "[app][schedule
     s.setLoop (true);
     run (s, 36000, 512);
     s.setTiming (120.0, 44100.0);
-    REQUIRE (s.positionTicks() == Catch::Approx (1440.0));
+    REQUIRE (s.positionTicks() == Catch::Approx (10080.0));
     REQUIRE (samplesOf (run (s, 12000, 512), Kind::NoteOn) == std::vector<std::int64_t> { 11025 });
 }
 
@@ -234,8 +234,8 @@ TEST_CASE ("a shorter list wraps the position into its length", "[app][scheduler
     s.setPerformance (&longer);
     s.setTiming (120.0, 48000.0);
     s.setLoop (true);
-    run (s, 84000, 512);                    // tick 3360
-    s.setPerformance (&shorter);            // length 2880
-    REQUIRE (s.positionTicks() == Catch::Approx (480.0));
+    run (s, 84000, 512);                    // tick 23520
+    s.setPerformance (&shorter);            // length 20160
+    REQUIRE (s.positionTicks() == Catch::Approx (3360.0));
     REQUIRE (samplesOf (run (s, 13000, 512), Kind::NoteOn) == std::vector<std::int64_t> { 12000 });
 }

@@ -5,7 +5,7 @@ namespace riffapp
 namespace
 {
 constexpr int kDrumChannel = 10;
-constexpr int kDrumNoteTicks = 60;
+constexpr int kDrumNoteTicks = riff::kPpq / 16;
 }
 
 juce::MidiFile buildMidiFile (const riff::Performance& perf, const MidiExportOptions& options)

@@ -33,8 +33,9 @@ inline riff::Performance band()
         p.notes.push_back (n);
     }
     p.drums = { { 0, riff::DrumVoice::Kick, 110 }, { 0, riff::DrumVoice::Crash, 110 },
-                { 960, riff::DrumVoice::Snare, 110 }, { 1920, riff::DrumVoice::Kick, 110 },
-                { 2400, riff::DrumVoice::HatClosed, 80 }, { 2880, riff::DrumVoice::Snare, 110 } };
+                { riff::kQuarter, riff::DrumVoice::Snare, 110 }, { 2 * riff::kQuarter, riff::DrumVoice::Kick, 110 },
+                { 2 * riff::kQuarter + riff::kEighth, riff::DrumVoice::HatClosed, 80 },
+                { 3 * riff::kQuarter, riff::DrumVoice::Snare, 110 } };
     return p;
 }
 } // namespace perftest

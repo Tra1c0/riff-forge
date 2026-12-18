@@ -49,9 +49,9 @@ Riff riffOf (std::vector<Event> events, int bpm, int bars = 1)
 
 TEST_CASE ("minimum inter-onset interval from notes per second", "[playability]")
 {
-    REQUIRE (minIoiTicks (180, 120) == 240);
-    REQUIRE (minIoiTicks (200, 120) == 267);
-    REQUIRE (minIoiTicks (300, 80) == 600);
+    REQUIRE (minIoiTicks (180, 120) == kSixteenth);
+    REQUIRE (minIoiTicks (200, 120) == 1867);      // 1866.67 rounded up
+    REQUIRE (minIoiTicks (300, 80) == 4200);
 }
 
 TEST_CASE ("skill level defaults", "[playability]")
@@ -71,7 +71,7 @@ TEST_CASE ("skill level defaults", "[playability]")
 
 TEST_CASE ("auto picking: gallops downpick the eighth", "[playability]")
 {
-    auto v = picks ({ 480, 240, 240 }, 4);
+    auto v = picks ({ kEighth, kSixteenth, kSixteenth }, 4);
     TechniqueParams t;
     t.picking = PickingModel::Auto;
     assignPicking (v, 180, t, playabilityDefaults (SkillLevel::Advanced));
@@ -83,7 +83,7 @@ TEST_CASE ("auto picking: eighths are downpicked up to the limit", "[playability
 {
     TechniqueParams t;
     const auto play = playabilityDefaults (SkillLevel::Intermediate);
-    auto v = picks ({ 480 }, 8);
+    auto v = picks ({ kEighth }, 8);
     assignPicking (v, 180, t, play);
     for (const auto& e : v)
         REQUIRE (e.stroke == Stroke::Down);
@@ -97,7 +97,7 @@ TEST_CASE ("downpicked sixteenths at 180 BPM are too fast", "[playability]")
     TechniqueParams t;
     t.picking = PickingModel::Down;
     Params p;
-    auto v = picks ({ 240 }, 16);
+    auto v = picks ({ kSixteenth }, 16);
     assignPicking (v, 180, t, p.playability);
     const auto rep = analyzePlayability (riffOf (v, 180), p);
     REQUIRE (hasKind (rep, ViolationKind::DownpickSpeed));
@@ -106,7 +106,7 @@ TEST_CASE ("downpicked sixteenths at 180 BPM are too fast", "[playability]")
 
 TEST_CASE ("legato events are not picked", "[playability]")
 {
-    auto v = picks ({ 480 }, 2);
+    auto v = picks ({ kEighth }, 2);
     v[1].artic = HammerOn;
     assignPicking (v, 120, TechniqueParams {}, PlayabilityParams {});
     REQUIRE (v[0].stroke == Stroke::Down);
@@ -118,7 +118,7 @@ TEST_CASE ("a grip over five frets breaks the span limit", "[playability]")
     Params p;
     p.playability.maxSpan = 4;
     Event e;
-    e.duration = 960;
+    e.duration = kQuarter;
     e.notes = { { 41, 0, 1 }, { 51, 1, 6 } };
     const auto rep = analyzePlayability (riffOf ({ e }, 120), p);
     REQUIRE (hasKind (rep, ViolationKind::Span));
@@ -135,8 +135,8 @@ TEST_CASE ("position shifts per bar are only a warning", "[playability]")
     for (int fret : { 1, 5, 9, 1 })
     {
         Event e;
-        e.onset = 960 * k++;
-        e.duration = 960;
+        e.onset = kQuarter * k++;
+        e.duration = kQuarter;
         e.notes = { { 40 + fret, 0, fret } };
         v.push_back (e);
     }

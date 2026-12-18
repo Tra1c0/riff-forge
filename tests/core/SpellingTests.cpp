@@ -28,9 +28,9 @@ Tick sum (const NotatedBar& b)
 }
 }
 
-TEST_CASE ("spelling: note of 1200 ticks is a quarter tied to a sixteenth", "[spelling]")
+TEST_CASE ("spelling: note of 8400 ticks is a quarter tied to a sixteenth", "[spelling]")
 {
-    const auto bars = spell (parse ("4/4 | #1200:6/0 #2640:r |"));
+    const auto bars = spell (parse ("4/4 | #8400:6/0 #18480:r |"));
     REQUIRE (bars.size() == 1);
     const auto& g = bars[0].glyphs;
     REQUIRE (g.size() >= 2);
@@ -41,21 +41,21 @@ TEST_CASE ("spelling: note of 1200 ticks is a quarter tied to a sixteenth", "[sp
     CHECK_FALSE (g[1].tieToNext);
 }
 
-TEST_CASE ("spelling: 720 ticks on a beat is one dotted eighth", "[spelling]")
+TEST_CASE ("spelling: 5040 ticks on a beat is one dotted eighth", "[spelling]")
 {
-    const auto bars = spell (parse ("4/4 | #720:6/0 #240:r 2:r 4:r |"));
+    const auto bars = spell (parse ("4/4 | #5040:6/0 #1680:r 2:r 4:r |"));
     const auto& g = bars[0].glyphs;
     REQUIRE (g[0].type == 8);
     CHECK (g[0].dots == 1);
-    CHECK (g[0].duration == 720);
+    CHECK (g[0].duration == 5040);
     CHECK_FALSE (g[0].tieToNext);
 }
 
 TEST_CASE ("spelling: off-beat note is split at the beat", "[spelling]")
 {
-    const auto bars = spell (parse ("4/4 | 16:r #960:6/0 #2640:r |"));
+    const auto bars = spell (parse ("4/4 | 16:r #6720:6/0 #18480:r |"));
     const auto& g = bars[0].glyphs;
-    // rest 240, then note 240..1200: dotted eighth (to the beat at 960) tied to a sixteenth
+    // rest 1680, then note 1680..8400: dotted eighth (to the beat at 6720) tied to a sixteenth
     REQUIRE (g.size() >= 3);
     CHECK (g[0].eventIndex == -1);
     CHECK (g[1].type == 8);
@@ -65,10 +65,10 @@ TEST_CASE ("spelling: off-beat note is split at the beat", "[spelling]")
     CHECK (g[2].tieFromPrev);
 }
 
-TEST_CASE ("spelling: 960 ticks over the bar line splits into two eighths", "[spelling]")
+TEST_CASE ("spelling: 6720 ticks over the bar line splits into two eighths", "[spelling]")
 {
-    // note starts at 3360, lasts 960: 480 in bar one, 480 in bar two
-    const auto bars = spell (parse ("4/4 | #3360:r 8:6/0 |\n4/4 | 8:~ #3360:r |"));
+    // note starts at 23520, lasts 6720: 3360 in bar one, 3360 in bar two
+    const auto bars = spell (parse ("4/4 | #23520:r 8:6/0 |\n4/4 | 8:~ #23520:r |"));
     REQUIRE (bars.size() == 2);
     const auto& a = bars[0].glyphs.back();
     const auto& b = bars[1].glyphs.front();
@@ -79,36 +79,36 @@ TEST_CASE ("spelling: 960 ticks over the bar line splits into two eighths", "[sp
     CHECK (a.eventIndex == b.eventIndex);
 }
 
-TEST_CASE ("spelling: gap of 1920 from beat 3 is one half rest", "[spelling]")
+TEST_CASE ("spelling: gap of 13440 from beat 3 is one half rest", "[spelling]")
 {
     const auto bars = spell (parse ("4/4 | 2:6/0 2:r |"));
     const auto& g = bars[0].glyphs;
     REQUIRE (g.size() == 2);
     CHECK (g[1].eventIndex == -1);
     CHECK (g[1].type == 2);
-    CHECK (g[1].onset == 1920);
+    CHECK (g[1].onset == kHalf);
     CHECK_FALSE (g[1].tieFromPrev);
 }
 
 TEST_CASE ("spelling: three triplet eighths", "[spelling]")
 {
-    const auto bars = spell (parse ("4/4 | 8t:6/0 8t:6/0 8t:6/0 #2880:r |"));
+    const auto bars = spell (parse ("4/4 | 8t:6/0 8t:6/0 8t:6/0 #20160:r |"));
     const auto& g = bars[0].glyphs;
     REQUIRE (g.size() >= 3);
     for (int i = 0; i < 3; ++i)
     {
         CHECK (g[static_cast<std::size_t> (i)].type == 8);
         CHECK (g[static_cast<std::size_t> (i)].triplet);
-        CHECK (g[static_cast<std::size_t> (i)].duration == 320);
+        CHECK (g[static_cast<std::size_t> (i)].duration == kEighthTriplet);
         CHECK_FALSE (g[static_cast<std::size_t> (i)].irregular);
     }
 }
 
-TEST_CASE ("spelling: 7/8 bar with one note sums to 3360", "[spelling]")
+TEST_CASE ("spelling: 7/8 bar with one note sums to 23520", "[spelling]")
 {
-    const auto bars = spell (parse ("7/8 | #3360:6/0 |"));
+    const auto bars = spell (parse ("7/8 | #23520:6/0 |"));
     REQUIRE (bars.size() == 1);
-    CHECK (sum (bars[0]) == 3360);
+    CHECK (sum (bars[0]) == 23520);
     for (const auto& g : bars[0].glyphs)
         CHECK_FALSE (g.irregular);
 }

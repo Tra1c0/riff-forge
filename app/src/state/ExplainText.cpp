@@ -24,7 +24,7 @@ juce::String arg (const Entry& e, const char* name)
     return it == e.args.end() ? juce::String ("?") : juce::String (juce::CharPointer_UTF8 (it->second.c_str()));
 }
 
-/** Ticks as quarter notes with a decimal comma, e.g. 1440 -> "1,5". */
+/** Ticks as quarter notes with a decimal comma, e.g. 10080 -> "1,5". */
 juce::String quarters (const juce::String& ticks)
 {
     const double q = ticks.getDoubleValue() / riff::kPpq;
@@ -37,8 +37,9 @@ juce::String quarters (const juce::String& ticks)
 /** Ticks as a note value: "Achtel", "Sechzehntel", or "n Viertel" for anything else. */
 juce::String noteValue (const juce::String& ticks)
 {
-    static const std::pair<int, const char*> known[] = { { 1920, "Halbe" }, { 960, "Viertel" }, { 480, "Achtel" }, { 320, "Achteltriole" },
-                                                         { 240, "Sechzehntel" }, { 160, "Sechzehnteltriole" }, { 120, "Zweiunddreißigstel" } };
+    static const std::pair<int, const char*> known[] = { { riff::kHalf, "Halbe" }, { riff::kQuarter, "Viertel" }, { riff::kEighth, "Achtel" },
+                                                         { riff::kEighthTriplet, "Achteltriole" }, { riff::kSixteenth, "Sechzehntel" },
+                                                         { riff::kSixteenthTriplet, "Sechzehnteltriole" }, { riff::k32nd, "Zweiunddreißigstel" } };
     for (const auto& [t, name] : known)
         if (ticks.getIntValue() == t)
             return de (name);

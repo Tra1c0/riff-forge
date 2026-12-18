@@ -1,12 +1,12 @@
 {
-  "format": "riff-forge-preset", "version": 1, "id": "djent", "name": "Djent / Progressive Metal",
+  "format": "riff-forge-preset", "version": 2, "id": "djent", "name": "Djent / Progressive Metal",
   "params": {
     "global.bpm": {"value": 130, "source": "PRAXIS", "note": "Die Research nennt kein Djent-Tempo."},
     "global.feel": {"value": "Half", "source": "PRAXIS"},
     "global.riffBars": {"value": 8, "source": "S-LUCAS2018", "note": "Hypermeter 8, 16 oder 32 Takte"},
     "global.repeats": {"value": 2, "source": "PRAXIS"},
     "global.instrument.tuning": {"value": "B1 E2 A2 D3 G3 B3 E4", "source": "PRAXIS", "basis": "S-WIKI-DJENT", "note": "Extended Range"},
-    "rhythm.grid": {"value": 240, "source": "PRAXIS"},
+    "rhythm.grid": {"value": 1680, "source": "PRAXIS"},
     "rhythm.polymeter": {"value": true, "source": "S-LUCAS2018"},
     "rhythm.seam": {"value": "Cut", "source": "S-LUCAS2018", "note": "Nur Cut ist belegt; Pad und Blend sowie der Akzent am Zyklusanfang sind PRAXIS. Fußnote 6 bei Lucas: Die letzte Wiederholung wird teils verändert, damit sie zum Hypermeter zurückführt."},
     "rhythm.cycleSteps": {"value": 23, "source": "PRAXIS", "basis": "S-LUCAS2018", "note": "Lucas nennt Zyklen von 6, 7, 9 und 23 Schlägen; die Einheit Sechzehntel ist PRAXIS."},

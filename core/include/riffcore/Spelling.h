@@ -30,7 +30,7 @@ struct NotatedBar
 };
 
 /** Rhythmic spelling (PRAXIS writing convention): split at bar lines and beats, largest values first,
-    ties between the parts of one event, triplet values where the grid is not a multiple of 120 ticks. */
+    ties between the parts of one event, triplet values where the grid is not a multiple of a 32nd note. */
 std::vector<NotatedBar> spell (const Riff&);
 /** "whole", "half", "quarter", "eighth", "16th", "32nd". */
 std::string typeName (int type);

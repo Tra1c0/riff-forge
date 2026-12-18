@@ -138,10 +138,10 @@ std::vector<ParamDesc> build()
                                    { "Automatisch", "Gerade, offen", "Breakdown", "Lange Notenwerte", "Pedalton",
                                      "Synkope auf schwachen Zählzeiten", "Tremolo", "Zusammengesetzt" },
                                    "Zweite Hälfte, wenn der Riff-Typ „Zusammengesetzt“ ist."));
-    // Raster in ticks at 960 per quarter note.
+    // Raster in ticks at riff::kPpq per quarter note.
     t.push_back (numericChoice ("rhythm.grid", "Raster", R,
-                                { { 480, "Achtel" }, { 320, "Achteltriole" }, { 240, "Sechzehntel" },
-                                  { 160, "Sechzehnteltriole" }, { 120, "Zweiunddreißigstel" } },
+                                { { riff::kEighth, "Achtel" }, { riff::kEighthTriplet, "Achteltriole" }, { riff::kSixteenth, "Sechzehntel" },
+                                  { riff::kSixteenthTriplet, "Sechzehnteltriole" }, { riff::k32nd, "Zweiunddreißigstel" } },
                                 "Das kleinste Zeitraster, auf dem Anschläge liegen dürfen."));
     t.push_back (withAuto (num ("rhythm.densityPermille", "Dichte", R, 0, 1000, "%",
                       "Wie viele Rasterpunkte einen Anschlag bekommen. -1 heißt: die Rhythmuszellen bestimmen es.")));
@@ -153,7 +153,7 @@ std::vector<ParamDesc> build()
     t.push_back (num ("rhythm.euclidK", "Euklid: Anschläge", R, 1, 64, "", "Wie viele Anschläge im Euklid-Muster liegen (k)."));
     t.push_back (num ("rhythm.euclidN", "Euklid: Schritte", R, 2, 64, "", "Auf wie viele Schritte das Euklid-Muster verteilt wird (n)."));
     t.push_back (num ("rhythm.euclidRotation", "Euklid: Drehung", R, 0, 63, "", "Um wie viele Schritte das Euklid-Muster verschoben wird."));
-    t.push_back (inTicks (num ("rhythm.cellLength", "Zellenlänge", R, 0, 15360, "",
+    t.push_back (inTicks (num ("rhythm.cellLength", "Zellenlänge", R, 0, 4 * riff::kWhole, "",
                       "Wie lang eine Rhythmuszelle ist, in Viertelnoten (1 = eine Viertelnote, 0,5 = eine Achtel). Der Schalter heißt: ein Takt."), TickDisplay::Quarters));
     t.push_back (pct ("rhythm.cellRepeatPermille", "Zellenwiederholung", R, 0, "Wie oft dieselbe Zelle direkt wiederholt wird."));
     t.push_back (other ("rhythm.polymeter", "Polymeter", R, ParamKind::Bool,
@@ -167,9 +167,9 @@ std::vector<ParamDesc> build()
     t.push_back (pct ("rhythm.restPermille", "Pausen-Anteil", R, 0, "Wie oft Pausen statt Anschläge stehen."));
     t.push_back (pct ("rhythm.accentPermille", "Akzent-Anteil", R, 0, "Wie viele Anschläge betont gespielt werden."));
     t.push_back (pct ("rhythm.swingPermille", "Swing", R, 0, "Wie stark jeder zweite Schlag nach hinten rutscht. 0 ist gerade."));
-    t.push_back (numericChoice ("rhythm.swingUnit", "Swing-Einheit", R, { { 480, "Achtel" }, { 240, "Sechzehntel" } },
+    t.push_back (numericChoice ("rhythm.swingUnit", "Swing-Einheit", R, { { riff::kEighth, "Achtel" }, { riff::kSixteenth, "Sechzehntel" } },
                                 "Auf welchen Notenwert der Swing wirkt."));
-    t.push_back (inTicks (num ("rhythm.humanizeTicks", "Menschlichkeit: Timing", R, 0, 60, "",
+    t.push_back (inTicks (num ("rhythm.humanizeTicks", "Menschlichkeit: Timing", R, 0, riff::kPpq / 16, "",
                       "Wie weit Anschläge zufällig vor oder hinter dem Raster liegen, in Millisekunden beim aktuellen Tempo (nur beim Abspielen und Export)."), TickDisplay::Milliseconds));
     t.push_back (num ("rhythm.humanizeVelocity", "Menschlichkeit: Anschlagstärke", R, 0, 40, "", "Wie stark die Lautstärke zufällig schwankt (nur beim Abspielen und Export)."));
     t.push_back (num ("rhythm.variationStrength", "Variationsstärke", R, 0, 1000, "%", "Wie stark ein Variations-Operator den Rhythmus verändert."));
@@ -215,7 +215,7 @@ std::vector<ParamDesc> build()
     t.push_back (num ("pitch.skipThreshold", "Sprung ab", P, 1, 12, "Halbtöne", "Ab welchem Abstand ein Schritt als Sprung zählt."));
     t.push_back (pct ("pitch.strongBeatStabilityPermille", "Gewicht starker Schläge", P, 0, "Wie oft auf betonten Schlägen ein stabiler Ton (Grundton oder Pedal) steht."));
     t.push_back (num ("pitch.cellLength", "Tonzellenlänge", P, 1, 16, "Töne", "Wie viele Töne ein Motiv lang ist, bevor es wiederholt oder verändert wird."));
-    t.push_back (inTicks (num ("pitch.holdTicks", "Haltedauer", P, 240, 15360, "",
+    t.push_back (inTicks (num ("pitch.holdTicks", "Haltedauer", P, riff::kSixteenth, 4 * riff::kWhole, "",
                       "Wie lang gehaltene Töne mindestens sind, in Viertelnoten (1 = eine Viertelnote, 4 = ein ganzer 4/4-Takt)."), TickDisplay::Quarters));
     t.push_back (num ("pitch.pitchCycleLength", "Tonzyklus", P, 0, 256, "Töne", "Wie lang der Tonzyklus gegen den Rhythmus läuft. 0 heißt: wie der Rhythmuszyklus."));
     t.push_back (other ("pitch.callResponse", "Call and Response", P, ParamKind::Bool, "Eine Phrase fragt, die nächste antwortet und endet auf dem Grundton."));

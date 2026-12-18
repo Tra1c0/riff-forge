@@ -80,7 +80,7 @@ TypeRules rulesFor (RiffType t)
     {
         case RiffType::StraightOpen: r.open = true; break;
         case RiffType::Breakdown: r.staccatoBeforeGap = true; r.kickUnison = true; break;
-        case RiffType::LongDurations: r.open = true; r.minDuration = 1920; break;
+        case RiffType::LongDurations: r.open = true; r.minDuration = kHalf; break;
         case RiffType::Tremolo: r.everyGridStep = true; break;
         default: break;
     }

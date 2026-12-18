@@ -35,8 +35,8 @@ TEST_CASE ("thrash shows muted pedals, gallops and dark intervals", "[genre][thr
         const auto& on = r.layers.rhythm.onsets;
         for (std::size_t i = 0; i + 1 < on.size(); ++i)
             if ((on[i].cellId == "gallop" || on[i].cellId == "revgallop") && on[i + 1].cellId == on[i].cellId
-                && on[i].duration == 240 && on[i + 1].duration == 240 && on[i + 1].onset - on[i].onset == 240
-                && (i == 0 || on[i].onset - on[i - 1].onset > 240))
+                && on[i].duration == kSixteenth && on[i + 1].duration == kSixteenth && on[i + 1].onset - on[i].onset == kSixteenth
+                && (i == 0 || on[i].onset - on[i - 1].onset > kSixteenth))
                 REQUIRE ((r.riff.events[i].stroke == Stroke::Down && r.riff.events[i + 1].stroke == Stroke::Up));
         gallop = test::hasEntry (r.riff, "rhythm.cell", "cell", "gallop") || test::hasEntry (r.riff, "rhythm.cell", "cell", "revgallop");
         if (r.layers.rhythm.type == RiffType::PedalTone)

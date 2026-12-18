@@ -6,6 +6,7 @@
 #include <fstream>
 #include <set>
 #include <sstream>
+#include <string>
 
 #include "riffcore/Generate.h"
 #include "riffcore/Recipe.h"
@@ -182,5 +183,5 @@ TEST_CASE ("singular and plural, and no empty statements", "[app][explain]")
     REQUIRE_FALSE (roles ("3", "0").contains ("0 Break"));
     REQUIRE_FALSE (roles ("0", "2").contains ("0 Pedal"));
     REQUIRE_FALSE (roles ("0", "0").contains ("0 "));
-    REQUIRE_FALSE (text ("rhythm.gridAdjusted", { { "from", "480" }, { "to", "240" } }).contains ("Ticks"));
+    REQUIRE_FALSE (text ("rhythm.gridAdjusted", { { "from", std::to_string (riff::kEighth) }, { "to", std::to_string (riff::kSixteenth) } }).contains ("Ticks"));
 }

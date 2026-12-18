@@ -13,7 +13,7 @@ struct MetricContext
 {
     std::span<const Bar> bars;
     std::span<const int> grouping;
-    Tick grid = 240;
+    Tick grid = kSixteenth;
 };
 
 /** Longuet-Higgins & Lee syncopation as in Fitch & Rosenfeld 2007, appendix (S-LHL). */

@@ -204,10 +204,11 @@ private:
         compoundPart (r.compoundA, d.compoundA, "rhythm.compoundA");
         compoundPart (r.compoundB, d.compoundB, "rhythm.compoundB");
 
-        if (r.grid != 480 && r.grid != 320 && r.grid != 240 && r.grid != 160 && r.grid != 120)   // PRAXIS
+        if (r.grid != kEighth && r.grid != kEighthTriplet && r.grid != kSixteenth && r.grid != kSixteenthTriplet
+            && r.grid != k32nd)   // PRAXIS
         {
-            issue ("rhythm.grid", "must be 480, 320, 240, 160 or 120");
-            r.grid = 240;
+            issue ("rhythm.grid", "must be an eighth, eighth triplet, sixteenth, sixteenth triplet or 32nd");
+            r.grid = kSixteenth;
         }
 
         range (r.densityPermille, -1, 1000, "rhythm.densityPermille");
@@ -227,12 +228,12 @@ private:
         permille (r.restPermille, "rhythm.restPermille");
         permille (r.accentPermille, "rhythm.accentPermille");
         permille (r.swingPermille, "rhythm.swingPermille");
-        if (r.swingUnit != 480 && r.swingUnit != 240)                            // PRAXIS: eighths or sixteenths
+        if (r.swingUnit != kEighth && r.swingUnit != kSixteenth)                            // PRAXIS: eighths or sixteenths
         {
-            issue ("rhythm.swingUnit", "must be 480 or 240");
-            r.swingUnit = 480;
+            issue ("rhythm.swingUnit", "must be an eighth or a sixteenth");
+            r.swingUnit = kEighth;
         }
-        range (r.humanizeTicks, 0, 60, "rhythm.humanizeTicks");                // PRAXIS
+        range (r.humanizeTicks, 0, kPpq / 16, "rhythm.humanizeTicks");                // PRAXIS
         range (r.humanizeVelocity, 0, 40, "rhythm.humanizeVelocity");          // PRAXIS
         range (r.variationStrength, 0, 1000, "rhythm.variationStrength");      // PRAXIS: permille scale
         ops (r.allowedOps, isRhythmOp, "rhythm", "rhythm.allowedOps");

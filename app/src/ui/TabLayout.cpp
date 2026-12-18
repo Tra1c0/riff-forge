@@ -23,7 +23,7 @@ struct BarPlan
 
 float roomFor (riff::Tick duration, float minGap)
 {
-    const float factor = 1.0f + 0.5f * std::log2 (std::max (1.0f, static_cast<float> (duration)) / 240.0f);
+    const float factor = 1.0f + 0.5f * std::log2 (std::max (1.0f, static_cast<float> (duration)) / static_cast<float> (riff::kSixteenth));
     return minGap * std::clamp (factor, 1.0f, 3.0f);
 }
 

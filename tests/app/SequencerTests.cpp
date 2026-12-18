@@ -73,7 +73,7 @@ TEST_CASE ("play gives the same finite sound on both sides", "[app][sequencer]")
     REQUIRE (audiotest::rms (x.left) > 0.001);
     REQUIRE (audiotest::allFinite (x.left));
     REQUIRE (x.left == x.right);
-    REQUIRE (s.positionTicks() == Catch::Approx (1920.0));
+    REQUIRE (s.positionTicks() == Catch::Approx (double (riff::kHalf)));        // one second at 120 BPM
 }
 
 TEST_CASE ("full levels stay within -1..1", "[app][sequencer]")

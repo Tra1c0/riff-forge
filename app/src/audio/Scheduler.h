@@ -50,7 +50,7 @@ private:
     const riff::Performance* performance_ = nullptr;
     std::int64_t length_ = 0;
     double bpm_ = 120.0, sampleRate_ = 48000.0;
-    double samplesPerTick_ = 25.0;
+    double samplesPerTick_ = 48000.0 * 60.0 / (120.0 * riff::kPpq);   // matches bpm_ and sampleRate_
     bool loop_ = false, finished_ = false;
 
     std::int64_t now_ = 0;                                   // next sample to schedule

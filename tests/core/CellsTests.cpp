@@ -47,7 +47,7 @@ void requireValid (const PatternSpan& p, Tick length, Tick minIoi)
     REQUIRE (sounding <= length);
 }
 
-const PhraseContext kCtx { RiffType::PedalTone, 3840, 240, 240 };
+const PhraseContext kCtx { RiffType::PedalTone, kWhole, kSixteenth, kSixteenth };
 }
 
 TEST_CASE ("phrases are valid and deterministic", "[cells]")
@@ -56,7 +56,7 @@ TEST_CASE ("phrases are valid and deterministic", "[cells]")
     {
         Explanation a, b;
         const auto p = build (seed, {}, kCtx, &a);
-        requireValid (p, 3840, 240);
+        requireValid (p, kWhole, kSixteenth);
         REQUIRE (build (seed, {}, kCtx, &b) == p);
         REQUIRE (a == b);
         REQUIRE (std::count_if (a.begin(), a.end(), [] (const ExplainEntry& e) { return e.ruleId == "rhythm.cell"; }) > 0);
@@ -115,9 +115,9 @@ TEST_CASE ("LongDurations uses only long cells and eighths", "[cells]")
 TEST_CASE ("slow minimum IOI still gives a valid phrase", "[cells]")
 {
     PhraseContext ctx = kCtx;
-    ctx.minIoi = 600;
+    ctx.minIoi = 4200;
     for (std::uint64_t seed = 1; seed <= 200; ++seed)
-        requireValid (build (seed, {}, ctx), 3840, 600);
+        requireValid (build (seed, {}, ctx), kWhole, 4200);
 }
 
 TEST_CASE ("no fitting cell gives one long note", "[cells]")
@@ -129,7 +129,7 @@ TEST_CASE ("no fitting cell gives one long note", "[cells]")
     Explanation ex;
     const auto p = build (1, {}, kCtx, &ex, cells);
     REQUIRE (p.onsets.size() == 1);
-    REQUIRE (p.onsets[0].duration == 3840);
+    REQUIRE (p.onsets[0].duration == kWhole);
     REQUIRE (std::any_of (ex.begin(), ex.end(), [] (const ExplainEntry& e) { return e.ruleId == "rhythm.fill"; }));
 }
 

@@ -159,7 +159,7 @@ TEST_CASE ("random recipes keep the hard properties", "[recipe][property]")
             switch (s < 4 ? rng.below (2) : 2)
             {
                 case 0: appendStep (r, RegenStep { { rng.chance (600), rng.chance (600), rng.range (-1, 3) }, rng.next() }); break;
-                case 1: appendStep (r, VariationStep { { static_cast<OpId> (rng.below (12)), rng.range (-2, 4) * (rng.chance (300) ? 240 : 1) },
+                case 1: appendStep (r, VariationStep { { static_cast<OpId> (rng.below (12)), rng.range (-2, 4) * (rng.chance (300) ? kSixteenth : 1) },
                                                        rng.range (-1, 3) }); break;
                 default: appendStep (r, EditStep { static_cast<EditKind> (rng.below (4)), rng.range (0, 20), rng.range (-14, 14) }); break;
             }
@@ -199,9 +199,9 @@ TEST_CASE ("foreign and damaged project files give errors", "[recipe]")
     };
     REQUIRE (failsAt (Json { { "format", "etwas-anderes" } }) == "format");
     auto j = toJson (sampleProject (p));
-    auto v2 = j;
-    v2["version"] = 2;
-    REQUIRE (failsAt (v2) == "version");
+    auto v3 = j;
+    v3["version"] = 3;
+    REQUIRE (failsAt (v3) == "version");
     auto noRecipe = j;
     noRecipe.erase ("recipe");
     REQUIRE (failsAt (noRecipe) == "recipe");
@@ -239,8 +239,8 @@ TEST_CASE ("an invalid cached riff is dropped, the rest of the project loads", "
     check ("no bars", [] (Json& r) { r["bars"] = Json::array(); r["events"] = Json::array(); r["drums"] = Json::array(); });
     check ("bpm 0", [] (Json& r) { r["bpm"] = 0; });
     check ("bpm huge", [] (Json& r) { r["bpm"] = 100000; });
-    check ("event outside the riff", [&] (Json& r) { r["events"][withNotes]["onset"] = 100000000; });
-    check ("drum outside the riff", [] (Json& r) { r["drums"].push_back ({ { "onset", 100000000 }, { "voice", "Kick" }, { "velocity", 100 } }); });
+    check ("event outside the riff", [&] (Json& r) { r["events"][withNotes]["onset"] = 700000000; });
+    check ("drum outside the riff", [] (Json& r) { r["drums"].push_back ({ { "onset", 700000000 }, { "voice", "Kick" }, { "velocity", 100 } }); });
     check ("instrument without strings", [] (Json& r) { r["instrument"]["tuning"] = ""; });
     check ("bar signature 0/0", [] (Json& r) { r["bars"][0]["sig"] = "0/0"; });
     check ("wrong type inside", [] (Json& r) { r["bpm"] = "schnell"; });

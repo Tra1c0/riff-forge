@@ -79,7 +79,8 @@ TEST_CASE ("minimal preset loads", "[preset]")
     REQUIRE (p->riffTypeWeights.at (Feel::Normal).at (RiffType::PedalTone) == 1000);
     REQUIRE (p->schemaWeights.at (Schema::AAPrime) == 1000);
     REQUIRE (p->cells.size() == 1);
-    REQUIRE (p->cells[0].length() == 960);
+    REQUIRE (p->cells[0].length() == kQuarter);
+    REQUIRE (p->defaults.rhythm.grid == kSixteenth);        // version 1 file: 240 scaled
     REQUIRE (p->targets.lhlPerBar.set);
     REQUIRE (p->targets.lhlPerBar.hi == 4);
     REQUIRE_FALSE (p->targets.wnbd.set);
@@ -116,11 +117,11 @@ TEST_CASE ("cell tokens", "[preset]")
     const auto rest = parseCellToken ("r8");
     REQUIRE (rest.has_value());
     REQUIRE (rest->rest);
-    REQUIRE (rest->duration == 480);
+    REQUIRE (rest->duration == kEighth);
     const auto acc = parseCellToken ("16>");
     REQUIRE (acc.has_value());
     REQUIRE (acc->accent);
-    REQUIRE (acc->duration == 240);
+    REQUIRE (acc->duration == kSixteenth);
     REQUIRE (parseCellToken ("16t").has_value());
     REQUIRE_FALSE (parseCellToken ("").has_value());
     REQUIRE_FALSE (parseCellToken ("r").has_value());

@@ -128,7 +128,7 @@ TEST_CASE ("dirty parameters still give a valid riff", "[generate]")
     const auto p = loadFixturePreset ("rhythm-test.json");
     auto q = requestFor (p, Mode::Coupled);
     q.params.global.bpm = 9000;
-    q.params.rhythm.grid = 7;
+    q.params.rhythm.grid = 49;
     const auto r = generate (q, p);
     REQUIRE_FALSE (r.riff.events.empty());
     REQUIRE (test::propertyDefect (r, q) == "");
@@ -139,11 +139,11 @@ TEST_CASE ("prepare adjusts the grid to the meter and slows pure downpicking", "
     const auto p = loadFixturePreset ("rhythm-test.json");
     auto q = requestFor (p, Mode::Coupled);
     q.params.global.barSigs = { { 7, 8 } };
-    q.params.rhythm.grid = 320;
+    q.params.rhythm.grid = kEighthTriplet;
     q.params.technique.picking = PickingModel::Down;
     Explanation ex;
     const auto prep = prepare (q, ex);
-    REQUIRE (prep.params.rhythm.grid == 240);
+    REQUIRE (prep.params.rhythm.grid == kSixteenth);
     REQUIRE (prep.minIoi == minIoiTicks (prep.params.global.bpm, prep.params.playability.maxDownpickNpsX10));
     REQUIRE (ex.size() == 2);
     REQUIRE (ex[0].ruleId == "rhythm.gridAdjusted");

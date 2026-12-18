@@ -51,10 +51,10 @@ TEST_CASE ("Euclidean rhythms are maximally even and rotation is cyclic", "[eucl
 
 TEST_CASE ("euclidPattern has length and durations", "[euclid]")
 {
-    const auto p = euclidPattern (3, 8, 0, 240);
-    REQUIRE (p.length == 1920);
+    const auto p = euclidPattern (3, 8, 0, kSixteenth);
+    REQUIRE (p.length == kHalf);
     REQUIRE (p.onsets.size() == 3);
-    REQUIRE (p.onsets[0].duration == 720);
-    REQUIRE (p.onsets[1].duration == 720);
-    REQUIRE (p.onsets[2].duration == 480);
+    REQUIRE (p.onsets[0].duration == 3 * kSixteenth);
+    REQUIRE (p.onsets[1].duration == 3 * kSixteenth);
+    REQUIRE (p.onsets[2].duration == kEighth);
 }

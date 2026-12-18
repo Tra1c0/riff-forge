@@ -45,7 +45,7 @@ std::vector<int> defaultGrouping (const TimeSig& s)
 }
 
 struct Token { const char* text; Tick ticks; };
-constexpr Token kBase[] { { "1", 3840 }, { "2", 1920 }, { "4", 960 }, { "8", 480 }, { "16", 240 }, { "32", 120 } };
+constexpr Token kBase[] { { "1", kWhole }, { "2", kHalf }, { "4", kQuarter }, { "8", kEighth }, { "16", kSixteenth }, { "32", k32nd } };
 }
 
 Meter makeMeter (TimeSig sig, std::span<const int> grouping)

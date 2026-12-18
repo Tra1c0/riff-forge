@@ -44,7 +44,7 @@ struct PhraseContext
 {
     RiffType type = RiffType::PedalTone;
     Tick length = 0;
-    Tick grid = 240;
+    Tick grid = kSixteenth;
     Tick minIoi = 0;
     int bar = -1;
 };

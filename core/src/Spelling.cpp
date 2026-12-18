@@ -10,15 +10,15 @@ namespace
 struct Value { Tick ticks; int type; int dots; };
 
 // Straight values, largest first (PRAXIS); multiples of 3 are single-dotted.
-constexpr Value kStraight[] = { { 3840, 1, 0 }, { 2880, 2, 1 }, { 1920, 2, 0 }, { 1440, 4, 1 }, { 960, 4, 0 },
-                                { 720, 8, 1 },  { 480, 8, 0 },  { 360, 16, 1 }, { 240, 16, 0 }, { 180, 32, 1 },
-                                { 120, 32, 0 } };
+constexpr Value kStraight[] = { { kWhole, 1, 0 }, { kHalf * 3 / 2, 2, 1 }, { kHalf, 2, 0 }, { kQuarter * 3 / 2, 4, 1 },
+                                { kQuarter, 4, 0 }, { kEighth * 3 / 2, 8, 1 }, { kEighth, 8, 0 }, { kSixteenth * 3 / 2, 16, 1 },
+                                { kSixteenth, 16, 0 }, { k32nd * 3 / 2, 32, 1 }, { k32nd, 32, 0 } };
 // Triplet values: three of them fill the next larger straight value.
-constexpr Value kTriplet[] = { { 640, 4, 0 }, { 320, 8, 0 }, { 160, 16, 0 }, { 80, 32, 0 } };
+constexpr Value kTriplet[] = { { kHalf / 3, 4, 0 }, { kQuarter / 3, 8, 0 }, { kEighth / 3, 16, 0 }, { kSixteenth / 3, 32, 0 } };
 
 void decompose (std::vector<Glyph>& out, Tick on, Tick len, Tick offsetInBeat, int eventIndex)
 {
-    const bool triplet = len % 120 != 0 || offsetInBeat % 120 != 0;
+    const bool triplet = len % k32nd != 0 || offsetInBeat % k32nd != 0;
     Tick pos = on;
     Tick left = len;
     const auto table = triplet ? std::span<const Value> (kTriplet) : std::span<const Value> (kStraight);

@@ -11,7 +11,7 @@ rhythm rhythm.cell [PRAXIS] -1 cell=three
 rhythm rhythm.cell [PRAXIS] -1 cell=two
 rhythm rhythm.cell [PRAXIS] -1 cell=two
 rhythm rhythm.accents [PRAXIS] -1 added=0
-rhythm polymeter.cycle [S-LUCAS2018] -1 copies=5 remainder=3120 seam=Cut steps=23
+rhythm polymeter.cycle [S-LUCAS2018] -1 copies=5 remainder=21840 seam=Cut steps=23
 pitch pitch.cell [S-HURON] -1 degrees=5,1,3,1
 pitch pitch.roles [S-GARZA2021] 0 breaks=3 pedal=6 type=pedalTone
 pitch pitch.pedal.openString [PRAXIS] -1

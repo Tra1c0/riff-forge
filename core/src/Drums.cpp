@@ -16,14 +16,14 @@ Tick periodOf (Feel f)
 {
     switch (f)
     {
-        case Feel::Quarter: return 7680;
-        case Feel::Half: return 3840;
-        case Feel::Double: return 960;
-        case Feel::Triple: return 640;
-        case Feel::Quadruple: return 480;
-        case Feel::Sextuple: return 320;
-        case Feel::Octuple: return 240;
-        default: return 1920;
+        case Feel::Quarter: return 2 * kWhole;
+        case Feel::Half: return kWhole;
+        case Feel::Double: return kQuarter;
+        case Feel::Triple: return kHalf / 3;
+        case Feel::Quadruple: return kEighth;
+        case Feel::Sextuple: return kEighthTriplet;
+        case Feel::Octuple: return kSixteenth;
+        default: return kHalf;
     }
 }
 }
@@ -81,7 +81,7 @@ std::vector<DrumHit> buildDrumGuide (const RhythmLayer& layer, std::span<const B
             kickAndSnare (b.start, b.start + b.sig.barTicks());
 
     // Hi-hat PRAXIS: eighths up to normal time, quarters above; with polymeter running quarters.
-    const Tick hat = cyclic || period < 1920 ? 960 : 480;
+    const Tick hat = cyclic || period < kHalf ? kQuarter : kEighth;
     auto hatHit = [&] (Tick t, const Bar& b)
     {
         if (t == 0)

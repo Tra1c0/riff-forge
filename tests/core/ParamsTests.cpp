@@ -42,7 +42,7 @@ std::vector<BoundCase> boundCases()
         { "rhythm.riffType", [] (Params& p) { p.rhythm.riffType = badEnum<RiffType>(); } },
         { "rhythm.compoundA", [] (Params& p) { p.rhythm.compoundA = RiffType::Auto; } },
         { "rhythm.compoundB", [] (Params& p) { p.rhythm.compoundB = RiffType::Compound; } },
-        { "rhythm.grid", [] (Params& p) { p.rhythm.grid = 250; } },
+        { "rhythm.grid", [] (Params& p) { p.rhythm.grid = 1750; } },
         { "rhythm.densityPermille", [] (Params& p) { p.rhythm.densityPermille = -2; } },
         { "rhythm.densityPermille", [] (Params& p) { p.rhythm.densityPermille = 1001; } },
         { "rhythm.syncopationTarget", [] (Params& p) { p.rhythm.syncopationTarget = -2; } },
@@ -56,8 +56,8 @@ std::vector<BoundCase> boundCases()
         { "rhythm.euclidK", [] (Params& p) { p.rhythm.euclidK = 17; } },
         { "rhythm.euclidRotation", [] (Params& p) { p.rhythm.euclidRotation = -1; } },
         { "rhythm.euclidRotation", [] (Params& p) { p.rhythm.euclidRotation = 16; } },
-        { "rhythm.cellLength", [] (Params& p) { p.rhythm.cellLength = -240; } },
-        { "rhythm.cellLength", [] (Params& p) { p.rhythm.cellLength = 100; } },
+        { "rhythm.cellLength", [] (Params& p) { p.rhythm.cellLength = -kSixteenth; } },
+        { "rhythm.cellLength", [] (Params& p) { p.rhythm.cellLength = 700; } },
         { "rhythm.cellRepeatPermille", [] (Params& p) { p.rhythm.cellRepeatPermille = -1; } },
         { "rhythm.cellRepeatPermille", [] (Params& p) { p.rhythm.cellRepeatPermille = 1001; } },
         { "rhythm.cycleSteps", [] (Params& p) { p.rhythm.cycleSteps = 1; } },
@@ -70,9 +70,9 @@ std::vector<BoundCase> boundCases()
         { "rhythm.restPermille", [] (Params& p) { p.rhythm.restPermille = 1001; } },
         { "rhythm.accentPermille", [] (Params& p) { p.rhythm.accentPermille = -1; } },
         { "rhythm.swingPermille", [] (Params& p) { p.rhythm.swingPermille = 1001; } },
-        { "rhythm.swingUnit", [] (Params& p) { p.rhythm.swingUnit = 320; } },
+        { "rhythm.swingUnit", [] (Params& p) { p.rhythm.swingUnit = kEighthTriplet; } },
         { "rhythm.humanizeTicks", [] (Params& p) { p.rhythm.humanizeTicks = -1; } },
-        { "rhythm.humanizeTicks", [] (Params& p) { p.rhythm.humanizeTicks = 61; } },
+        { "rhythm.humanizeTicks", [] (Params& p) { p.rhythm.humanizeTicks = 421; } },
         { "rhythm.humanizeVelocity", [] (Params& p) { p.rhythm.humanizeVelocity = -1; } },
         { "rhythm.humanizeVelocity", [] (Params& p) { p.rhythm.humanizeVelocity = 41; } },
         { "rhythm.variationStrength", [] (Params& p) { p.rhythm.variationStrength = -1; } },
@@ -105,7 +105,7 @@ std::vector<BoundCase> boundCases()
         { "pitch.cellLength", [] (Params& p) { p.pitch.cellLength = 0; } },
         { "pitch.cellLength", [] (Params& p) { p.pitch.cellLength = 17; } },
         { "pitch.holdTicks", [] (Params& p) { p.pitch.holdTicks = 0; } },
-        { "pitch.holdTicks", [] (Params& p) { p.pitch.holdTicks = 100; } },
+        { "pitch.holdTicks", [] (Params& p) { p.pitch.holdTicks = 700; } },
         { "pitch.pitchCycleLength", [] (Params& p) { p.pitch.pitchCycleLength = -1; } },
         { "pitch.pitchCycleLength", [] (Params& p) { p.pitch.pitchCycleLength = 257; } },
         { "pitch.rootPlan", [] (Params& p) { p.pitch.rootPlan.clear(); } },
@@ -270,18 +270,18 @@ Params validNonDefault()
     p.global.instrument = standardTuning (8);
     p.global.instrument.frets = 27;
     p.rhythm.riffType = RiffType::Compound;
-    p.rhythm.grid = 160;
+    p.rhythm.grid = kSixteenthTriplet;
     p.rhythm.densityPermille = 700;
     p.rhythm.syncopationTarget = 6;
     p.rhythm.source = RhythmSource::Euclid;
     p.rhythm.euclidK = 7;
     p.rhythm.euclidN = 23;
     p.rhythm.euclidRotation = 22;
-    p.rhythm.cellLength = 1920;
+    p.rhythm.cellLength = kHalf;
     p.rhythm.polymeter = true;
     p.rhythm.cycleRotation = 5;
     p.rhythm.seam = Seam::Blend;
-    p.rhythm.swingUnit = 240;
+    p.rhythm.swingUnit = kSixteenth;
     p.rhythm.allowedOps.clear();
     p.pitch.rootMidi = 30;
     p.pitch.intervalWeights = { 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
@@ -289,7 +289,7 @@ Params validNonDefault()
     p.pitch.ambitusLow = -12;
     p.pitch.ambitusHigh = 36;
     p.pitch.positionFret = 24;
-    p.pitch.holdTicks = 480;
+    p.pitch.holdTicks = kEighth;
     p.pitch.rootPlan = { 0, 1, -12, 12 };
     p.technique.picking = PickingModel::Down;
     p.form.schema = Schema::Loop;
@@ -329,7 +329,7 @@ TEST_CASE ("sanitize clamps and replaces invalid values", "[params]")
 {
     Params p;
     p.global.bpm = 9000;
-    p.rhythm.grid = 250;
+    p.rhythm.grid = 1750;
     p.rhythm.densityPermille = -7;
     p.pitch.stepWeights.fill (0);
     p.global.instrument.openMidi = { 45, 50 };
@@ -337,7 +337,7 @@ TEST_CASE ("sanitize clamps and replaces invalid values", "[params]")
     p.rhythm.allowedOps = { OpId::PiInvert, OpId::RhRotate };
     const auto s = sanitize (p);
     REQUIRE (s.global.bpm == 400);
-    REQUIRE (s.rhythm.grid == 240);
+    REQUIRE (s.rhythm.grid == kSixteenth);
     REQUIRE (s.rhythm.densityPermille == -1);
     for (const int w : s.pitch.stepWeights)
         REQUIRE (w == 1000);

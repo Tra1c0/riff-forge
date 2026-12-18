@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <set>
 
+#include "riffcore/Legacy.h"
+
 namespace riff
 {
 namespace
@@ -428,8 +430,17 @@ std::string Preset::sourceOf (std::string_view paramPath) const
     return it == provenance.end() ? "PRAXIS" : it->second;
 }
 
-std::optional<Preset> loadPreset (const Json& j, const SourceRegistry& reg, Errors& errors)
+std::optional<Preset> loadPreset (const Json& original, const SourceRegistry& reg, Errors& errors)
 {
+    // Version 1 counted 960 ticks per quarter note; its tick values are scaled to kPpq first.
+    Json upgraded;
+    const bool legacy = original.is_object() && original.contains ("version") && original.at ("version") == 1;
+    if (legacy)
+    {
+        upgraded = original;
+        scaleLegacyPresetJson (upgraded);
+    }
+    const Json& j = legacy ? upgraded : original;
     const auto before = errors.size();
     if (! j.is_object()) { err (errors, "", "not a JSON object"); return std::nullopt; }
 
@@ -442,7 +453,7 @@ std::optional<Preset> loadPreset (const Json& j, const SourceRegistry& reg, Erro
     Preset p;
     if (! j.contains ("format") || j.at ("format") != "riff-forge-preset")
         err (errors, "format", "expected \"riff-forge-preset\"");
-    if (! j.contains ("version") || j.at ("version") != 1)
+    if (! j.contains ("version") || (j.at ("version") != 1 && j.at ("version") != 2))
         err (errors, "version", "unsupported version");
     if (! j.contains ("id") || ! j.at ("id").is_string() || ! isIdent (j.at ("id").get<std::string>()))
         err (errors, "id", "id must match [a-z0-9-]+");

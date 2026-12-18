@@ -24,10 +24,10 @@ TEST_CASE ("performance: repeats shift the events", "[performance]")
 {
     const auto p = buildPerformance (parse (kGallop), Params {}, 2, 1);
     CHECK (p.notes.size() == 24);
-    CHECK (p.totalLength() == 7680);
+    CHECK (p.totalLength() == 53760);
     CHECK (p.bars.size() == 2);
-    CHECK (p.bars[1].start == 3840);
-    CHECK (p.notes[12].on == 3840);
+    CHECK (p.bars[1].start == 26880);
+    CHECK (p.notes[12].on == 26880);
     CHECK (p.bpm == 120);
 }
 
@@ -41,18 +41,18 @@ TEST_CASE ("performance: velocities by marking", "[performance]")
     CHECK (p.notes[3].velocity == 100);
 }
 
-TEST_CASE ("performance: staccato eighth ends after 240 ticks", "[performance]")
+TEST_CASE ("performance: staccato eighth ends after 1680 ticks", "[performance]")
 {
-    const auto p = buildPerformance (parse ("4/4 | 8:6/0. #3360:r |"), Params {}, 1, 1);
+    const auto p = buildPerformance (parse ("4/4 | 8:6/0. #23520:r |"), Params {}, 1, 1);
     REQUIRE (p.notes.size() == 1);
-    CHECK (p.notes[0].off - p.notes[0].on == 240);
+    CHECK (p.notes[0].off - p.notes[0].on == 1680);
 }
 
 TEST_CASE ("performance: notes on one string never overlap", "[performance]")
 {
     Params params;
     params.rhythm.swingPermille = 1000;
-    params.rhythm.humanizeTicks = 30;
+    params.rhythm.humanizeTicks = 210;
     const auto p = buildPerformance (parse ("4/4 | 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 |"), params, 2, 3);
     for (std::size_t i = 0; i < p.notes.size(); ++i)
         for (std::size_t j = i + 1; j < p.notes.size(); ++j)
@@ -62,7 +62,7 @@ TEST_CASE ("performance: notes on one string never overlap", "[performance]")
 
 TEST_CASE ("performance: event without notes sounds the pedal string muted", "[performance]")
 {
-    const auto p = buildPerformance (parse ("4/4 | 4:x #2880:r |"), Params {}, 1, 1);
+    const auto p = buildPerformance (parse ("4/4 | 4:x #20160:r |"), Params {}, 1, 1);
     REQUIRE (p.notes.size() == 1);
     CHECK (p.notes[0].midi == 40);
     CHECK ((p.notes[0].artic & PalmMute) != 0);
@@ -73,27 +73,27 @@ TEST_CASE ("performance: swing moves odd units back", "[performance]")
 {
     Params params;
     params.rhythm.swingPermille = 1000;
-    params.rhythm.swingUnit = 480;
-    const auto p = buildPerformance (parse ("4/4 | 8:6/0 8:6/0 8:6/0 #2400:r |"), params, 1, 1);
+    params.rhythm.swingUnit = kEighth;
+    const auto p = buildPerformance (parse ("4/4 | 8:6/0 8:6/0 8:6/0 #16800:r |"), params, 1, 1);
     REQUIRE (p.notes.size() == 3);
     CHECK (p.notes[0].on == 0);
-    CHECK (p.notes[1].on == 640);
-    CHECK (p.notes[2].on == 960);
+    CHECK (p.notes[1].on == 4480);
+    CHECK (p.notes[2].on == 6720);
 }
 
 TEST_CASE ("performance: swing also moves drums", "[performance]")
 {
     Params params;
     params.rhythm.swingPermille = 1000;
-    const auto p = buildPerformance (parse ("4/4 | 1:6/0 |\ndrums: K@0 H@480"), params, 1, 1);
+    const auto p = buildPerformance (parse ("4/4 | 1:6/0 |\ndrums: K@0 H@3360"), params, 1, 1);
     REQUIRE (p.drums.size() == 2);
-    CHECK (p.drums[1].on == 640);
+    CHECK (p.drums[1].on == 4480);
 }
 
 TEST_CASE ("performance: humanisation is bounded, ordered and seeded", "[performance]")
 {
     Params params;
-    params.rhythm.humanizeTicks = 10;
+    params.rhythm.humanizeTicks = 70;
     params.rhythm.humanizeVelocity = 5;
     const auto riff = parse (kGallop);
     const auto plain = buildPerformance (riff, Params {}, 2, 1);
@@ -104,7 +104,7 @@ TEST_CASE ("performance: humanisation is bounded, ordered and seeded", "[perform
     bool same = true, differs = false;
     for (std::size_t i = 0; i < a.notes.size(); ++i)
     {
-        CHECK (std::abs (a.notes[i].on - plain.notes[i].on) <= 10);
+        CHECK (std::abs (a.notes[i].on - plain.notes[i].on) <= 70);
         CHECK (a.notes[i].on >= 0);
         if (i > 0)
             CHECK (a.notes[i].on >= a.notes[i - 1].on);

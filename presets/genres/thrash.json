@@ -1,12 +1,12 @@
 {
-  "format": "riff-forge-preset", "version": 1, "id": "thrash", "name": "Thrash Metal",
+  "format": "riff-forge-preset", "version": 2, "id": "thrash", "name": "Thrash Metal",
   "params": {
     "global.bpm": {"value": 180, "source": "PRAXIS", "note": "Die Research nennt kein Thrash-Tempo."},
     "global.feel": {"value": "Normal", "source": "PRAXIS", "basis": "S-GARZA2021"},
     "global.riffBars": {"value": 4, "source": "S-EASLEY2015", "note": "Hardcore-Korpus"},
     "global.repeats": {"value": 4, "source": "S-EASLEY2015", "note": "Hardcore-Korpus"},
     "global.instrument.tuning": {"value": "E2 A2 D3 G3 B3 E4", "source": "PRAXIS", "note": "Stimmungen sind in der Research ohne Quelle."},
-    "rhythm.grid": {"value": 240, "source": "PRAXIS"},
+    "rhythm.grid": {"value": 1680, "source": "PRAXIS"},
     "rhythm.gallopPermille": {"value": 550, "source": "PRAXIS-REF", "basis": "S-PG-THRASH", "note": "An den Referenz-Riffs nachgestellt, vorher 350."},
     "rhythm.accentPermille": {"value": 300, "source": "PRAXIS"},
     "rhythm.variationStrength": {"value": 300, "source": "PRAXIS"},
@@ -31,7 +31,7 @@
     "rhythm.syncopationTolerance": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
     "pitch.ambitusHigh": {"value": 14, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
     "pitch.cellLength": {"value": 2, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
-    "pitch.holdTicks": {"value": 960, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
+    "pitch.holdTicks": {"value": 6720, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
     "pitch.regressionPermille": {"value": 0, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."},
     "pitch.allowedOps": {"value": ["PiRetrograde"], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt. Die Antwort nutzt dieselben Töne."},
     "pitch.stepWeights": {"value": [100, 1000, 1000, 700, 700, 500, 900, 400, 200, 200, 100, 100, 200], "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt."}

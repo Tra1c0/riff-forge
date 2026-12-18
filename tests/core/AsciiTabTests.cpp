@@ -72,7 +72,7 @@ TEST_CASE ("ascii: documented example, character by character", "[ascii]")
 
 TEST_CASE ("ascii: power chord shares a column", "[ascii]")
 {
-    const auto tab = toAsciiTab (parseStd ("4/4 | 4:5/2+4/4 #2880:r |"), { 100, "t" });
+    const auto tab = toAsciiTab (parseStd ("4/4 | 4:5/2+4/4 #20160:r |"), { 100, "t" });
     const auto ls = lines (tab);
     std::string a, d;
     for (const auto& l : ls)
@@ -91,7 +91,7 @@ TEST_CASE ("ascii: fret 12 widens the system to three characters", "[ascii]")
     checkSystems (tab);
     CHECK (tab.find ("|-12") != std::string::npos);
     const auto ls = lines (tab);
-    // 4 beats of 960 -> grid 240 -> 16 cells of 3 characters
+    // 4 beats of 6720 -> grid 1680 -> 16 cells of 3 characters
     CHECK (ls[2].size() == 3 + 16 * 3 + 1);
 }
 

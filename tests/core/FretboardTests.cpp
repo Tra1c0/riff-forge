@@ -13,7 +13,7 @@ Event ev (std::vector<int> midi, Role role = Role::Break, Tick onset = 0)
 {
     Event e;
     e.onset = onset;
-    e.duration = 240;
+    e.duration = kSixteenth;
     e.role = role;
     for (int m : midi)
         e.notes.push_back ({ m, -1, -1 });
@@ -46,11 +46,11 @@ bool has (const Explanation& ex, const char* id)
 RhythmLayer sixteenths (RiffType type)
 {
     RhythmLayer l;
-    l.length = 3840;
-    l.slots = { { 'A', false, 0, 0, 3840 } };
-    for (Tick t = 0; t < 3840; t += 240)
+    l.length = kWhole;
+    l.slots = { { 'A', false, 0, 0, kWhole } };
+    for (Tick t = 0; t < kWhole; t += kSixteenth)
     {
-        l.onsets.push_back ({ t, 240, 0, "" });
+        l.onsets.push_back ({ t, kSixteenth, 0, "" });
         l.slotOfOnset.push_back (0);
     }
     l.typeOfSlot = { type };
@@ -71,7 +71,7 @@ TEST_CASE ("an open pedal lies on the lowest string", "[fretboard]")
 TEST_CASE ("a power chord after a pedal sits low on strings 1 and 2", "[fretboard]")
 {
     Setup s;
-    std::vector<Event> e { ev ({ 40 }, Role::Pedal, 0), ev ({ 47, 54 }, Role::Chord, 240) };
+    std::vector<Event> e { ev ({ 40 }, Role::Pedal, 0), ev ({ 47, 54 }, Role::Chord, kSixteenth) };
     solve (e, s);
     REQUIRE (e[1].notes[0].string == 1);
     REQUIRE (e[1].notes[0].fret == 2);
@@ -154,7 +154,7 @@ TEST_CASE ("without open strings tones are fretted unless forced", "[fretboard]"
 TEST_CASE ("a frozen event keeps string and fret", "[fretboard]")
 {
     Setup s;
-    std::vector<Event> e { ev ({ 40 }, Role::Pedal), ev ({ 45 }, Role::Break, 240) };
+    std::vector<Event> e { ev ({ 40 }, Role::Pedal), ev ({ 45 }, Role::Break, kSixteenth) };
     e[1].notes[0] = { 45, 0, 5 };
     solve (e, s, nullptr, { 0, 1 });
     REQUIRE (e[1].notes[0].string == 0);

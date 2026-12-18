@@ -117,8 +117,8 @@ std::string toAsciiTab (const Riff& riff, const AsciiOptions& options)
                 ticks.push_back (std::min (e.duration, bar.start + len - e.onset));
             }
         Tick g = analysisGrid (ticks, bar.sig.beatTicks());
-        if (g % 240 == 0)
-            g = 240;
+        if (g % kSixteenth == 0)
+            g = kSixteenth;
         BarCells bc;
         bc.cells = static_cast<int> (len / g);
         for (std::size_t i = 0; i < riff.events.size(); ++i)

@@ -148,7 +148,7 @@ TEST_CASE ("slot names stand over their part", "[app][tablayout]")
     const auto riff = parse (times (gallop, 4));
     std::vector<riff::SlotPlan> slots;
     for (int i = 0; i < 4; ++i)
-        slots.push_back ({ i == 3 ? 'B' : 'A', i == 2, 0, i * 3840, 3840 });
+        slots.push_back ({ i == 3 ? 'B' : 'A', i == 2, 0, i * riff::kWhole, riff::kWhole });
     const auto l = layoutTab (riff, slots, {}, 900);
     juce::StringArray labels;
     for (const auto& s : l.systems)
@@ -181,7 +181,7 @@ TEST_CASE ("playhead moves steadily", "[app][tablayout]")
     for (const auto& s : l.systems)
     {
         float last = 0;
-        for (riff::Tick t = s.startTick; t < s.endTick; t += 40)
+        for (riff::Tick t = s.startTick; t < s.endTick; t += 280)
         {
             const auto p = playheadAt (l, t);
             REQUIRE (p.has_value());

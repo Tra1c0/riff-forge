@@ -15,7 +15,7 @@ const std::vector<Bar>& oneBar()
     return bars;
 }
 
-SteerContext ctx (Tick minIoi = 240) { return { { oneBar(), {}, 240 }, minIoi }; }
+SteerContext ctx (Tick minIoi = kSixteenth) { return { { oneBar(), {}, kSixteenth }, minIoi }; }
 
 void requireSound (const PatternSpan& p, Tick length, Tick minIoi)
 {
@@ -36,7 +36,7 @@ void requireSound (const PatternSpan& p, Tick length, Tick minIoi)
 TEST_CASE ("every syncopation move syncopates and has an inverse", "[steer]")
 {
     const auto c = ctx();
-    const auto base = patternFromSteps ("x...x...x...x...", 240);
+    const auto base = patternFromSteps ("x...x...x...x...", kSixteenth);
     const auto moves = syncopationMoves (base, c);
     REQUIRE_FALSE (moves.empty());
     for (const auto& m : moves)
@@ -57,13 +57,13 @@ TEST_CASE ("every syncopation move syncopates and has an inverse", "[steer]")
 
 TEST_CASE ("moves stay inside one beat (Sioros & Guedes)", "[steer]")
 {
-    for (const auto& m : syncopationMoves (patternFromSteps ("x...x...x...x...", 240), ctx()))
-        REQUIRE (m.newOnset % 960 != 0);
+    for (const auto& m : syncopationMoves (patternFromSteps ("x...x...x...x...", kSixteenth), ctx()))
+        REQUIRE (m.newOnset % kQuarter != 0);
 }
 
 TEST_CASE ("all sixteenths have no moves", "[steer]")
 {
-    const auto p = patternFromSteps ("xxxxxxxxxxxxxxxx", 240);
+    const auto p = patternFromSteps ("xxxxxxxxxxxxxxxx", kSixteenth);
     REQUIRE (syncopationMoves (p, ctx()).empty());
     REQUIRE (desyncopationMoves (p, ctx()).empty());
 }
@@ -75,14 +75,14 @@ TEST_CASE ("steer reaches a syncopation target", "[steer]")
     rp.syncopationTolerance = 1;
     for (std::uint64_t seed = 1; seed <= 50; ++seed)
     {
-        auto p = patternFromSteps ("x...x...x...x...", 240);
+        auto p = patternFromSteps ("x...x...x...x...", kSixteenth);
         Rng rng (seed, 0);
         Explanation ex;
         steer (p, ctx(), rp, rng, ex);
         const int l = lhlSyncopation (p, ctx().metric);
         REQUIRE (l >= 2);
         REQUIRE (l <= 4);
-        requireSound (p, 3840, 240);
+        requireSound (p, kWhole, kSixteenth);
     }
 }
 
@@ -93,25 +93,25 @@ TEST_CASE ("steer reaches a density target", "[steer]")
         Explanation ex;
         RhythmParams rp;
         rp.densityPermille = 250;
-        auto a = patternFromSteps ("xxxxxxxxxxxxxxxx", 240);
+        auto a = patternFromSteps ("xxxxxxxxxxxxxxxx", kSixteenth);
         Rng r1 (seed, 0);
         steer (a, ctx(), rp, r1, ex);
         REQUIRE (a.onsets.size() >= 3);
         REQUIRE (a.onsets.size() <= 5);
-        requireSound (a, 3840, 240);
+        requireSound (a, kWhole, kSixteenth);
 
         rp.densityPermille = 1000;
-        auto b = patternFromSteps ("x.......x.......", 240);
+        auto b = patternFromSteps ("x.......x.......", kSixteenth);
         Rng r2 (seed, 0);
         steer (b, ctx(), rp, r2, ex);
         REQUIRE (b.onsets.size() >= 15);
-        requireSound (b, 3840, 240);
+        requireSound (b, kWhole, kSixteenth);
 
-        auto c = patternFromSteps ("x.......x.......", 240);
+        auto c = patternFromSteps ("x.......x.......", kSixteenth);
         Rng r3 (seed, 0);
-        steer (c, ctx (480), rp, r3, ex);
+        steer (c, ctx (kEighth), rp, r3, ex);
         REQUIRE (c.onsets.size() <= 8);
-        requireSound (c, 3840, 480);
+        requireSound (c, kWhole, kEighth);
     }
 }
 
@@ -119,19 +119,19 @@ TEST_CASE ("forceOnsetCount", "[steer]")
 {
     Explanation ex;
     Rng rng (1, 0);
-    auto p = patternFromSteps ("x...x...x...x...", 240);
+    auto p = patternFromSteps ("x...x...x...x...", kSixteenth);
     REQUIRE (forceOnsetCount (p, ctx(), 10, rng, ex));
     REQUIRE (p.onsets.size() == 10);
     REQUIRE (forceOnsetCount (p, ctx(), 2, rng, ex));
     REQUIRE (p.onsets.size() == 2);
     REQUIRE (p.onsets.front().onset == 0);
-    auto q = patternFromSteps ("x...x...x...x...", 240);
+    auto q = patternFromSteps ("x...x...x...x...", kSixteenth);
     REQUIRE_FALSE (forceOnsetCount (q, ctx(), 20, rng, ex));
 }
 
 TEST_CASE ("steer without targets changes nothing", "[steer]")
 {
-    const auto base = patternFromSteps ("x..x..x...x.x...", 240);
+    const auto base = patternFromSteps ("x..x..x...x.x...", kSixteenth);
     auto p = base;
     Rng rng (1, 0);
     Explanation ex;

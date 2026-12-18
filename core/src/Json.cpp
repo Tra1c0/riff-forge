@@ -7,6 +7,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "riffcore/Legacy.h"
 #include "riffcore/Recipe.h"
 
 namespace riff
@@ -624,7 +625,7 @@ void read (const Json& j, ProjectFile& out, const std::string& path, Errors& e)
     if (format != "riff-forge-project")
         return fail (e, "format", "expected \"riff-forge-project\"");
     o.field ("version", version);
-    if (version != 1)
+    if (version != 1 && version != 2)       // 1: 960 ticks per quarter note, scaled after reading
         return fail (e, "version", "unsupported project version");
     o.field ("engineVersion", out.engineVersion);
     o.field ("presetId", out.presetId);
@@ -641,12 +642,16 @@ void read (const Json& j, ProjectFile& out, const std::string& path, Errors& e)
         Errors local;
         Riff r;
         read (*it, r, "cachedRiff", local);
+        if (version == 1)
+            scaleLegacyTicks (r);
         if (local.empty() && cachedRiffUsable (r))
             out.cachedRiff = std::move (r);
         else
             out.cachedRiffDropped = true;
     }
     o.finish();
+    if (version == 1)
+        scaleLegacyTicks (out.recipe);
 }
 
 template <class T> bool load (const Json& j, T& out, Errors& errors)
@@ -801,7 +806,7 @@ Json toJson (const ProjectFile& f)
     }
     Json j = Json::object();
     j["format"] = "riff-forge-project";
-    j["version"] = 1;
+    j["version"] = 2;
     j["engineVersion"] = f.engineVersion;
     j["presetId"] = f.presetId;
     j["recipe"] = { { "base", { { "mode", enumName (base.mode) }, { "params", toJson (base.params) },

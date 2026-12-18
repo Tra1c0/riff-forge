@@ -37,7 +37,7 @@ std::optional<Special> specialOf (const ParamDesc& d)
     static const std::map<std::string, Special> table {
         { "rhythm.densityPermille", { -1, "von den Zellen bestimmt", 500 } },
         { "rhythm.syncopationTarget", { -1, "von den Zellen bestimmt", 4 } },
-        { "rhythm.cellLength", { 0, "ein Takt", 3840 } },
+        { "rhythm.cellLength", { 0, "ein Takt", riff::kWhole } },
         { "pitch.rootMidi", { -1, "tiefste Leersaite", 40 } },
         { "pitch.positionFret", { -1, "automatisch", 5 } },
         { "pitch.pitchCycleLength", { 0, "wie Rhythmuszyklus", 7 } } };
@@ -76,7 +76,7 @@ public:
             onValue (*v);
         };
         slider_.setTitle (d.label);
-        const int step = desc_.ticks == TickDisplay::Quarters ? 120 : desc_.unit == "%" ? 10 : 1;
+        const int step = desc_.ticks == TickDisplay::Quarters ? riff::k32nd : desc_.unit == "%" ? 10 : 1;
         slider_.setRange (d.min, d.max, step);
         slider_.onPreview = [this] { field_.show (shownNumber (desc_, (int) slider_.getValue(), bpm_)); };
         slider_.onCommit = [this] { onError ({}); onValue ((int) slider_.getValue()); };

@@ -1,12 +1,12 @@
 {
-  "format": "riff-forge-preset", "version": 1, "id": "slam", "name": "Brutal Death / Slam",
+  "format": "riff-forge-preset", "version": 2, "id": "slam", "name": "Brutal Death / Slam",
   "params": {
     "global.bpm": {"value": 160, "source": "S-RIFFHARD", "note": "Gefühlt 80 BPM, im Bereich 60 bis 95; laut Research unverifiziert."},
     "global.feel": {"value": "Half", "source": "S-RIFFHARD", "note": "Laut Research unverifiziert."},
     "global.riffBars": {"value": 4, "source": "PRAXIS", "basis": "S-HUDSON2021", "note": "Module 2/4/8"},
     "global.repeats": {"value": 4, "source": "PRAXIS", "basis": "S-HUDSON2021", "note": "Module 2/4/8"},
     "global.instrument.tuning": {"value": "B1 E2 A2 D3 G3 B3 E4", "source": "PRAXIS"},
-    "rhythm.grid": {"value": 240, "source": "PRAXIS"},
+    "rhythm.grid": {"value": 1680, "source": "PRAXIS"},
     "rhythm.restPermille": {"value": 300, "source": "PRAXIS-REF", "basis": "S-GARZA2021", "note": "An den Referenz-Riffs nachgestellt, vorher 200. Breakdown mit Pausen"},
     "rhythm.accentPermille": {"value": 700, "source": "PRAXIS-REF", "note": "An den Referenz-Riffs nachgestellt, vorher 250. Im Breakdown trägt höchstens ein Viertel der Anschläge einen Akzent."},
     "pitch.scaleId": {"value": "chromatic", "source": "PRAXIS", "basis": "S-PG-MORT", "note": "atonal"},

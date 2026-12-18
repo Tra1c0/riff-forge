@@ -11,7 +11,7 @@ namespace
 const std::string kHead = "tuning: E2 A2 D3 G3 B3 E4\nbpm: 180\n";
 const std::string kBar44 = "4/4 | 8:6/0m 16:6/0m 16:6/0m 8:5/2+4/4> 8:6/0m 4:6/1m 4:r |\n";
 const std::string kBar78 = "7/8 | 8:x 8:x 4:x 8d:x 16:x 8:r |\n";
-const std::string kDrums = "drums: K@0 H@0 S@960\n";
+const std::string kDrums = "drums: K@0 H@0 S@6720\n";
 
 std::optional<Riff> parse (const std::string& text, std::vector<RiffTextError>& errors)
 {
@@ -28,7 +28,7 @@ TEST_CASE ("rifftext parses the 4/4 example", "[rifftext]")
     REQUIRE (r.has_value());
     REQUIRE (r->bpm == 180);
     REQUIRE (r->instrument.openMidi == std::vector<int> { 40, 45, 50, 55, 59, 64 });
-    REQUIRE (r->length() == 3840);
+    REQUIRE (r->length() == 26880);
     REQUIRE (r->events.size() == 6);
     REQUIRE ((r->events[0].artic & PalmMute) != 0);
     REQUIRE (r->events[0].notes.size() == 1);
@@ -39,9 +39,9 @@ TEST_CASE ("rifftext parses the 4/4 example", "[rifftext]")
     REQUIRE (r->events[3].notes[0].midi == 47);
     REQUIRE (r->events[3].notes[1].midi == 54);
     REQUIRE ((r->events[3].artic & Accent) != 0);
-    REQUIRE (r->events[3].onset == 960);
-    REQUIRE (r->events[5].onset == 1920);
-    REQUIRE (r->events[5].duration == 960);
+    REQUIRE (r->events[3].onset == 6720);
+    REQUIRE (r->events[5].onset == 13440);
+    REQUIRE (r->events[5].duration == 6720);
     REQUIRE (checkInvariants (*r).empty());
 }
 
@@ -54,8 +54,8 @@ TEST_CASE ("rifftext parses a 7/8 bar of pitchless attacks", "[rifftext]")
     REQUIRE (r->events.size() == 5);
     for (const auto& e : r->events)
         REQUIRE (e.notes.empty());
-    REQUIRE (r->length() == 3360);
-    REQUIRE (r->events[3].duration == 720);
+    REQUIRE (r->length() == 23520);
+    REQUIRE (r->events[3].duration == 5040);
 }
 
 TEST_CASE ("rifftext parses mixed meters and drums", "[rifftext]")
@@ -65,25 +65,25 @@ TEST_CASE ("rifftext parses mixed meters and drums", "[rifftext]")
     REQUIRE (errors.empty());
     REQUIRE (r.has_value());
     REQUIRE (r->bars.size() == 2);
-    REQUIRE (r->bars[1].start == 3840);
-    REQUIRE (r->length() == 7200);
+    REQUIRE (r->bars[1].start == 26880);
+    REQUIRE (r->length() == 50400);
     REQUIRE (r->drums.size() == 3);
     REQUIRE (r->drums[0].voice == DrumVoice::Kick);
     REQUIRE (r->drums[1].voice == DrumVoice::HatClosed);
     REQUIRE (r->drums[2].voice == DrumVoice::Snare);
-    REQUIRE (r->drums[2].onset == 960);
+    REQUIRE (r->drums[2].onset == 6720);
     REQUIRE (r->drums[2].velocity == 100);
 }
 
 TEST_CASE ("rifftext several bars on one line and drum velocity", "[rifftext]")
 {
     std::vector<RiffTextError> errors;
-    const auto r = parse (kHead + "4/4 | 1:6/0 | 2:6/0 2:r |\ndrums: C@0/127 K@960/80\n", errors);
+    const auto r = parse (kHead + "4/4 | 1:6/0 | 2:6/0 2:r |\ndrums: C@0/127 K@6720/80\n", errors);
     REQUIRE (errors.empty());
     REQUIRE (r.has_value());
     REQUIRE (r->bars.size() == 2);
     REQUIRE (r->events.size() == 2);
-    REQUIRE (r->events[1].onset == 3840);
+    REQUIRE (r->events[1].onset == 26880);
     REQUIRE (r->drums[0].voice == DrumVoice::Crash);
     REQUIRE (r->drums[0].velocity == 127);
     REQUIRE (r->drums[1].velocity == 80);
@@ -120,7 +120,7 @@ TEST_CASE ("rifftext round trips the example in normal form", "[rifftext]")
 TEST_CASE ("rifftext bar sum must match the meter", "[rifftext]")
 {
     std::vector<RiffTextError> errors;
-    // 7 x 480 + 240 = 3600 instead of 3840
+    // 7 x 3360 + 1680 = 25200 instead of 26880
     const auto r = parse (kHead + "\n4/4 | 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 8:6/0 16:6/0 |\n", errors);
     REQUIRE_FALSE (r.has_value());
     REQUIRE (errors.size() == 1);
@@ -157,7 +157,7 @@ TEST_CASE ("rifftext rejects malformed input with a line number", "[rifftext]")
     REQUIRE_FALSE (parse (kHead + "4/4 8:r\n", errors).has_value());
     REQUIRE_FALSE (parse (kHead + "4/4 | 1:r\n", errors).has_value());
     REQUIRE_FALSE (parse (kHead + "4/4 | 1:r |\ndrums: X@0\n", errors).has_value());
-    REQUIRE_FALSE (parse (kHead + "4/4 | 1:r |\ndrums: K@9999\n", errors).has_value());
+    REQUIRE_FALSE (parse (kHead + "4/4 | 1:r |\ndrums: K@69993\n", errors).has_value());
     REQUIRE_FALSE (parse (kHead + "4/4 | 1:r |\nnonsense\n", errors).has_value());
     REQUIRE_FALSE (parse ("", errors).has_value());
     REQUIRE_FALSE (parse ("\xff\x00|:~@", errors).has_value());
@@ -170,8 +170,8 @@ TEST_CASE ("rifftext joins a note across the bar line", "[rifftext]")
     REQUIRE (errors.empty());
     REQUIRE (r.has_value());
     REQUIRE (r->events.size() == 4);
-    REQUIRE (r->events[2].onset == 3360);
-    REQUIRE (r->events[2].duration == 480 + 1440);
+    REQUIRE (r->events[2].onset == 23520);
+    REQUIRE (r->events[2].duration == 3360 + 10080);
     REQUIRE (r->events[2].notes[0].fret == 2);
     REQUIRE (checkInvariants (*r).empty());
 }
@@ -181,18 +181,18 @@ TEST_CASE ("rifftext prints a note across the bar line as a tie token", "[riffte
     Riff r;
     r.instrument = standardTuning (6);
     r.bpm = 140;
-    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 4, 4 }, 3840 } };
+    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 4, 4 }, 26880 } };
     Event e;
-    e.onset = 3360;
-    e.duration = 1920;
+    e.onset = 23520;
+    e.duration = 13440;
     e.notes = { Note { 40, 0, 0 } };
     r.events = { e };
     REQUIRE (checkInvariants (r).empty());
 
     const std::string text = printRiffText (r);
     REQUIRE (text == "tuning: E2 A2 D3 G3 B3 E4\nbpm: 140\n"
-                     "4/4 | #3360:r 8:6/0 |\n"
-                     "4/4 | 4d:~ #2400:r |\n");
+                     "4/4 | #23520:r 8:6/0 |\n"
+                     "4/4 | 4d:~ #16800:r |\n");
     std::vector<RiffTextError> errors;
     const auto back = parse (text, errors);
     REQUIRE (back.has_value());

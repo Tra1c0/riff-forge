@@ -19,6 +19,7 @@ add_library(riffcore STATIC
     core/src/Model.cpp
     core/src/Params.cpp
     core/src/Json.cpp
+    core/src/Legacy.cpp
     core/src/RiffText.cpp
     core/src/Cells.cpp
     core/src/Preset.cpp
@@ -51,6 +52,16 @@ target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
 target_compile_features(riffcore PUBLIC cxx_std_20)
 if (MSVC)
     target_compile_options(riffcore PRIVATE /W4 /permissive- /utf-8)
+endif()
+
+# ---------------------------------------------------------------------------
+# riffimport: reading tabs from PDF (and later Guitar Pro, MusicXML), no JUCE.
+add_library(riffimport STATIC
+    import/src/Pdf.cpp)
+target_include_directories(riffimport PUBLIC import/include)
+target_link_libraries(riffimport PUBLIC riffcore PRIVATE miniz)
+if (MSVC)
+    target_compile_options(riffimport PRIVATE /W4 /permissive- /utf-8)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -130,12 +141,14 @@ include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
     tests/support/NoCrtDialogs.cpp
+    tests/import/PdfTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
     tests/core/ModelTests.cpp
     tests/core/ParamsTests.cpp
     tests/core/JsonTests.cpp
+    tests/core/LegacyTests.cpp
     tests/core/RiffTextTests.cpp
     tests/core/PresetTests.cpp
     tests/core/MetricWeightsTests.cpp
@@ -177,7 +190,7 @@ target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
     RIFFCLI_EXE="$<TARGET_FILE:riffcli>")
 add_dependencies(RiffCoreTests riffcli)
-target_link_libraries(RiffCoreTests PRIVATE riffcore Catch2::Catch2WithMain)
+target_link_libraries(RiffCoreTests PRIVATE riffcore riffimport miniz Catch2::Catch2WithMain)
 if (MSVC)
     target_compile_options(RiffCoreTests PRIVATE /W4 /permissive- /utf-8)
 endif()

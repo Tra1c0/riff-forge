@@ -13,7 +13,7 @@ namespace riffapp
 {
 enum class ParamKind { Int, Bool, Choice, Text, IntList, Tuning, TimeSigList, OpList, Weights };
 
-/** How an Int that the file stores in ticks (960 per quarter note) is shown and typed. */
+/** How an Int that the file stores in ticks (riff::kPpq per quarter note) is shown and typed. */
 enum class TickDisplay { None, Quarters, Milliseconds };
 
 /** One editable parameter. path is the JSON dot path ("rhythm.euclidK").

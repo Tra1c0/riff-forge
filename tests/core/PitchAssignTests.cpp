@@ -12,13 +12,13 @@ namespace
 RhythmLayer sixteenths (RiffType type, int bars = 1, std::vector<SlotPlan> slots = {})
 {
     RhythmLayer l;
-    l.length = bars * 3840;
+    l.length = bars * kWhole;
     if (slots.empty())
         slots = { { 'A', false, 0, 0, l.length } };
     l.slots = slots;
-    for (Tick t = 0; t < l.length; t += 240)
+    for (Tick t = 0; t < l.length; t += kSixteenth)
     {
-        l.onsets.push_back ({ t, 240, 0, "" });
+        l.onsets.push_back ({ t, kSixteenth, 0, "" });
         int s = 0;
         for (std::size_t i = 0; i < slots.size(); ++i)
             if (t >= slots[i].start)
@@ -89,7 +89,7 @@ TEST_CASE ("strong-beat stability moves breaks to weak or strong positions", "[p
             const auto pl = assign (l, p, seed);
             for (std::size_t i = 0; i < l.onsets.size(); ++i)
             {
-                const int w = weightAt (b, {}, 240, l.onsets[i].onset);
+                const int w = weightAt (b, {}, kSixteenth, l.onsets[i].onset);
                 if (pl.perOnset[i].role == Role::Break) { wb += w; ++nb; }
                 else { wp += w; ++np; }
             }
@@ -107,7 +107,7 @@ TEST_CASE ("strong-beat stability moves breaks to weak or strong positions", "[p
 TEST_CASE ("tremolo holds one degree per hold section", "[passign]")
 {
     Params p;
-    p.pitch.holdTicks = 960;
+    p.pitch.holdTicks = kQuarter;
     const auto pl = assign (sixteenths (RiffType::Tremolo), p);
     for (std::size_t q = 0; q < 4; ++q)
         for (std::size_t i = 1; i < 4; ++i)
@@ -164,7 +164,7 @@ TEST_CASE ("schema sequence transposes the second slot", "[passign]")
     p.pitch.sequencePlan = { 0, 2 };
     p.pitch.strongBeatStabilityPermille = 0;
     p.pitch.ambitusHigh = 24;
-    const auto l = sixteenths (RiffType::StraightOpen, 2, { { 'A', false, 0, 0, 3840 }, { 'A', false, 2, 3840, 3840 } });
+    const auto l = sixteenths (RiffType::StraightOpen, 2, { { 'A', false, 0, 0, kWhole }, { 'A', false, 2, kWhole, kWhole } });
     int checked = 0;
     for (std::uint64_t seed = 1; seed <= 50; ++seed)
     {

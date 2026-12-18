@@ -37,7 +37,7 @@ TEST_CASE ("slam defaults to breakdowns with rests, staccato and unison kick", "
         REQUIRE (staccato);
         REQUIRE (muted * 100 >= r.riff.events.size() * 70);
         REQUIRE (test::drumTimes (r.riff, DrumVoice::Kick) == guitar);
-        REQUIRE (test::drumTimes (r.riff, DrumVoice::Snare) == std::vector<Tick> { 1920, 5760, 9600, 13440 });
+        REQUIRE (test::drumTimes (r.riff, DrumVoice::Snare) == std::vector<Tick> { kHalf, kWhole + kHalf, 2 * kWhole + kHalf, 3 * kWhole + kHalf });
     }
     REQUIRE (breakdowns * 100 >= 200 * 60);
 }
@@ -54,12 +54,12 @@ TEST_CASE ("slam blast feel gives tremolo, slowed when the level demands it", "[
         if (fast.layers.rhythm.type == RiffType::Tremolo)
         {
             ++tremolo;
-            REQUIRE (fast.riff.events[1].onset == 240);
+            REQUIRE (fast.riff.events[1].onset == kSixteenth);
         }
         const auto slow = test::coupled (p, seed, [] (Params& q) { q.global.feel = Feel::Quadruple; q.global.bpm = 200; });
         if (slow.layers.rhythm.type == RiffType::Tremolo)
         {
-            REQUIRE (slow.riff.events[1].onset == 480);
+            REQUIRE (slow.riff.events[1].onset == kEighth);
             REQUIRE (test::hasEntry (slow.riff, "type.tremolo.slowed"));
         }
     }

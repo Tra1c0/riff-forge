@@ -13,15 +13,15 @@ Riff validRiff()
 {
     Riff r;
     r.instrument = standardTuning (6);
-    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 4, 4 }, 3840 } };
+    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 4, 4 }, 26880 } };
     Event a;
     a.onset = 0;
-    a.duration = 480;
+    a.duration = 3360;
     a.notes = { Note { 40, 0, 0 } };
     a.artic = PalmMute;
     Event b;
-    b.onset = 480;
-    b.duration = 960;
+    b.onset = 3360;
+    b.duration = 6720;
     b.notes = { Note { 47, 1, 2 }, Note { 54, 2, 4 } };
     b.artic = Accent;
     r.events = { a, b };
@@ -71,8 +71,8 @@ TEST_CASE ("riff length is the end of the last bar", "[model]")
 {
     REQUIRE (Riff {}.length() == 0);
     Riff r;
-    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 7, 8 }, 3840 } };
-    REQUIRE (r.length() == 7200);
+    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 7, 8 }, 26880 } };
+    REQUIRE (r.length() == 50400);
 }
 
 TEST_CASE ("a valid riff has no invariant violations", "[model]")
@@ -95,7 +95,7 @@ TEST_CASE ("each invariant violation is reported on its own", "[model]")
     {
         Riff r = validRiff();
         r.events[1].onset = 0;
-        r.events[0].onset = 1000;
+        r.events[0].onset = 7000;
         REQUIRE (checkInvariants (r) == one ("events[1]: onset before previous event"));
     }
     SECTION ("non-positive duration")
@@ -107,13 +107,13 @@ TEST_CASE ("each invariant violation is reported on its own", "[model]")
     SECTION ("overlapping events")
     {
         Riff r = validRiff();
-        r.events[0].duration = 481;
+        r.events[0].duration = 3361;
         REQUIRE (checkInvariants (r) == one ("events[1]: overlaps previous event"));
     }
     SECTION ("event ends after riff length")
     {
         Riff r = validRiff();
-        r.events[1].duration = 7201;          // 480 + 7201 > 7680
+        r.events[1].duration = 50401;         // 3360 + 50401 > 53760
         REQUIRE (checkInvariants (r) == one ("events[1]: ends after riff length"));
     }
     SECTION ("two notes of one event on the same string")
@@ -150,13 +150,13 @@ TEST_CASE ("each invariant violation is reported on its own", "[model]")
     {
         Riff r = validRiff();
         r.events.erase (r.events.begin() + 1);
-        r.events[0].onset = -10;
+        r.events[0].onset = -70;
         REQUIRE (checkInvariants (r) == one ("events[0]: negative onset"));
     }
     SECTION ("bars not contiguous")
     {
         Riff r = validRiff();
-        r.bars[1].start = 4000;
+        r.bars[1].start = 28000;
         REQUIRE (checkInvariants (r) == one ("bars[1]: does not start where the previous bar ends"));
     }
 }

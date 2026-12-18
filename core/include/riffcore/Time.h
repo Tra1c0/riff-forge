@@ -10,8 +10,22 @@
 namespace riff
 {
 using Tick = std::int32_t;
-/** Ticks per quarter note (PRAXIS: divisible by 2^6, 3 and 5). */
-inline constexpr Tick kPpq = 960;
+/** Ticks per quarter note (PRAXIS: 6720 = 2^6 * 3 * 5 * 7, so 32nd notes, triplets, quintuplets and septuplets
+    down to the 32nd stay whole ticks). Engine 1 used 960; project files of version 1 are scaled by kLegacyTickFactor. */
+inline constexpr Tick kPpq = 6720;
+inline constexpr Tick kLegacyPpq = 960;
+inline constexpr Tick kLegacyTickFactor = kPpq / kLegacyPpq;
+static_assert (kPpq % kLegacyPpq == 0);
+
+// Note values in ticks.
+inline constexpr Tick kWhole = 4 * kPpq;
+inline constexpr Tick kHalf = 2 * kPpq;
+inline constexpr Tick kQuarter = kPpq;
+inline constexpr Tick kEighth = kPpq / 2;
+inline constexpr Tick kEighthTriplet = kPpq / 3;
+inline constexpr Tick kSixteenth = kPpq / 4;
+inline constexpr Tick kSixteenthTriplet = kPpq / 6;
+inline constexpr Tick k32nd = kPpq / 8;
 
 struct TimeSig
 {

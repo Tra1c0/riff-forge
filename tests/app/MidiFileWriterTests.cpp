@@ -31,7 +31,7 @@ juce::MidiFile roundTrip (const riff::Performance& perf, const MidiExportOptions
     return read;
 }
 
-const char* kBars = "4/4 | 8:6/0m> 16:6/0m 16:5/2 4:6/3+5/5 2:x |\n7/8 | 8:6/0 #2880:r |\ndrums: K@0/110 S@960/100 H@480/70 C@0/115";
+const char* kBars = "4/4 | 8:6/0m> 16:6/0m 16:5/2 4:6/3+5/5 2:x |\n7/8 | 8:6/0 #20160:r |\ndrums: K@0/110 S@6720/100 H@3360/70 C@0/115";
 }
 
 TEST_CASE ("midi: format 1 file with three tracks", "[app][midi]")
@@ -39,7 +39,7 @@ TEST_CASE ("midi: format 1 file with three tracks", "[app][midi]")
     const auto perf = makePerf (kBars);
     const auto f = roundTrip (perf);
     REQUIRE (f.getNumTracks() == 3);
-    CHECK (f.getTimeFormat() == 960);
+    CHECK (f.getTimeFormat() == riff::kPpq);
 
     const auto* t0 = f.getTrack (0);
     int tempos = 0, sigs = 0;
@@ -55,7 +55,7 @@ TEST_CASE ("midi: format 1 file with three tracks", "[app][midi]")
             int n = 0, d = 0;
             e->message.getTimeSignatureInfo (n, d);
             if (sigs == 0) { CHECK (n == 4); CHECK (d == 4); CHECK (e->message.getTimeStamp() == 0); }
-            else { CHECK (n == 7); CHECK (d == 8); CHECK (e->message.getTimeStamp() == 3840); }
+            else { CHECK (n == 7); CHECK (d == 8); CHECK (e->message.getTimeStamp() == riff::kWhole); }
             ++sigs;
         }
     }

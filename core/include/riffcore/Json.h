@@ -34,7 +34,7 @@ struct JsonError
 bool fromJson (const Json&, Params& out, std::vector<JsonError>& errors);
 bool fromJson (const Json&, Riff& out, std::vector<JsonError>& errors);
 
-/** "rhythm.grid" -> 240. Objects are flattened, arrays and scalars are leaves. */
+/** "rhythm.grid" -> 1680. Objects are flattened, arrays and scalars are leaves. */
 std::map<std::string, Json> flatten (const Json&);
 
 /** Enumerator name as text, e.g. "PedalTone". */

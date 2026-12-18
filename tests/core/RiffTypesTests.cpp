@@ -22,9 +22,9 @@ const std::vector<Bar>& oneBar()
     return bars;
 }
 
-SteerContext ctx (Tick minIoi = 240) { return { { oneBar(), {}, 240 }, minIoi }; }
+SteerContext ctx (Tick minIoi = kSixteenth) { return { { oneBar(), {}, kSixteenth }, minIoi }; }
 
-const PatternSpan g = patternFromSteps ("x.xxx.xxx.xxx.xx", 240);
+const PatternSpan g = patternFromSteps ("x.xxx.xxx.xxx.xx", kSixteenth);
 
 bool has (const Explanation& ex, const char* id)
 {
@@ -87,17 +87,17 @@ TEST_CASE ("type rules", "[types]")
     auto l = g;
     applyTypeRules (l, RiffType::LongDurations, ctx(), rng, ex);
     for (const auto& o : l.onsets)
-        REQUIRE (o.duration >= 1920);
+        REQUIRE (o.duration >= kHalf);
 
     auto t = g;
-    applyTypeRules (t, RiffType::Tremolo, ctx (240), rng, ex);
+    applyTypeRules (t, RiffType::Tremolo, ctx (kSixteenth), rng, ex);
     REQUIRE (t.onsets.size() == 16);
     Explanation ex2;
     auto s = g;
-    applyTypeRules (s, RiffType::Tremolo, ctx (300), rng, ex2);
+    applyTypeRules (s, RiffType::Tremolo, ctx (2100), rng, ex2);
     REQUIRE (s.onsets.size() == 8);
     REQUIRE (has (ex2, "type.tremolo.slowed"));
-    REQUIRE (s.length == 3840);
+    REQUIRE (s.length == kWhole);
 }
 
 TEST_CASE ("accents", "[types]")
@@ -109,7 +109,7 @@ TEST_CASE ("accents", "[types]")
     auto a = g;
     applyAccents (a, RiffType::PedalTone, ctx(), rp, rng, ex);
     for (const auto& o : a.onsets)
-        REQUIRE (((o.artic & Accent) != 0) == (o.onset % 960 == 0));
+        REQUIRE (((o.artic & Accent) != 0) == (o.onset % kQuarter == 0));
 
     rp.accentPermille = 0;
     auto b = g;
@@ -118,7 +118,7 @@ TEST_CASE ("accents", "[types]")
     for (std::size_t i = 0; i < b.onsets.size(); ++i)
         REQUIRE (((b.onsets[i].artic & Accent) != 0) == (i == 1));
 
-    auto w = patternFromSteps ("..x...x...x...x.", 240);
+    auto w = patternFromSteps ("..x...x...x...x.", kSixteenth);
     applyAccents (w, RiffType::WeakBeatSyncopation, ctx(), rp, rng, ex);
     for (const auto& o : w.onsets)
         REQUIRE ((o.artic & Accent) != 0);
@@ -128,7 +128,7 @@ TEST_CASE ("articulation", "[types]")
 {
     TechniqueParams tp;
     tp.palmMute = PalmMuteRule::PedalOnly;
-    std::vector<Event> e { ev (0, 480, Role::Pedal), ev (480, 480, Role::Break), ev (960, 480, Role::Pedal) };
+    std::vector<Event> e { ev (0, kEighth, Role::Pedal), ev (kEighth, kEighth, Role::Break), ev (kQuarter, kEighth, Role::Pedal) };
     const std::vector<RiffType> pedal { RiffType::PedalTone };
     applyArticulation (e, pedal, tp);
     REQUIRE ((e[0].artic & PalmMute) != 0);
@@ -136,7 +136,7 @@ TEST_CASE ("articulation", "[types]")
     REQUIRE ((e[2].artic & PalmMute) != 0);
 
     tp.palmMute = PalmMuteRule::All;
-    std::vector<Event> o { ev (0, 480, Role::Pedal), ev (480, 480, Role::Break) };
+    std::vector<Event> o { ev (0, kEighth, Role::Pedal), ev (kEighth, kEighth, Role::Break) };
     const std::vector<RiffType> open { RiffType::StraightOpen };
     applyArticulation (o, open, tp);
     for (const auto& x : o)
@@ -145,7 +145,7 @@ TEST_CASE ("articulation", "[types]")
         REQUIRE ((x.artic & LetRing) != 0);
     }
 
-    std::vector<Event> b { ev (0, 480, Role::Pedal), ev (480, 240, Role::Pedal), ev (960, 480, Role::Pedal) };
+    std::vector<Event> b { ev (0, kEighth, Role::Pedal), ev (kEighth, kSixteenth, Role::Pedal), ev (kQuarter, kEighth, Role::Pedal) };
     const std::vector<RiffType> bd { RiffType::Breakdown };
     applyArticulation (b, bd, tp);
     REQUIRE ((b[0].artic & Staccato) == 0);

@@ -43,14 +43,14 @@ void decorateTechnique (std::vector<Event>& events, const TechniqueParams& t, Rn
 
         // Slide into the note.
         if (free && pairOnString && e.notes[0].fret > 0 && prev->notes[0].fret > 0 && dist >= 1 && dist <= 5
-            && gap >= 480 && roll (t.slidePermille))
+            && gap >= kEighth && roll (t.slidePermille))
         {
             e.artic |= SlideIn;
             log ("slide");
         }
         // Hammer-on / pull-off.
         bool legatoNow = false;
-        if ((e.artic & kExclusive) == 0 && pairOnString && dist >= 1 && dist <= 4 && gap <= 480
+        if ((e.artic & kExclusive) == 0 && pairOnString && dist >= 1 && dist <= 4 && gap <= kEighth
             && ! (e.artic & PalmMute) && ! (prev->artic & PalmMute) && roll (t.legatoPermille))
         {
             e.artic |= e.notes[0].fret > prev->notes[0].fret ? HammerOn : PullOff;
@@ -58,14 +58,14 @@ void decorateTechnique (std::vector<Event>& events, const TechniqueParams& t, Rn
         }
         // Bend by one semitone.
         if ((e.artic & kExclusive) == 0 && e.role == Role::Break && single (e) && e.notes[0].fret >= 3
-            && e.duration >= 960 && roll (t.bendPermille))
+            && e.duration >= kQuarter && roll (t.bendPermille))
         {
             e.artic |= Bend;
             log ("bend");
         }
         // Pinch harmonic.
         if ((e.artic & kExclusive) == 0 && e.role == Role::Break && single (e) && e.notes[0].fret > 0
-            && (e.artic & Accent) && ! (e.artic & PalmMute) && e.duration >= 480 && roll (t.pinchPermille))
+            && (e.artic & Accent) && ! (e.artic & PalmMute) && e.duration >= kEighth && roll (t.pinchPermille))
         {
             e.artic |= Pinch;
             log ("pinch");

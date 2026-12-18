@@ -27,8 +27,8 @@ Prepared prepare (const Request& request, Explanation& ex)
     {
         ExplainEntry e { "rhythm", "rhythm.gridAdjusted", "PRAXIS", -1, {} };
         e.args["from"] = std::to_string (p.rhythm.grid);
-        e.args["to"] = "240";
-        p.rhythm.grid = 240;
+        e.args["to"] = std::to_string (kSixteenth);
+        p.rhythm.grid = kSixteenth;
         p = sanitize (p);       // multiples of the grid
         ex.push_back (std::move (e));
     }

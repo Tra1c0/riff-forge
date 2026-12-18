@@ -12,7 +12,7 @@ TEST_CASE ("djent holds the hard properties", "[genre][djent]")
 TEST_CASE ("djent runs a 23-step cycle over an audible 4/4", "[genre][djent]")
 {
     const auto p = test::loadGenre ("djent");
-    constexpr Tick kCycle = 23 * 240;
+    constexpr Tick kCycle = 23 * kSixteenth;
     for (std::uint64_t seed = 1; seed <= 100; ++seed)
     {
         INFO ("seed " << seed);
@@ -33,11 +33,11 @@ TEST_CASE ("djent runs a 23-step cycle over an audible 4/4", "[genre][djent]")
         const auto hats = test::drumTimes (r.riff, DrumVoice::HatClosed);
         REQUIRE (hats.size() == 31);
         for (std::size_t i = 0; i < hats.size(); ++i)
-            REQUIRE (hats[i] == static_cast<Tick> (i + 1) * 960);
+            REQUIRE (hats[i] == static_cast<Tick> (i + 1) * kQuarter);
         const auto snare = test::drumTimes (r.riff, DrumVoice::Snare);
         REQUIRE (snare.size() == 8);
         for (std::size_t b = 0; b < 8; ++b)
-            REQUIRE (snare[b] == static_cast<Tick> (b) * 3840 + 1920);
+            REQUIRE (snare[b] == static_cast<Tick> (b) * kWhole + kHalf);
     }
 }
 

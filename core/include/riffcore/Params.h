@@ -58,7 +58,7 @@ struct RhythmParams
     RiffType riffType = RiffType::Auto;             // PRAXIS
     RiffType compoundA = RiffType::PedalTone;       // PRAXIS
     RiffType compoundB = RiffType::StraightOpen;    // PRAXIS
-    Tick grid = 240;                                // PRAXIS (sixteenths)
+    Tick grid = kSixteenth;                         // PRAXIS (sixteenths)
     int densityPermille = -1;                       // -1 = not steered, the cells decide
     int syncopationTarget = -1;                     // LHL per bar (S-LHL); -1 = not steered
     int syncopationTolerance = 1;                   // PRAXIS
@@ -77,7 +77,7 @@ struct RhythmParams
     int restPermille = 0;                           // PRAXIS
     int accentPermille = 0;                         // PRAXIS
     int swingPermille = 0;                          // PRAXIS
-    Tick swingUnit = 480;                           // PRAXIS
+    Tick swingUnit = kEighth;                       // PRAXIS
     int humanizeTicks = 0;                          // PRAXIS
     int humanizeVelocity = 0;                       // PRAXIS
     int variationStrength = 300;                    // PRAXIS
@@ -109,7 +109,7 @@ struct PitchParams
     int skipThreshold = 3;                          // PRAXIS
     int strongBeatStabilityPermille = 800;          // PRAXIS
     int cellLength = 4;                             // PRAXIS
-    Tick holdTicks = 1920;                          // PRAXIS
+    Tick holdTicks = kHalf;                         // PRAXIS
     int pitchCycleLength = 0;                       // 0 = same as the rhythm cycle
     bool callResponse = false;                      // PRAXIS, basis S-WIKI-FUNK
     std::vector<int> rootPlan { 0 };                // PRAXIS

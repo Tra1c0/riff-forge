@@ -29,7 +29,7 @@ bool has (const Explanation& ex, const char* id)
 RhythmLayer layer (const Params& p, const std::vector<Bar>& b, std::uint64_t seed, Explanation* ex = nullptr)
 {
     Explanation local;
-    return buildRhythmLayer (p, preset(), b, 240, SeedSet { seed, 99 }, ex != nullptr ? *ex : local);
+    return buildRhythmLayer (p, preset(), b, kSixteenth, SeedSet { seed, 99 }, ex != nullptr ? *ex : local);
 }
 
 /** Onset ticks of one slot, relative to the slot start. */
@@ -145,7 +145,7 @@ TEST_CASE ("rhythm layers are valid for odd and mixed meters", "[form]")
                 if (i > 0)
                 {
                     REQUIRE (o.onset >= l.onsets[i - 1].onset + l.onsets[i - 1].duration);
-                    REQUIRE (o.onset - l.onsets[i - 1].onset >= 240);
+                    REQUIRE (o.onset - l.onsets[i - 1].onset >= kSixteenth);
                 }
                 const auto bar = std::find_if (b.begin(), b.end(), [&] (const Bar& x)
                                                { return o.onset >= x.start && o.onset < x.start + x.sig.barTicks(); });
@@ -153,14 +153,14 @@ TEST_CASE ("rhythm layers are valid for odd and mixed meters", "[form]")
                 REQUIRE (o.onset + o.duration <= bar->start + bar->sig.barTicks());
             }
             REQUIRE (layer (p, b, seed) == l);
-            REQUIRE (buildRhythmLayer (p, preset(), b, 240, SeedSet { seed, 12345 }, *std::make_unique<Explanation>()) == l);
+            REQUIRE (buildRhythmLayer (p, preset(), b, kSixteenth, SeedSet { seed, 12345 }, *std::make_unique<Explanation>()) == l);
         }
     }
 }
 
 TEST_CASE ("uniform grid layer", "[form]")
 {
-    const auto l = uniformGridLayer (preset().defaults, bars ({ { 4, 4 } }, 2), 240);
+    const auto l = uniformGridLayer (preset().defaults, bars ({ { 4, 4 } }, 2), kSixteenth);
     REQUIRE (l.onsets.size() == 32);
     REQUIRE (l.slots.size() == 1);
     REQUIRE (l.type == RiffType::PedalTone);

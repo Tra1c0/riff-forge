@@ -25,7 +25,7 @@ Params allChanged()
     p.rhythm.riffType = RiffType::Compound;
     p.rhythm.compoundA = RiffType::Tremolo;
     p.rhythm.compoundB = RiffType::Breakdown;
-    p.rhythm.grid = 160;
+    p.rhythm.grid = kSixteenthTriplet;
     p.rhythm.densityPermille = 640;
     p.rhythm.syncopationTarget = 12;
     p.rhythm.syncopationTolerance = 3;
@@ -33,7 +33,7 @@ Params allChanged()
     p.rhythm.euclidK = 7;
     p.rhythm.euclidN = 12;
     p.rhythm.euclidRotation = 3;
-    p.rhythm.cellLength = 1920;
+    p.rhythm.cellLength = kHalf;
     p.rhythm.cellRepeatPermille = 250;
     p.rhythm.polymeter = true;
     p.rhythm.cycleSteps = 9;
@@ -44,8 +44,8 @@ Params allChanged()
     p.rhythm.restPermille = 80;
     p.rhythm.accentPermille = 220;
     p.rhythm.swingPermille = 150;
-    p.rhythm.swingUnit = 240;
-    p.rhythm.humanizeTicks = 12;
+    p.rhythm.swingUnit = kSixteenth;
+    p.rhythm.humanizeTicks = 84;
     p.rhythm.humanizeVelocity = 9;
     p.rhythm.variationStrength = 777;
     p.rhythm.allowedOps = { OpId::RhAugment, OpId::RhDiminish };
@@ -71,7 +71,7 @@ Params allChanged()
     p.pitch.skipThreshold = 5;
     p.pitch.strongBeatStabilityPermille = 333;
     p.pitch.cellLength = 6;
-    p.pitch.holdTicks = 960;
+    p.pitch.holdTicks = kQuarter;
     p.pitch.pitchCycleLength = 5;
     p.pitch.callResponse = true;
     p.pitch.rootPlan = { 0, 5, -2 };
@@ -108,29 +108,29 @@ Riff fullRiff()
     r.instrument = standardTuning (7);
     r.instrument.frets = 22;
     r.bpm = 187;
-    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 7, 8 }, 3840 } };
+    r.bars = { Bar { { 4, 4 }, 0 }, Bar { { 7, 8 }, kWhole } };
     Event a;
     a.onset = 0;
-    a.duration = 480;
+    a.duration = kEighth;
     a.notes = { Note { 35, 0, 0 } };
     a.artic = PalmMute | Staccato;
     a.stroke = Stroke::Down;
     a.role = Role::Pedal;
     a.slot = 1;
     Event chord;
-    chord.onset = 480;
-    chord.duration = 960;
+    chord.onset = kEighth;
+    chord.duration = kQuarter;
     chord.notes = { Note { 42, 1, 2 }, Note { 49, 2, 4 } };
     chord.artic = Accent | Dead | SlideIn | HammerOn | PullOff | Bend | Pinch | Tap | LetRing;
     chord.stroke = Stroke::Up;
     chord.role = Role::Chord;
     chord.slot = 2;
     Event bare;
-    bare.onset = 3840;
-    bare.duration = 720;
+    bare.onset = kWhole;
+    bare.duration = 3 * kSixteenth;
     r.events = { a, chord, bare };
-    r.drums = { DrumHit { 0, DrumVoice::Kick, 110 }, DrumHit { 960, DrumVoice::Snare, 90 },
-                DrumHit { 1920, DrumVoice::HatClosed, 70 }, DrumHit { 3840, DrumVoice::Crash, 127 } };
+    r.drums = { DrumHit { 0, DrumVoice::Kick, 110 }, DrumHit { kQuarter, DrumVoice::Snare, 90 },
+                DrumHit { kHalf, DrumVoice::HatClosed, 70 }, DrumHit { kWhole, DrumVoice::Crash, 127 } };
     r.explanation = { ExplainEntry { "rhythm", "cell-pick", "S-GARZA2021", 1, { { "cell", "gallop" }, { "n", "2" } } },
                       ExplainEntry { "form", "schema", "PRAXIS", -1, {} } };
     return r;
@@ -221,19 +221,19 @@ TEST_CASE ("missing keys keep defaults", "[json]")
 {
     Params p;
     std::vector<JsonError> errors;
-    REQUIRE (fromJson (Json::parse (R"({"rhythm":{"grid":160}})"), p, errors));
-    REQUIRE (p.rhythm.grid == 160);
+    REQUIRE (fromJson (Json::parse (R"({"rhythm":{"grid":1120}})"), p, errors));
+    REQUIRE (p.rhythm.grid == kSixteenthTriplet);
     REQUIRE (p.global.bpm == 120);
     REQUIRE (p.pitch.scaleId == "aeolian");
     REQUIRE (fromJson (Json::object(), p, errors));
-    REQUIRE (p.rhythm.grid == 160);         // still what it was
+    REQUIRE (p.rhythm.grid == kSixteenthTriplet);   // still what it was
 }
 
 TEST_CASE ("unknown key gives an error with path", "[json]")
 {
     Params p;
     std::vector<JsonError> errors;
-    REQUIRE_FALSE (fromJson (Json::parse (R"({"rhythm":{"grdi":240}})"), p, errors));
+    REQUIRE_FALSE (fromJson (Json::parse (R"({"rhythm":{"grdi":1680}})"), p, errors));
     REQUIRE (errors.size() == 1);
     REQUIRE (errors[0].path == "rhythm.grdi");
     REQUIRE (p == Params {});
@@ -302,7 +302,7 @@ TEST_CASE ("riff json errors carry indexed paths", "[json]")
 {
     Riff r;
     std::vector<JsonError> errors;
-    const auto bad = Json::parse (R"({"events":[{"onset":0,"duration":10},{"onset":"x","artic":["Nope"],"notes":[{"fret":"y"}]}]})");
+    const auto bad = Json::parse (R"({"events":[{"onset":0,"duration":70},{"onset":"x","artic":["Nope"],"notes":[{"fret":"y"}]}]})");
     REQUIRE_FALSE (fromJson (bad, r, errors));
     REQUIRE (hasPath (errors, "events[1].onset"));
     REQUIRE (hasPath (errors, "events[1].artic[0]"));
@@ -341,7 +341,7 @@ TEST_CASE ("flatten", "[json]")
     REQUIRE (flat.at ("global.barSigs").is_array());
     REQUIRE (flat.count ("global.instrument.tuning") == 1);
     REQUIRE (flat.count ("global") == 0);
-    REQUIRE (flat.at ("rhythm.grid") == 240);
+    REQUIRE (flat.at ("rhythm.grid") == kSixteenth);
 }
 
 TEST_CASE ("enum names round trip", "[json]")

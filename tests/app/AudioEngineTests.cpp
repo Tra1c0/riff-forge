@@ -81,9 +81,9 @@ TEST_CASE ("sample rate change during playback keeps going", "[app][engine]")
     render (*e, 2, 36000);
     const double before = e->sequencer().positionTicks();
     e->prepareBlock (44100.0, 1024);
-    const auto x = render (*e, 2, 22050);   // 0.5 s = 960 ticks at 120 BPM
+    const auto x = render (*e, 2, 22050);   // 0.5 s = one quarter (riff::kQuarter ticks) at 120 BPM
     REQUIRE (e->sequencer().isPlaying());
-    REQUIRE (std::abs (e->sequencer().positionTicks() - (before + 960.0)) < 0.1);
+    REQUIRE (std::abs (e->sequencer().positionTicks() - (before + riff::kQuarter)) < 0.1);
     REQUIRE (audiotest::allFinite (x[0]));
     REQUIRE (audiotest::rms (x[0]) > 0.001);
 }

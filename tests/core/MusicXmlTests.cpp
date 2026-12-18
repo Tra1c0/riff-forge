@@ -141,7 +141,7 @@ TEST_CASE ("musicxml: gallop bar", "[musicxml]")
     const auto x = toMusicXml (riff);
     CHECK (count (x, "<measure") == 1);
     CHECK (count (x, "<note>") == 12);
-    CHECK (count (x, "<divisions>960</divisions>") == 1);
+    CHECK (count (x, "<divisions>6720</divisions>") == 1);
     CHECK (count (x, "<sign>TAB</sign>") == 1);
     CHECK (count (x, "<staff-tuning") == 6);
     CHECK (count (x, "<mute>palm</mute>") == 12);
@@ -154,7 +154,7 @@ TEST_CASE ("musicxml: gallop bar", "[musicxml]")
 
 TEST_CASE ("musicxml: power chord has one chord element", "[musicxml]")
 {
-    const auto riff = parseStd ("4/4 | 4:5/2+4/4 #2880:r |");
+    const auto riff = parseStd ("4/4 | 4:5/2+4/4 #20160:r |");
     const auto x = toMusicXml (riff);
     CHECK (count (x, "<chord/>") == 1);
     checkStructure (x, riff);
@@ -162,7 +162,7 @@ TEST_CASE ("musicxml: power chord has one chord element", "[musicxml]")
 
 TEST_CASE ("musicxml: note over the bar line is tied", "[musicxml]")
 {
-    const auto riff = parseStd ("4/4 | #3360:r 8:6/0 |\n4/4 | 8:~ #3360:r |");
+    const auto riff = parseStd ("4/4 | #23520:r 8:6/0 |\n4/4 | 8:~ #23520:r |");
     const auto x = toMusicXml (riff);
     CHECK (count (x, "<tie type=\"start\"/>") == 1);
     CHECK (count (x, "<tie type=\"stop\"/>") == 1);
@@ -171,7 +171,7 @@ TEST_CASE ("musicxml: note over the bar line is tied", "[musicxml]")
 
 TEST_CASE ("musicxml: seven strings, escaped title, meter change", "[musicxml]")
 {
-    const auto seven = parse ("tuning: B1 E2 A2 D3 G3 B3 E4\nbpm: 120\n4/4 | 4:7/0 #2880:r |\n7/8 | #3360:7/0 |\n");
+    const auto seven = parse ("tuning: B1 E2 A2 D3 G3 B3 E4\nbpm: 120\n4/4 | 4:7/0 #20160:r |\n7/8 | #23520:7/0 |\n");
     const auto x = toMusicXml (seven, { "A & B", 1 });
     CHECK (x.find ("<staff-lines>7</staff-lines>") != std::string::npos);
     CHECK (x.find ("<work-title>A &amp; B</work-title>") != std::string::npos);
