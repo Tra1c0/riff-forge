@@ -28,7 +28,8 @@ add_library(riffcore STATIC
     core/src/Steer.cpp
     core/src/Ops.cpp
     core/src/RiffTypes.cpp
-    core/src/Polymeter.cpp)
+    core/src/Polymeter.cpp
+    core/src/Form.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -98,7 +99,8 @@ add_executable(RiffCoreTests
     tests/core/SteerTests.cpp
     tests/core/RhythmOpsTests.cpp
     tests/core/RiffTypesTests.cpp
-    tests/core/PolymeterTests.cpp)
+    tests/core/PolymeterTests.cpp
+    tests/core/FormTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
