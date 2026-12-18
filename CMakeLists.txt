@@ -168,6 +168,7 @@ add_executable(RiffCoreTests
     tests/import/ClusterTests.cpp
     tests/import/ProfileIoTests.cpp
     tests/import/StyleGenerateTests.cpp
+    tests/import/CliArgsTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
@@ -217,6 +218,7 @@ target_compile_definitions(RiffCoreTests PRIVATE
     RIFFCLI_EXE="$<TARGET_FILE:riffcli>")
 add_dependencies(RiffCoreTests riffcli)
 target_link_libraries(RiffCoreTests PRIVATE riffcore riffimport miniz Catch2::Catch2WithMain)
+target_include_directories(RiffCoreTests PRIVATE tools/riffimport)
 if (MSVC)
     target_compile_options(RiffCoreTests PRIVATE /W4 /permissive- /utf-8)
 endif()
