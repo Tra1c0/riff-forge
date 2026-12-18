@@ -30,6 +30,7 @@ public:
 
     void prepare (double sampleRate, int strings);          // 6..8 voices, one per string
     void setSound (const GuitarSound&);
+    void reset();                                            // silent at once, as after prepare(); no allocation
     void resetNoise();                                       // restarts the per-note noise counter
     void noteOn (int string, int midi, int velocity, bool palmMute, bool dead);
     void noteOff (int string);

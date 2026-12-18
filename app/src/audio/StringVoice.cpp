@@ -33,6 +33,12 @@ void StringVoice::prepare (double sampleRate, double lowestHz)
     line_.assign (size, 0.0f);
     scratch_.assign (size, 0.0f);
     dcR_ = (float) std::exp (-2.0 * kPi * kDcCutoffHz / sampleRate_);
+    reset();
+}
+
+void StringVoice::reset()
+{
+    std::fill (line_.begin(), line_.end(), 0.0f);
     length_ = 0;
     pos_ = 0;
     dampPrev_ = apX1_ = apY1_ = dcX1_ = dcY1_ = 0.0f;

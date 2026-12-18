@@ -13,6 +13,7 @@ class StringVoice
 {
 public:
     void prepare (double sampleRate, double lowestHz);     // allocates the delay line once
+    void reset();                                          // silent at once, no allocation
     void noteOn (double hz, float velocity01, bool palmMute, bool dead, std::uint64_t noiseSeed);
     void noteOff();
     float tick();

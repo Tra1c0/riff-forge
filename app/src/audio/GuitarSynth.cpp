@@ -1,5 +1,7 @@
 #include "audio/GuitarSynth.h"
 
+#include "audio/SoftLimit.h"
+
 #include <juce_dsp/juce_dsp.h>
 
 #include <algorithm>
@@ -17,16 +19,6 @@ constexpr float kMaxGain = 60.0f;
 constexpr double kToneLowHz = 2500.0, kToneRangeHz = 4500.0;
 constexpr int kChunk = 256;                  // internal block, keeps the oversampler buffers fixed
 constexpr std::size_t kOversamplingFactorLog2 = 2;   // 2^2 = 4x around tanh
-
-float softLimit (float x)
-{
-    // Linear up to 0.9, then a tanh knee that never reaches 1.
-    const float a = std::abs (x);
-    if (a <= 0.9f)
-        return x;
-    const float y = 0.9f + 0.1f * std::tanh ((a - 0.9f) / 0.1f);
-    return std::copysign (y, x);
-}
 } // namespace
 
 GuitarSynth::GuitarSynth() = default;
@@ -52,6 +44,17 @@ void GuitarSynth::prepare (double sampleRate, int strings)
     highPass_.reset();
     lowPass_.reset();
     updateFilters();
+    noiseCounter_ = 0;
+}
+
+void GuitarSynth::reset()
+{
+    for (auto& v : voices_)
+        v.reset();
+    highPass_.reset();
+    lowPass_.reset();
+    if (oversampling_ != nullptr)
+        oversampling_->reset();
     noiseCounter_ = 0;
 }
 

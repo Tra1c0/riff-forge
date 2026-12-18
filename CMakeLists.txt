@@ -72,6 +72,8 @@ target_sources(riffapp
         app/src/audio/StringVoice.cpp
         app/src/audio/GuitarSynth.cpp
         app/src/audio/DrumSynth.cpp
+        app/src/audio/Scheduler.cpp
+        app/src/audio/Sequencer.cpp
         app/src/export/MidiFileWriter.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
@@ -161,6 +163,8 @@ add_executable(RiffAppTests
     tests/app/StringVoiceTests.cpp
     tests/app/GuitarSynthTests.cpp
     tests/app/DrumSynthTests.cpp
+    tests/app/SchedulerTests.cpp
+    tests/app/SequencerTests.cpp
     tests/app/MusicXmlParseTests.cpp
     tests/app/MidiFileWriterTests.cpp
     tests/app/ExportSamplesTests.cpp)
