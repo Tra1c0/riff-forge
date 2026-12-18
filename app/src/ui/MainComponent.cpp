@@ -353,6 +353,8 @@ void MainComponent::openListeningTest()
         sequencer->stop();
         sequencer->setLevels (0.8f, 0.0f, 0.0f, 0.8f);
         sequencer->setGuitarSound ({});
+        sequencer->setToneMode (ToneMode::Auto);   // same sound rules for real and generated riffs
+        sequencer->setSpace (0.35f);
         sequencer->setLoop (false);
         sequencer->setMetronome (false);
         sequencer->setPerformance (std::move (performance));

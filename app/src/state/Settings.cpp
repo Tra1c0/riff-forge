@@ -42,6 +42,8 @@ AppSettings loadSettings (const juce::File& file)
     s.masterLevel = level (p, "masterLevel", s.masterLevel);
     s.drive = level (p, "drive", s.drive);
     s.tone = level (p, "tone", s.tone);
+    s.space = level (p, "space", s.space);
+    s.toneMode = juce::jlimit (0, 2, p.getIntValue ("toneMode", s.toneMode));
     s.metronome = p.getBoolValue ("metronome", s.metronome);
     s.loop = p.getBoolValue ("loop", s.loop);
     return s;
@@ -63,6 +65,8 @@ bool saveSettings (const AppSettings& s, const juce::File& file)
     p.setValue ("masterLevel", static_cast<double> (s.masterLevel));
     p.setValue ("drive", static_cast<double> (s.drive));
     p.setValue ("tone", static_cast<double> (s.tone));
+    p.setValue ("space", static_cast<double> (s.space));
+    p.setValue ("toneMode", juce::jlimit (0, 2, s.toneMode));
     p.setValue ("metronome", s.metronome);
     p.setValue ("loop", s.loop);
     return p.save();

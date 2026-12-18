@@ -1,5 +1,7 @@
 #include "state/ListeningTest.h"
+#include "support/PerformanceFixtures.h"
 #include "support/UiTestUtils.h"
+#include "ui/TopBar.h"
 #include "ui/ListeningTestView.h"
 #include "ui/MainComponent.h"
 
@@ -491,6 +493,40 @@ TEST_CASE ("the style area opens the listening test with its values", "[app][hoe
     CHECK (dialogs->lastTest.resultsDir.parent_path() == std::filesystem::path (dir.getFullPathName().toStdString()));
     CHECK (dialogs->lastTest.generator != nullptr);
     CHECK (dialogs->lastTest.player.play != nullptr);
+}
+
+TEST_CASE ("the listening test plays with automatic voice and fixed space, then restores the settings", "[app][hoertest][ui]")
+{
+    const auto dir = freshFolder ("hoertestTone");
+    Rig r;
+    AppSettings settings;
+    settings.toneMode = 1;      // the user wants distorted everywhere
+    settings.space = 0.9f;
+    const auto profile = profileWith ({ { "Alpha", 5 }, { "Beta", 5 } });
+    const auto file = dir.getChildFile ("profile").getChildFile ("profil.json");
+    file.getParentDirectory().createDirectory();
+    REQUIRE (file.replaceWithText (juce::String::fromUTF8 (riff::style::profileToJson (profile).c_str())));
+    settings.profilePath = file.getFullPathName();
+    auto owned = std::make_unique<FakeDialogs>();
+    auto* dialogs = owned.get();
+    MainComponent main (r.session, r.engine, settings, std::move (owned));
+    main.setSize (1280, 800);
+    get<AppButton> (main, "styleHeader").onClick();
+    main.setStyleGenerator ([] (const riff::style::StyleProfile&, const riff::style::StyleRequest&) { return riff::style::StyleResult {}; });
+    click (get<AppButton> (main, "styleListening"));
+    REQUIRE (dialogs->listeningShown == 1);
+
+    // A let-ring texture is clean under Automatisch; the user's fixed "Verzerrt" must not matter during the test.
+    auto ring = perftest::band();
+    for (auto& n : ring.notes)
+        n.artic = riff::LetRing;
+    auto& seq = r.engine.sequencer();
+    applySound (settings, seq);
+    auto& player = dialogs->lastTest.player;
+    player.play (std::make_shared<const riff::Performance> (ring), 120);
+    CHECK (seq.cleanTone());
+    player.stop();
+    CHECK_FALSE (seq.cleanTone());      // the user's fixed choice is back
 }
 
 TEST_CASE ("screenshots of the listening test", "[app][screenshot][hoertest]")
