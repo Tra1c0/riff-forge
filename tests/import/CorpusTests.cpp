@@ -305,3 +305,52 @@ TEST_CASE ("corpus: missing root is reported", "[import]")
     CHECK (result.rootMissing);
     CHECK (result.errors.size() == 1);
 }
+
+TEST_CASE ("corpus: riff parts are listed beside the song and counted, a lead track counts none", "[import]")
+{
+    TempRoot t;
+    const auto dir = t.path / "Metal" / "Band";
+    // One two-bar figure played four times.
+    Riff r;
+    r.instrument = standardTuning (6);
+    const TimeSig pattern[] = { { 4, 4 } };
+    r.bars = layoutBars (pattern, 8);
+    const int frets[] = { 0, 0, 3, 5, 0, 0, 7, 3 };
+    for (int k = 0; k < 4; ++k)
+        for (int i = 0; i < 8; ++i)
+        {
+            Event e;
+            e.onset = (k * 8 + i) * kQuarter;
+            e.duration = kQuarter;
+            e.notes.push_back ({ 40 + frets[i], 0, frets[i] });
+            r.events.push_back (e);
+        }
+    put (dir, "Riffsong.rifftext", printRiffText (r, false));
+    // Same notes under another band, so the duplicate check (per band) leaves both alone.
+    const auto leadDir = t.path / "Metal" / "Lead Band";
+    put (leadDir, "Leadsong.rifftext", printRiffText (r, false));
+    put (leadDir, "Leadsong.meta.json", R"({ "spur": "lead" })");
+
+    const auto result = import::importCorpus (t.path);
+    REQUIRE (result.errors.empty());
+    REQUIRE (result.songs.size() == 2);
+    const auto& lead = result.songs[1];
+    const auto& rhythm = result.songs[0];
+    CHECK (rhythm.teile == 1);
+    CHECK (rhythm.riffFamilien == 1);
+    CHECK (lead.teile == 1);
+    CHECK (lead.riffFamilien == 0);
+    CHECK (loadJson (dir / "Riffsong.meta.json")["riffFamilien"] == 1);
+
+    std::ifstream in (dir / "Riffsong.teile.txt");
+    std::stringstream text;
+    text << in.rdbuf();
+    CHECK (text.str().find ("Takt 1-2: Riff, Familie 1, 4x gespielt") != std::string::npos);
+    CHECK (text.str().find ("Riff-Familien: 1") != std::string::npos);
+
+    // Band totals: the rhythm song counts, the lead song adds nothing.
+    REQUIRE (result.baender.size() == 2);
+    CHECK (result.baender[0].band == "Band");
+    CHECK (result.baender[0].riffFamilien == 1);
+    CHECK (result.baender[1].riffFamilien == 0);
+}

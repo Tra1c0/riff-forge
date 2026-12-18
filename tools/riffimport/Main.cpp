@@ -27,7 +27,7 @@ int runCorpus (const std::string& rootText)
             genre = b.genre;
             std::cout << genre << "\n";
         }
-        std::cout << "  " << b.band << ": " << b.songs << " Songs, " << b.takte << " Takte, " << b.zuPruefen << " zu prüfen, "
+        std::cout << "  " << b.band << ": " << b.songs << " Songs, " << b.takte << " Takte, " << b.riffFamilien << " Riff-Familien, " << b.zuPruefen << " zu prüfen, "
                   << b.bearbeitet << " bearbeitet, " << b.duplikate << " Duplikate, " << b.warnungen << " Warnungen\n";
     }
     for (const auto& w : result.warnings)

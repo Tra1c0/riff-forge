@@ -10,6 +10,7 @@
 #include <nlohmann/json.hpp>
 
 #include "riffcore/RiffText.h"
+#include "riffcore/Time.h"
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -135,6 +136,78 @@ bool writeSongFiles (const Song& song, const fs::path& rifftextPath, const fs::p
     return true;
 }
 
+namespace
+{
+/** A length in sixteenths, written as quarters where it divides ("3 Viertel", "7 Sechzehntel"). */
+std::string lengthText (Tick t)
+{
+    if (t % kQuarter == 0)
+        return std::to_string (t / kQuarter) + " Viertel";
+    if (t % kEighth == 0)
+        return std::to_string (t / kEighth) + " Achtel";
+    if (t % kSixteenth == 0)
+        return std::to_string (t / kSixteenth) + " Sechzehntel";
+    return std::to_string (t) + " Ticks";
+}
+}
+
+std::string teileReport (const Extraction& ex)
+{
+    std::ostringstream r;
+    r << "Teile: " << ex.parts.size() << ", Familien: " << ex.families << ", Riff-Familien: " << countRiffFamilies (ex)
+      << "\n";
+    r << "Nur Teile der Art Riff zählen fürs Bandprofil. Was falsch eingeordnet ist, hier melden.\n\n";
+    for (const auto& p : ex.parts)
+    {
+        int plays = 0;
+        for (const auto& o : p.occurrences)
+            plays += o.repeats;
+        r << "Takt " << p.firstBar;
+        if (p.barCount > 1)
+            r << "-" << (p.firstBar + p.barCount - 1);
+        r << ": " << partKindName (p.kind);
+        if (p.family >= 0)
+            r << ", Familie " << (p.family + 1);
+        r << ", " << plays << "x gespielt";
+        if (! p.barAligned)
+            r << ", Zyklus " << lengthText (p.length) << " gegen die Taktstriche";
+        if (! p.section.empty())
+            r << " [" << p.section << "]";
+        r << "\n";
+        if (p.occurrences.size() > 1)
+        {
+            r << "    Stellen:";
+            for (const auto& o : p.occurrences)
+            {
+                r << " T" << o.firstBar;
+                if (o.repeats > 1)
+                    r << " x" << o.repeats;
+                if (o.transpose != 0)
+                    r << " (" << (o.transpose > 0 ? "+" : "") << o.transpose << ")";
+            }
+            r << "\n";
+        }
+        for (const auto& why : p.reasons)
+            r << "    " << why << "\n";
+    }
+    return r.str();
+}
+
+int countRiffFamilies (const Extraction& ex)
+{
+    std::set<int> fams;
+    int once = 0;
+    for (const auto& p : ex.parts)
+        if (p.kind == PartKind::Riff)
+        {
+            if (p.family >= 0)
+                fams.insert (p.family);
+            else
+                ++once;
+        }
+    return static_cast<int> (fams.size()) + once;
+}
+
 std::vector<std::pair<int, int>> fingerprint (const Riff& riff)
 {
     std::vector<std::pair<int, int>> fp;
@@ -216,7 +289,7 @@ json toJson (const CorpusSong& s)
              { "qualitaet", s.qualitaet }, { "cover", s.cover }, { "spur", s.spur }, { "album", s.album },
              { "abschnitte", sectionsToJson (s.abschnitte) }, { "pdfHash", s.pdfHash }, { "importHash", s.importHash },
              { "bearbeitet", s.bearbeitet }, { "zuPruefen", s.zuPruefen }, { "takte", s.takte },
-             { "anschlaege", s.anschlaege } };
+             { "anschlaege", s.anschlaege }, { "teile", s.teile }, { "riffFamilien", s.riffFamilien } };
 }
 
 /** Fills s from the meta file content; missing or mistyped keys keep their defaults. */
@@ -248,6 +321,8 @@ void fromJson (const json& j, CorpusSong& s)
     num ("zuPruefen", s.zuPruefen);
     num ("takte", s.takte);
     num ("anschlaege", s.anschlaege);
+    num ("teile", s.teile);
+    num ("riffFamilien", s.riffFamilien);
 }
 
 std::vector<fs::path> sortedChildren (const fs::path& dir, bool directories)
@@ -357,6 +432,7 @@ private:
         const auto textPath = dir / pathFromUtf8 (stem + ".rifftext");
         const auto metaPath = dir / pathFromUtf8 (stem + ".meta.json");
         const auto checkPath = dir / pathFromUtf8 (stem + ".pruefen.txt");
+        const auto partsPath = dir / pathFromUtf8 (stem + ".teile.txt");
         std::error_code ec;
         const bool hasPdf = fs::is_regular_file (pdfPath, ec);
         const bool hasText = fs::is_regular_file (textPath, ec);
@@ -454,6 +530,17 @@ private:
             s.takte = static_cast<int> (riff->bars.size());
             s.anschlaege = static_cast<int> (riff->events.size());
             entry.print = fingerprint (*riff);
+
+            // Riff extraction: the review list beside the song, counts into the meta file. A lead track is
+            // listed too, but none of its parts count for the band profile.
+            const auto ex = extractParts (*riff, s.abschnitte);
+            s.teile = static_cast<int> (ex.parts.size());
+            s.riffFamilien = s.spur == "lead" ? 0 : countRiffFamilies (ex);
+            const auto report = teileReport (ex);
+            std::string oldReport;
+            if (! (readFile (partsPath, oldReport) && oldReport == report))
+                if (! writeFile (partsPath, report))
+                    error (relative (partsPath), "Teile-Liste nicht schreibbar");
         }
         else
         {
@@ -486,6 +573,8 @@ private:
             b.zuPruefen += s.zuPruefen;
             b.bearbeitet += s.bearbeitet ? 1 : 0;
             b.duplikate += s.duplikatVon.empty() ? 0 : 1;
+            if (s.duplikatVon.empty())
+                b.riffFamilien += s.riffFamilien;
         }
         for (const auto& w : result.warnings)
         {
@@ -515,7 +604,8 @@ private:
         json bands = json::array();
         for (const auto& b : result.baender)
             bands.push_back ({ { "genre", b.genre }, { "band", b.band }, { "songs", b.songs }, { "takte", b.takte },
-                               { "zuPruefen", b.zuPruefen }, { "bearbeitet", b.bearbeitet }, { "duplikate", b.duplikate } });
+                               { "zuPruefen", b.zuPruefen }, { "bearbeitet", b.bearbeitet }, { "duplikate", b.duplikate },
+                               { "riffFamilien", b.riffFamilien } });
         const json index = { { "songs", songs }, { "baender", bands } };
         if (! writeFile (root / "index.json", index.dump (2) + "\n"))
             error ("index.json", "Index nicht schreibbar");

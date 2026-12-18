@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "riffimport/Extract.h"
 #include "riffimport/Songsterr.h"
 
 namespace riff::import
@@ -46,6 +47,8 @@ struct CorpusSong
     int zuPruefen = 0;
     int takte = 0;
     int anschlaege = 0;
+    int teile = 0;              // parts the extraction found (riffs, fills, solos, ...)
+    int riffFamilien = 0;       // riff families that count for the band profile; 0 for a lead track
     std::string duplikatVon;    // path of the first song of the duplicate group; empty if none
 };
 
@@ -65,6 +68,7 @@ struct CorpusBand
     int bearbeitet = 0;
     int duplikate = 0;
     int warnungen = 0;
+    int riffFamilien = 0;
 };
 
 struct CorpusResult
@@ -76,8 +80,14 @@ struct CorpusResult
     std::vector<CorpusMessage> errors;
 };
 
-/** Imports every <root>/<genre>/<band>/<song>.pdf (or user-made .rifftext), writes .rifftext, .pruefen.txt and
-    .meta.json next to it and <root>/index.json. Never overwrites a rifftext the author edited. Deletes nothing. */
+/** The review list of the extracted parts ("teile") of a song as text: kind, bars, plays, reasons. */
+std::string teileReport (const Extraction&);
+
+/** Riff families of an extraction that count for a band profile (kind Riff, each family once). */
+int countRiffFamilies (const Extraction&);
+
+/** Imports every <root>/<genre>/<band>/<song>.pdf (or user-made .rifftext), writes .rifftext, .pruefen.txt,
+    .teile.txt and .meta.json next to it and <root>/index.json. Never overwrites a rifftext the author edited. Deletes nothing. */
 CorpusResult importCorpus (const std::filesystem::path& root);
 
 /** Transposition-invariant fingerprint: (interval to the lowest note of the previous event, duration) per event. */
