@@ -71,6 +71,7 @@ enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
+    tests/support/NoCrtDialogs.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
@@ -86,6 +87,7 @@ if (MSVC)
 endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
+    tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
