@@ -45,6 +45,31 @@ juce::String noteValue (const juce::String& ticks)
     return quarters (ticks) + de (" Viertel");
 }
 
+/** Semitones above the root as interval names: "8,3" -> "kleine Sexte, kleine Terz". */
+juce::String intervals (const juce::String& list)
+{
+    static const char* names[] = { "Grundton", "kleine Sekunde", "große Sekunde", "kleine Terz", "große Terz", "Quarte",
+                                   "Tritonus", "Quinte", "kleine Sexte", "große Sexte", "kleine Septime", "große Septime" };
+    juce::StringArray out;
+    for (const auto& item : juce::StringArray::fromTokens (list, ",", ""))
+    {
+        if (! item.trim().containsOnly ("-0123456789") || item.trim().isEmpty())
+        {
+            out.add (item.trim()); // unexpected value: show it as it is
+            continue;
+        }
+        const int semis = item.trim().getIntValue();
+        const int octave = semis >= 0 ? semis / 12 : -((11 - semis) / 12);
+        auto text = de (names[semis - octave * 12]);
+        if (octave > 0)
+            text << " + " << octave << (octave == 1 ? " Oktave" : " Oktaven");
+        else if (octave < 0)
+            text << de (" − ") << -octave << (octave == -1 ? " Oktave" : " Oktaven");
+        out.add (text);
+    }
+    return out.joinIntoString (", ");
+}
+
 juce::String position (const Entry& e, const char* name = "tick")
 {
     const auto it = e.args.find (name);
@@ -134,7 +159,7 @@ std::map<std::string, Fn> buildSentences()
     put ("type.tremolo.slowed", [] (const Entry& e) { return de ("Das Tremolo war für das Tempo zu schnell und läuft in Schritten von ") + noteValue (arg (e, "step")) + de ("."); });
 
     // Pitch
-    put ("pitch.cell", [] (const Entry& e) { return de ("Tonmotiv aus den Stufen ") + arg (e, "degrees") + de (" gebildet."); });
+    put ("pitch.cell", [] (const Entry& e) { return de ("Tonmotiv gebildet: ") + intervals (arg (e, "degrees")) + de (" (über dem Grundton)."); });
     fixed ("pitch.noCandidates", "Keine passenden Töne gefunden; der Grundton wurde genommen.");
     put ("pitch.op", [] (const Entry& e)
          { return de ("Ton-Operator ") + quote (opDe (arg (e, "op"))) + de (" (Wert ") + arg (e, "a") + de (") angewendet."); });

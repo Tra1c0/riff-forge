@@ -108,6 +108,12 @@ TEST_CASE ("explanation sentences", "[app][explain]")
     REQUIRE (t.contains ("a"));
     REQUIRE (t.contains ("Praxis-Default"));
 
+    riff::ExplainEntry cell { "pitch", "pitch.cell", "S-HURON", -1, { { "degrees", "8,3,0,14,-1" } } };
+    REQUIRE (explainText (cell, l.reg).contains (juce::String (juce::CharPointer_UTF8 (
+        "kleine Sexte, kleine Terz, Grundton, große Sekunde + 1 Oktave, große Septime − 1 Oktave (über dem Grundton)"))));
+    riff::ExplainEntry oddCell { "pitch", "pitch.cell", "S-HURON", -1, { { "degrees", "x" } } };
+    REQUIRE (explainText (oddCell, l.reg).contains ("x"));
+
     riff::ExplainEntry missingArg { "rhythm", "rhythm.cell", "PRAXIS", -1, {} };
     REQUIRE (explainText (missingArg, l.reg).isNotEmpty());
 }
