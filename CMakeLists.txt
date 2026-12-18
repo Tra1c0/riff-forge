@@ -36,7 +36,8 @@ add_library(riffcore STATIC
     core/src/Fretboard.cpp
     core/src/Playability.cpp
     core/src/Technique.cpp
-    core/src/Metrics.cpp)
+    core/src/Metrics.cpp
+    core/src/Generate.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -115,7 +116,9 @@ add_executable(RiffCoreTests
     tests/core/FretboardTests.cpp
     tests/core/PlayabilityTests.cpp
     tests/core/TechniqueTests.cpp
-    tests/core/MetricsTests.cpp)
+    tests/core/MetricsTests.cpp
+    tests/core/GenerateTests.cpp
+    tests/core/GeneratePropertyTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

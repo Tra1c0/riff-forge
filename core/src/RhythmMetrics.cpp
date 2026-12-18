@@ -51,7 +51,16 @@ std::vector<int> lhlPerOnset (const PatternSpan& p, const MetricContext& ctx)
     // weight adds R - N. A metrical unit made up only of rests counts as one rest at its start.
     if (p.onsets.empty() || ctx.bars.empty() || ctx.grid <= 0 || p.length <= 0)
         return std::vector<int> (p.onsets.size(), 0);
-    auto w = [&] (Tick t) { return weightAt (ctx.bars, ctx.grouping, ctx.grid, t); };
+    const Tick total = ctx.bars.back().start + ctx.bars.back().sig.barTicks();
+    std::vector<int> table;                           // weights on the grid, looked up many times below
+    for (Tick t = 0; t < total; t += ctx.grid)
+        table.push_back (weightAt (ctx.bars, ctx.grouping, ctx.grid, t));
+    auto w = [&] (Tick t)
+    {
+        t %= total;
+        return t % ctx.grid == 0 ? table[static_cast<std::size_t> (t / ctx.grid)]
+                                 : weightAt (ctx.bars, ctx.grouping, ctx.grid, t);
+    };
     std::vector<int> per (p.onsets.size(), 0);
     for (std::size_t i = 0; i < p.onsets.size(); ++i)
     {
