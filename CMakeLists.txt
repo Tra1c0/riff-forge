@@ -68,7 +68,8 @@ add_library(riffapp INTERFACE)
 
 target_sources(riffapp
     INTERFACE
-        app/src/MainWindow.cpp)
+        app/src/MainWindow.cpp
+        app/src/export/MidiFileWriter.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -151,7 +152,8 @@ catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
     tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp
-    tests/app/MusicXmlParseTests.cpp)
+    tests/app/MusicXmlParseTests.cpp
+    tests/app/MidiFileWriterTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
     RIFF_TESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
