@@ -37,6 +37,8 @@ public:
     /** Reads sources.json and genres/*.json. Broken files are skipped and reported; with no valid file the old list stays. */
     std::vector<riff::LoadError> loadPresets (const std::filesystem::path& presetsDir);
     std::vector<std::string> presetIds() const;
+    /** Display name; the id itself if unknown. */
+    std::string presetName (std::string_view id) const;
     const riff::Preset* preset() const;
     const riff::SourceRegistry& sources() const;
     bool selectPreset (std::string_view id);

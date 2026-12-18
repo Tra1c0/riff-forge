@@ -152,6 +152,12 @@ std::vector<std::string> Session::presetIds() const
     return ids;
 }
 
+std::string Session::presetName (std::string_view id) const
+{
+    const auto* p = findPreset (id);
+    return p != nullptr ? p->name : std::string (id);
+}
+
 const riff::Preset* Session::findPreset (std::string_view id) const
 {
     for (const auto& p : presets_)
