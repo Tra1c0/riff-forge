@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" font-family="Segoe UI, sans-serif">
+<rect width="1280" height="800" fill="#f4f4f2"/>
+<rect x="0" y="0" width="1280" height="96" fill="#e6e6e3" stroke="#333"/>
+<line x1="0" y1="48" x2="1280" y2="48" stroke="#999"/>
+<rect x="0" y="96" width="272" height="624" fill="#ecece9" stroke="#333"/>
+<rect x="272" y="96" width="696" height="624" fill="#fafaf8" stroke="#333"/>
+<rect x="968" y="96" width="312" height="624" fill="#ecece9" stroke="#333"/>
+<rect x="0" y="720" width="1280" height="80" fill="#e6e6e3" stroke="#333"/>
+<line x1="0" y1="768" x2="1280" y2="768" stroke="#999"/>
+<text x="16" y="29" font-size="12" text-anchor="start" fill="#222" font-weight="400">Preset</text>
+<rect x="64" y="10" width="132" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="130.0" y="28.0" text-anchor="middle" font-size="13">Thrash ▾</text>
+<text x="214" y="29" font-size="12" text-anchor="start" fill="#222" font-weight="400">Modus</text>
+<rect x="258" y="10" width="86" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="301.0" y="28.0" text-anchor="middle" font-size="13">Rhythmus</text>
+<rect x="344" y="10" width="60" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="374.0" y="28.0" text-anchor="middle" font-size="13">Töne</text>
+<rect x="404" y="10" width="92" height="28" rx="3" fill="#333"/><text x="450" y="29" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">Gekoppelt</text>
+<text x="516" y="29" font-size="12" text-anchor="start" fill="#222" font-weight="400">Seed Rhythmus</text>
+<rect x="606" y="10" width="56" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="634.0" y="28.0" text-anchor="middle" font-size="13">1</text>
+<text x="674" y="29" font-size="12" text-anchor="start" fill="#222" font-weight="400">Seed Töne</text>
+<rect x="736" y="10" width="56" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="764.0" y="28.0" text-anchor="middle" font-size="13">1</text>
+<rect x="986" y="10" width="88" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1030.0" y="28.0" text-anchor="middle" font-size="13">Öffnen</text>
+<rect x="1080" y="10" width="96" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1128.0" y="28.0" text-anchor="middle" font-size="13">Speichern</text>
+<rect x="1182" y="10" width="82" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1223.0" y="28.0" text-anchor="middle" font-size="13">Audio …</text>
+<rect x="16" y="56" width="168" height="32" rx="3" fill="#333"/><text x="100" y="77" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">Töne neu erzeugen</text>
+<rect x="192" y="58" width="156" height="28" rx="3" fill="#ddd" stroke="#333" stroke-width="2"/><text x="270" y="77" font-size="12" text-anchor="middle" fill="#222" font-weight="400">[Schloss] Rhythmus sperren</text>
+<rect x="354" y="58" width="132" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="420.0" y="76.0" text-anchor="middle" font-size="12">Töne sperren</text>
+<rect x="756" y="56" width="32" height="32" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="772.0" y="76.0" text-anchor="middle" font-size="13">|&lt;</text>
+<rect x="794" y="56" width="32" height="32" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="810.0" y="76.0" text-anchor="middle" font-size="13">▶</text>
+<rect x="832" y="58" width="64" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="864.0" y="76.0" text-anchor="middle" font-size="13">Loop</text>
+<text x="908" y="77" font-size="12" text-anchor="start" fill="#222" font-weight="400">BPM</text>
+<rect x="938" y="58" width="52" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="964.0" y="76.0" text-anchor="middle" font-size="13">180</text>
+<rect x="1000" y="58" width="100" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1050.0" y="76.0" text-anchor="middle" font-size="13">Metronom</text>
+<text x="1112" y="77" font-size="12" text-anchor="start" fill="#222" font-weight="400">Lautstärke</text>
+<line x1="1180" y1="72" x2="1260" y2="72" stroke="#333" stroke-width="3"/><circle cx="1244" cy="72" r="6" fill="#333"/>
+<text x="16" y="123" font-size="14" text-anchor="start" fill="#222" font-weight="600">Parameter</text>
+<rect x="110" y="104" width="146" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="183.0" y="122.0" text-anchor="middle" font-size="12">Suchen …</text>
+<text x="16" y="160" font-size="13" text-anchor="start" fill="#222" font-weight="600">▾ Global</text>
+<rect x="30" y="168" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="188" font-size="11" text-anchor="start" fill="#222" font-weight="400">Tempo  180 BPM  [Praxis-Default]</text>
+<rect x="30" y="208" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="228" font-size="11" text-anchor="start" fill="#222" font-weight="400">Taktarten  4/4  [Praxis-Default]</text>
+<rect x="30" y="248" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="268" font-size="11" text-anchor="start" fill="#222" font-weight="400">Time Feel  Normal  [Garza 2021]</text>
+<rect x="30" y="288" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="308" font-size="11" text-anchor="start" fill="#222" font-weight="400">Riff-Länge  4 Takte  [Hudson 2021]</text>
+<rect x="30" y="328" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="348" font-size="11" text-anchor="start" fill="#222" font-weight="400">Stimmung  E2 … E4  6 Saiten  [Definition]</text>
+<text x="16" y="388" font-size="13" text-anchor="start" fill="#222" font-weight="600">▾ Rhythmus</text>
+<rect x="30" y="396" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="416" font-size="11" text-anchor="start" fill="#222" font-weight="400">Raster  Sechzehntel  [Praxis-Default]</text>
+<rect x="30" y="436" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="456" font-size="11" text-anchor="start" fill="#222" font-weight="400">Gallop-Anteil  55 %  [geändert] (zurücksetzen)</text>
+<rect x="30" y="476" width="226" height="34" fill="#fff" stroke="#bbb"/><text x="36" y="496" font-size="11" text-anchor="start" fill="#222" font-weight="400">Dichte  [x] von Zellen bestimmt  [Garza 2021]</text>
+<text x="16" y="536" font-size="13" text-anchor="start" fill="#222" font-weight="600">▸ Tonhöhe</text>
+<text x="16" y="564" font-size="13" text-anchor="start" fill="#222" font-weight="600">▸ Technik</text>
+<text x="16" y="592" font-size="13" text-anchor="start" fill="#222" font-weight="600">▸ Form</text>
+<text x="16" y="620" font-size="13" text-anchor="start" fill="#222" font-weight="600">▸ Spielbarkeit</text>
+<rect x="16" y="680" width="240" height="30" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="136.0" y="699.0" text-anchor="middle" font-size="12">Presets neu laden</text>
+<text x="288" y="123" font-size="14" text-anchor="start" fill="#222" font-weight="600">Riff</text>
+<text x="328" y="123" font-size="12" text-anchor="start" fill="#666" font-weight="400">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</text>
+<text x="344.0" y="168" font-size="12" text-anchor="start" fill="#222" font-weight="600">A</text>
+<text x="344.0" y="190" font-size="12" text-anchor="start" fill="#666" font-weight="400">Takt 1</text>
+<rect x="593.0" y="176" width="44" height="20" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="615.0" y="190.0" text-anchor="middle" font-size="11">neu</text>
+<text x="651.0" y="168" font-size="12" text-anchor="start" fill="#222" font-weight="600">A</text>
+<text x="651.0" y="190" font-size="12" text-anchor="start" fill="#666" font-weight="400">Takt 2</text>
+<rect x="900.0" y="176" width="44" height="20" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="922.0" y="190.0" text-anchor="middle" font-size="11">neu</text>
+<text x="302" y="214" font-size="10" text-anchor="start" fill="#666" font-weight="400">Anschlag ⊓ V  ·  Akzent &gt;  ·  P.M. - - -</text>
+<line x1="302" y1="226" x2="952" y2="226" stroke="#888"/>
+<line x1="302" y1="241" x2="952" y2="241" stroke="#888"/>
+<line x1="302" y1="256" x2="952" y2="256" stroke="#888"/>
+<line x1="302" y1="271" x2="952" y2="271" stroke="#888"/>
+<line x1="302" y1="286" x2="952" y2="286" stroke="#888"/>
+<line x1="302" y1="301" x2="952" y2="301" stroke="#888"/>
+<text x="332" y="305" font-size="11" text-anchor="start" fill="#222" font-weight="400">0  0 0  0  0 0  0  0 0  3/5 …</text>
+<rect x="332" y="308" width="596" height="28" fill="none" stroke="#bbb" stroke-dasharray="4 3"/><text x="620.0" y="326" font-size="11" text-anchor="middle" fill="#666" font-weight="400">Rhythmus-Notation: Hälse, Balken, Pausen, Bindebögen</text>
+<text x="344.0" y="368" font-size="12" text-anchor="start" fill="#222" font-weight="600">A&#x27;</text>
+<text x="344.0" y="390" font-size="12" text-anchor="start" fill="#666" font-weight="400">Takt 3</text>
+<rect x="593.0" y="376" width="44" height="20" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="615.0" y="390.0" text-anchor="middle" font-size="11">neu</text>
+<text x="651.0" y="368" font-size="12" text-anchor="start" fill="#222" font-weight="600">B</text>
+<text x="651.0" y="390" font-size="12" text-anchor="start" fill="#666" font-weight="400">Takt 4</text>
+<rect x="900.0" y="376" width="44" height="20" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="922.0" y="390.0" text-anchor="middle" font-size="11">neu</text>
+<text x="302" y="414" font-size="10" text-anchor="start" fill="#666" font-weight="400">Anschlag ⊓ V  ·  Akzent &gt;  ·  P.M. - - -</text>
+<line x1="302" y1="426" x2="952" y2="426" stroke="#888"/>
+<line x1="302" y1="441" x2="952" y2="441" stroke="#888"/>
+<line x1="302" y1="456" x2="952" y2="456" stroke="#888"/>
+<line x1="302" y1="471" x2="952" y2="471" stroke="#888"/>
+<line x1="302" y1="486" x2="952" y2="486" stroke="#888"/>
+<line x1="302" y1="501" x2="952" y2="501" stroke="#888"/>
+<text x="332" y="505" font-size="11" text-anchor="start" fill="#222" font-weight="400">0  0 0  0  0 0  0  0 0  3/5 …</text>
+<rect x="332" y="508" width="596" height="28" fill="none" stroke="#bbb" stroke-dasharray="4 3"/><text x="620.0" y="526" font-size="11" text-anchor="middle" fill="#666" font-weight="400">Rhythmus-Notation: Hälse, Balken, Pausen, Bindebögen</text>
+<line x1="562" y1="200" x2="562" y2="342" stroke="#333" stroke-width="2"/><text x="568" y="208" font-size="10" text-anchor="start" fill="#333" font-weight="400">Abspielposition</text>
+<rect x="0" y="0" width="0" height="0"/>
+<line x1="272" y1="688" x2="968" y2="688" stroke="#999"/><text x="288" y="709" font-size="11" text-anchor="start" fill="#666" font-weight="400">Auswahl: Takt 2, Schlag 4    M Palm-Mute  A Akzent  Entf Pause  ↑↓ Ton verschieben</text>
+<rect x="980" y="104" width="144" height="28" fill="#333"/><text x="1052" y="123" font-size="13" text-anchor="middle" fill="#fff" font-weight="600">Erklärung</text>
+<rect x="1124" y="104" width="144" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1196.0" y="122.0" text-anchor="middle" font-size="13">Messwerte</text>
+<text x="984" y="160" font-size="12" text-anchor="start" fill="#555" font-weight="600">Form</text>
+<text x="984" y="178" font-size="11" text-anchor="start" fill="#222" font-weight="400">Schema AAAB gewählt …  [Easley 2015]</text>
+<text x="984" y="200" font-size="11" text-anchor="start" fill="#222" font-weight="400">Takt 3 ist Variation A&#x27; …  [T3]</text>
+<text x="984" y="222" font-size="11" text-anchor="start" fill="#222" font-weight="400">Schluss durch Verlängerung …  [T4]</text>
+<text x="984" y="252" font-size="12" text-anchor="start" fill="#555" font-weight="600">Rhythmus</text>
+<text x="984" y="270" font-size="11" text-anchor="start" fill="#222" font-weight="400">Riff-Typ „Pedalton“ …  [Garza 2021]</text>
+<text x="984" y="292" font-size="11" text-anchor="start" fill="#222" font-weight="400">Rhythmuszelle „gallop“ …  [Premier Guitar]</text>
+<text x="984" y="322" font-size="12" text-anchor="start" fill="#555" font-weight="600">Töne</text>
+<text x="984" y="340" font-size="11" text-anchor="start" fill="#222" font-weight="400">Pedalton E, Grundtonschritte …</text>
+<text x="984" y="370" font-size="12" text-anchor="start" fill="#555" font-weight="600">Griffbrett</text>
+<text x="984" y="388" font-size="11" text-anchor="start" fill="#222" font-weight="400">Bund 0 bis 8, max. 2 Lagenwechsel …</text>
+<text x="984" y="418" font-size="12" text-anchor="start" fill="#555" font-weight="600">Technik</text>
+<text x="984" y="436" font-size="11" text-anchor="start" fill="#222" font-weight="400">Palm-Mute nur auf dem Pedalton …</text>
+<text x="16" y="749" font-size="12" text-anchor="start" fill="#222" font-weight="400">Variation</text>
+<rect x="74" y="730" width="130" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="139.0" y="748.0" text-anchor="middle" font-size="13">Drehen ▾</text>
+<text x="214" y="749" font-size="12" text-anchor="start" fill="#222" font-weight="400">Wert</text>
+<rect x="246" y="730" width="44" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="268.0" y="748.0" text-anchor="middle" font-size="13">1</text>
+<text x="300" y="749" font-size="12" text-anchor="start" fill="#222" font-weight="400">Bereich</text>
+<rect x="350" y="730" width="120" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="410.0" y="748.0" text-anchor="middle" font-size="13">ganzes Riff ▾</text>
+<rect x="478" y="730" width="86" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="521.0" y="748.0" text-anchor="middle" font-size="13">Anwenden</text>
+<rect x="584" y="730" width="110" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="639.0" y="748.0" text-anchor="middle" font-size="13">Rückgängig</text>
+<rect x="700" y="730" width="116" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="758.0" y="748.0" text-anchor="middle" font-size="13">Wiederholen</text>
+<rect x="1016" y="730" width="120" height="28" rx="3" fill="#fff" stroke="#333" stroke-width="1"/><text x="1076.0" y="748.0" text-anchor="middle" font-size="13">Exportieren ▾</text>
+<rect x="1144" y="728" width="120" height="32" rx="4" fill="#fff" stroke="#333" stroke-dasharray="4 3"/><text x="1204" y="749" font-size="12" text-anchor="middle" fill="#222" font-weight="600">⋮⋮ MIDI ziehen</text>
+<text x="16" y="789" font-size="11" text-anchor="start" fill="#444" font-weight="400">Hinweiszeile: Töne neu erzeugt mit Seed Töne 1. Der Rhythmus blieb gesperrt.</text>
+<text x="1264" y="789" font-size="11" text-anchor="end" fill="#666" font-weight="400">● Ungespeicherte Änderungen</text>
+<text x="136.0" y="668" font-size="10" text-anchor="middle" fill="#999" font-weight="400">272 px</text>
+<text x="1124.0" y="708" font-size="10" text-anchor="middle" fill="#999" font-weight="400">312 px</text>
+<text x="620.0" y="680" font-size="10" text-anchor="middle" fill="#999" font-weight="400">TAB-Bereich, scrollt senkrecht</text>
+</svg>

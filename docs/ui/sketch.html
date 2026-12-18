@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>riff-forge · UI-Skizze zur Freigabe</title>
+<meta name="viewport" content="width=1360">
+<style>
+:root{--bg:#121315;--panel:#1a1c1f;--raised:#24272b;--hover:#2b2f34;--line:#2f3338;--text:#e8e5de;--text2:#aaa79f;--text3:#8f8c85;
+--accent:#e3a33e;--accent-ink:#1c1406;--accent-soft:rgba(227,163,62,.14);--warn:#e8826a;--warn-soft:rgba(232,130,106,.12)}
+*{box-sizing:border-box;margin:0}
+html{background:#0c0d0e;color:var(--text);font:13px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:var(--accent-ink)}
+body{padding:32px 40px 64px;min-width:1360px}
+.doc{max-width:1280px;margin:0 0 24px}
+.doc h1{font-size:22px;font-weight:600;margin-bottom:6px}
+.doc p{color:var(--text2);max-width:72ch}
+.doc h2{font-size:17px;font-weight:600;margin:48px 0 6px}
+.win{border:1px solid #3a3e44;border-radius:8px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.title{height:32px;background:#202225;display:flex;align-items:center;padding-left:14px;color:var(--text2);font-size:12px}
+.tt{flex:1}.wc{display:flex}.wc i{width:46px;height:32px;position:relative}
+.wc i::after{content:"";position:absolute;left:18px;top:15px;width:10px;border-top:1px solid var(--text2)}
+.wc i.mx::after{top:11px;height:9px;border:1px solid var(--text2)}
+.wc i.cl::before,.wc i.cl::after{content:"";position:absolute;left:17px;top:15px;width:12px;border-top:1px solid var(--text2);transform:rotate(45deg);height:0;border-left:0}
+.wc i.cl::before{transform:rotate(-45deg)}
+.app{display:grid;grid-template-columns:272px 1fr 312px;grid-template-rows:96px 1fr 80px;grid-template-areas:"top top top" "left center right" "bottom bottom bottom";background:var(--bg);overflow:hidden}
+.app.mini{display:block;border:1px solid var(--line);border-radius:6px}
+.top{grid-area:top;background:var(--panel);border-bottom:1px solid var(--line)}
+.left{grid-area:left;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.center{grid-area:center;background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+.right{grid-area:right;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.bottom{grid-area:bottom;background:var(--panel);border-top:1px solid var(--line)}
+.solo{border:0}
+.tb,.bb{display:flex;align-items:center;gap:8px;padding:0 16px}
+.tb{height:48px}.tb.r1{border-bottom:1px solid var(--line)}
+.bb.r1{height:48px}.bb.r2{height:32px;border-top:1px solid var(--line);color:var(--text2);font-size:12px;gap:8px;background:#17191b}
+.bb.r2.warn{color:#f0b3a3;background:var(--warn-soft)}.bb.r2.warn .ic{color:var(--warn)}
+.sp{flex:1}.sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+.lab{color:var(--text2);font-size:12px;white-space:nowrap}
+.ic{width:16px;height:16px;flex:none}.ic.sm{width:14px;height:14px}
+.field{display:inline-flex;align-items:center;height:28px;padding:0 8px;background:var(--raised);border:1px solid #363a40;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.field.sel{justify-content:space-between;gap:6px}.field.sel .ic{color:var(--text2)}
+.unit{color:var(--text3);font-size:12px;margin-left:4px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:4px;border:1px solid transparent;background:none;color:var(--text);font:inherit;white-space:nowrap;cursor:default}
+.btn.ghost{color:var(--text2)}.btn.ghost:hover{background:var(--hover);color:var(--text)}
+.btn.sec{background:var(--raised);border-color:#363a40}
+.btn.pri{background:var(--accent);color:var(--accent-ink);font-weight:600;height:32px;padding:0 14px}
+.btn.lk{border-color:#363a40;color:var(--text2)}
+.btn.lk.on{background:var(--accent-soft);border-color:rgba(227,163,62,.55);color:var(--text)}.btn.lk.on .ic{color:var(--accent)}
+.btn.tg{color:var(--text2);border-color:#363a40}.btn.tg.on{color:var(--text);background:var(--raised)}.btn.tg.on .ic{color:var(--accent)}
+.dis,.btn.dis{opacity:.38;pointer-events:none}
+.ib{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:4px;border:0;background:none;color:var(--text2)}
+.ib.lg{width:32px;height:32px;color:var(--text)}.ib.play{background:var(--raised);border:1px solid #363a40}
+.tp{display:inline-flex;gap:6px;align-items:center;margin-right:6px}
+.segs{display:inline-flex;background:var(--raised);border:1px solid #363a40;border-radius:5px;padding:2px}
+.sg{padding:0 11px;height:22px;display:inline-flex;align-items:center;border-radius:3px;color:var(--text2)}
+.sg.on{background:#3a3e45;color:var(--text);font-weight:600}
+.vol{display:inline-flex;align-items:center;gap:6px;color:var(--text2)}.vol .slider{width:72px}
+.slider{position:relative;display:inline-block;width:64px;height:4px;border-radius:2px;background:#3a3e44;margin-left:10px}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;background:var(--text2);border-radius:2px}
+.slider .knob{position:absolute;top:-5px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.ph,.ch{height:44px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);flex:none}
+.h{font-weight:600;font-size:14px}
+.meta{color:var(--text2);font-size:12px}
+.search{flex:1;display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;background:var(--raised);border:1px solid #363a40;border-radius:4px;color:var(--text3)}
+.plist{flex:1;overflow:hidden;padding:4px 0}
+.grp{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 16px 0 10px;font-weight:600}
+.grp span:first-child{display:flex;align-items:center;gap:6px}.grp .ic{color:var(--text2)}
+.grp:not(.open){color:var(--text2)}
+.cnt{color:var(--text3);font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
+.prow{padding:3px 16px 7px 30px}
+.pl{display:flex;align-items:center;gap:6px;height:18px;font-size:12px;color:var(--text2)}
+.pl>span:first-child{flex:1}
+.pc{display:flex;align-items:center;gap:4px;margin-top:2px}
+.badge{font-size:11px;color:var(--text3);border-bottom:1px dotted #6a6760;line-height:14px}
+.badge.chg{color:var(--accent);border-bottom-color:rgba(227,163,62,.5)}
+.tog{width:30px;height:16px;border-radius:8px;background:#3a3e44;position:relative;flex:none}
+.tog span{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--text2)}
+.tog.on{background:rgba(227,163,62,.45)}.tog.on span{left:16px;background:var(--text)}
+.tl{font-size:12px;color:var(--text2);margin-left:6px}
+.pf{padding:8px 12px;border-top:1px solid var(--line)}
+.cv{flex:1;overflow:hidden;padding-top:8px}
+.tab text{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.tab .sn{fill:var(--text3);font-size:11px;dominant-baseline:central}
+.tab .ts{fill:var(--text);font-size:19px;font-weight:700;text-anchor:middle}
+.tab .fr{fill:var(--text);font-size:12.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.tab .fx{fill:var(--text2);font-size:12px;text-anchor:middle;dominant-baseline:central}
+.tab .slot{fill:var(--text2);font-size:12px;font-weight:600}
+.tab .bh{fill:var(--text2);font-size:12px}
+.tab .pm{fill:var(--text3);font-size:10px;font-weight:600}
+.tab .cy{fill:var(--text2);font-size:10px}
+.tab .wt{fill:var(--warn);font-size:11px}
+.tab .neu rect{fill:var(--raised);stroke:#40444a}.tab .neu text{fill:var(--text);font-size:11px}
+.tab .neu.dis{opacity:.38}
+.chint{height:32px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-top:1px solid var(--line);color:var(--text2);font-size:12px}
+kbd{font:600 11px "Segoe UI",sans-serif;padding:1px 5px;margin:0 2px 0 8px;border:1px solid #44484e;border-bottom-width:2px;border-radius:3px;color:var(--text)}
+kbd+kbd{margin-left:0}
+.empty{height:100%;min-height:220px;display:grid;place-items:center;color:var(--text2);font-size:14px}
+.band-legacy{display:flex;gap:8px;align-items:flex-start;padding:8px 16px;background:var(--accent-soft);color:var(--text);font-size:12px;border-bottom:1px solid rgba(227,163,62,.35)}
+.band-legacy .ic{color:var(--accent);margin-top:1px}
+.tabs{display:flex;margin:8px 12px;background:var(--raised);border:1px solid #363a40;border-radius:5px;padding:2px;flex:none}
+.tabs .tab{flex:1;text-align:center;height:26px;line-height:26px;border-radius:3px;color:var(--text2)}
+.tabs .tab.on{background:#3a3e45;color:var(--text);font-weight:600}
+.elist,.mlist{flex:1;overflow:hidden;padding:0 16px 12px}
+.elist h4,.mlist h4{font-size:12px;font-weight:600;color:var(--text2);margin:14px 0 4px}
+.elist h4:first-child{margin-top:6px}
+.elist ul{list-style:none;padding:0}
+.elist li{padding:6px 0;border-bottom:1px solid #24272b}
+.elist li:last-child{border-bottom:0}
+.elist p{font-size:12.5px;line-height:1.45}
+.exm{display:flex;gap:6px;margin-top:3px;align-items:center}
+.src{font-size:11px;color:var(--text3);border-bottom:1px dotted #6a6760}
+.barref{font-size:11px;padding:0 5px;border-radius:3px;background:var(--raised);border:1px solid #3a3e44;color:var(--text)}
+.mrow{display:grid;grid-template-columns:1fr 92px;grid-template-rows:auto auto;column-gap:8px;padding:8px 0;border-bottom:1px solid #24272b}
+.mn{font-size:12.5px;border-bottom:1px dotted transparent}
+.mv{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mb{position:relative;height:6px;border-radius:3px;background:#2c3035;margin-top:7px}
+.mb .band{position:absolute;top:0;bottom:0;background:#4b5058;border-radius:3px}
+.mb .mk{position:absolute;top:-4px;width:3px;height:14px;margin-left:-1.5px;border-radius:1px;background:var(--text)}
+.mb .mk.lo{background:var(--warn)}
+.mw{font-size:11px;color:var(--text2);text-align:right;align-self:end}.mw.lo{color:var(--warn)}
+.mlist dl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:12.5px}
+.mlist dt{color:var(--text2)}.mlist dd{font-variant-numeric:tabular-nums;text-align:right}
+.note{margin-top:12px;font-size:11.5px;color:var(--text3)}
+.drag{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 8px;border:1px dashed #5a5e64;border-radius:5px;color:var(--text);background:#202326;font-weight:600}
+.drag .ic{color:var(--text2)}
+.dirty{color:var(--text3)}
+.dirty::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--text2);margin-right:6px;vertical-align:1px}
+.states{display:flex;flex-wrap:wrap;gap:32px 40px;max-width:1280px}
+.crop{display:flex;flex-direction:column;gap:10px}
+.crop figcaption{display:flex;flex-direction:column;gap:2px;max-width:620px}
+.crop figcaption strong{font-weight:600;font-size:14px}.crop figcaption span{color:var(--text2);font-size:12.5px}
+.cbox{display:flex;flex-direction:column;gap:12px}
+.dlg{background:#222528;border:1px solid #3a3e44;border-radius:8px;padding:20px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.dlg h3{font-size:15px;font-weight:600;margin-bottom:8px}.dlg p{color:var(--text2)}
+.db{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.menu{background:#222528;border:1px solid #3a3e44;border-radius:6px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.menu div{padding:7px 12px;border-radius:4px}.menu div:first-child{background:var(--hover)}
+.menu .msep{padding:0;height:1px;background:var(--line);margin:4px 0}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;max-width:1280px;margin-top:16px;color:var(--text2);font-size:12.5px}
+.legend b{color:var(--text);font-weight:600}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-play" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5v9l7.5-4.5z" fill="currentColor" stroke="none"/></symbol><symbol id="i-start" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3.5v9" /><path d="M12 3.5v9L5.5 8z" fill="currentColor" stroke="none"/></symbol><symbol id="i-loop" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a4 4 0 0 1 4-4h5"/><path d="M10 2l2 2-2 2"/><path d="M13 8a4 4 0 0 1-4 4H4"/><path d="M6 14l-2-2 2-2"/></symbol><symbol id="i-metro" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 2.5h5l2.5 11h-10z"/><path d="M8 11l3.5-7"/><path d="M4 10.5h8"/></symbol><symbol id="i-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol><symbol id="i-unlock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 4.8-1"/></symbol><symbol id="i-dice" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><circle cx="5.7" cy="5.7" r=".9" fill="currentColor"/><circle cx="10.3" cy="10.3" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/></symbol><symbol id="i-undo" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5L3 7l2.5 2.5"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H7"/></symbol><symbol id="i-redo" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4.5L13 7l-2.5 2.5"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H9"/></symbol><symbol id="i-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5L8 10l3.5-3.5"/></symbol><symbol id="i-chevr" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5L10 8l-3.5 3.5"/></symbol><symbol id="i-search" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/></symbol><symbol id="i-gear" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6l1.4 1.4M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/></symbol><symbol id="i-open" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5V12.5h10.5l1.5-5H4.5L3 12"/><path d="M2 4.5V3h4l1.5 1.5H12V7.5"/></symbol><symbol id="i-save" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h8l2 2v9H3z"/><path d="M5.5 2.5v3h5v-3"/><rect x="5" y="9" width="6" height="4.5"/></symbol><symbol id="i-reset" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2"/><path d="M4.5 2.5v2.5H7"/></symbol><symbol id="i-grip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="4" r=".9" fill="currentColor"/><circle cx="10" cy="4" r=".9" fill="currentColor"/><circle cx="6" cy="8" r=".9" fill="currentColor"/><circle cx="10" cy="8" r=".9" fill="currentColor"/><circle cx="6" cy="12" r=".9" fill="currentColor"/><circle cx="10" cy="12" r=".9" fill="currentColor"/></symbol><symbol id="i-info" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M8 7.3v3.7"/><circle cx="8" cy="5.1" r=".8" fill="currentColor"/></symbol><symbol id="i-warn" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l6 10.5H2z" stroke-linejoin="round"/><path d="M8 6.5v3"/><circle cx="8" cy="11.3" r=".8" fill="currentColor"/></symbol><symbol id="i-export" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10V2.5"/><path d="M5 5.5l3-3 3 3"/><path d="M3 9.5v4h10v-4"/></symbol><symbol id="i-refresh" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.5"/><path d="M12 2v3h-3"/></symbol><symbol id="i-volume" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6h2.5l3-2.5v9l-3-2.5H2.5z"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5"/></symbol></svg>
+<div class="doc">
+<h1>riff-forge: Hauptfenster, UI-Skizze zur Freigabe</h1>
+<p>Statisches Bild in Originalgröße (1280 × 800 Inhalt plus Windows-Titelleiste). Nichts ist klickbar. Das Beispiel-Riff ist erfunden: Thrash, vier Takte, Schema AAAB. Gezeigter Moment: Rhythmus ist gesperrt, die Töne wurden gerade neu erzeugt, die Wiedergabe steht in Takt 2, der Akkord auf Schlag 4 von Takt 2 ist ausgewählt. Beschreibung aller Bedienelemente: <code>docs/ui/2026-12-18-ui-sketch.md</code>.</p>
+</div>
+<div class="win" style="width:1280px">
+<div class="title"><span class="tt">riff-forge — Unbenannt</span><span class="wc"><i></i><i class="mx"></i><i class="cl"></i></span></div>
+<div class="app" style="width:1280px;height:800px">
+<header class="top">
+<div class="tb r1">
+  <label class="lab">Preset</label><span class="field sel" style="width:132px">Thrash<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  <span class="sep"></span>
+  <label class="lab">Modus</label><span class="segs"><span class="sg">Rhythmus</span><span class="sg">Töne</span><span class="sg on">Gekoppelt</span></span>
+  <span class="sep"></span>
+  <label class="lab" title="Startwert des Zufalls für den Rhythmus. Gleicher Seed, gleiches Riff.">Seed Rhythmus</label><span class="field" style="width:56px">1</span>
+  <label class="lab" title="Startwert des Zufalls für die Töne.">Seed Töne</label><span class="field" style="width:56px">1</span>
+  <span class="sp"></span>
+  <button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg>Öffnen</button><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Speichern</button><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Audio</button>
+</div>
+<div class="tb r2">
+  <button class="btn pri" title="Strg+G"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>Töne neu erzeugen</button>
+  <button class="btn lk on" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Rhythmus sperren</button><button class="btn lk" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg>Töne sperren</button>
+  <span class="sp"></span>
+  <span class="tp">
+    <button class="ib lg" title="Zum Anfang"><svg class="ic" aria-hidden="true"><use href="#i-start"/></svg></button>
+    <button class="ib lg play" title="Start/Stopp (Leertaste)"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <button class="btn tg on"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg>Loop</button>
+  </span>
+  <label class="lab">BPM</label><span class="field" style="width:52px">180</span>
+  <button class="btn tg"><svg class="ic" aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
+  <span class="vol" title="Lautstärke gesamt"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg><span class="slider"><span class="fill" style="width:80%"></span><span class="knob" style="left:80%"></span></span></span>
+</div></header>
+<aside class="left">
+<div class="ph"><span class="h">Parameter</span><span class="search"><svg class="ic sm" aria-hidden="true"><use href="#i-search"/></svg><span>Suchen</span></span></div>
+<div class="plist">
+  <div class="grp open"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg>Global</span><span class="cnt">7</span></div>
+  <div class="prow"><div class="pl"><span>Tempo</span><span class="badge" title="Praxis-Default: vom Plan gesetzter Wert ohne Beleg in der Recherche. Frei änderbar.">Praxis-Default</span></div><div class="pc"><span class="field" style="width:56px">180</span><span class="unit">BPM</span><span class="slider"><span class="fill" style="width:38%"></span><span class="knob" style="left:38%"></span></span></div></div>
+  <div class="prow"><div class="pl"><span>Taktarten</span><span class="badge" title="Praxis-Default: vom Plan gesetzter Wert ohne Beleg in der Recherche.">Praxis-Default</span></div><div class="pc"><span class="field" style="width:120px">4/4</span></div></div>
+  <div class="prow"><div class="pl"><span>Time Feel</span><span class="badge" title="Garza 2021, Music Theory Online. Regel belegt durch: Time Feels im Metal.">Garza 2021</span></div><div class="pc"><span class="field sel" style="width:120px">Normal<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span></div></div>
+  <div class="prow"><div class="pl"><span>Riff-Länge</span><span class="badge" title="Hudson 2021, Music Theory Online: Module aus 2, 4 oder 8 Takten.">Hudson 2021</span></div><div class="pc"><span class="field" style="width:48px">4</span><span class="unit">Takte</span><span class="slider"><span class="fill" style="width:20%"></span><span class="knob" style="left:20%"></span></span></div></div>
+  <div class="prow"><div class="pl"><span>Stimmung</span><span class="badge" title="Definition: Standardstimmung, kein Ermessensspielraum.">Definition</span></div><div class="pc"><span class="field" style="width:150px">E2 A2 D3 G3 B3 E4</span><span class="field sel" style="width:80px">6 Saiten<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span></div></div>
+  <div class="grp open"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg>Rhythmus</span><span class="cnt">26</span></div>
+  <div class="prow"><div class="pl"><span>Raster</span><span class="badge" title="Praxis-Default">Praxis-Default</span></div><div class="pc"><span class="field sel" style="width:120px">Sechzehntel<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span></div></div>
+  <div class="prow"><div class="pl"><span>Gallop-Anteil</span><span class="badge chg" title="Weicht vom Preset ab. Preset-Wert: 0 %">geändert</span><button class="ib" title="Auf Preset-Wert zurücksetzen"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button></div><div class="pc"><span class="field" style="width:48px">55</span><span class="unit">%</span><span class="slider"><span class="fill" style="width:55%"></span><span class="knob" style="left:55%"></span></span></div></div>
+  <div class="prow"><div class="pl"><span>Dichte</span><span class="badge" title="Garza 2021: Dichte folgt aus Riff-Typ und Zelle.">Garza 2021</span></div><div class="pc"><span class="tog on"><span></span></span><span class="tl">von den Zellen bestimmt</span></div></div>
+  <div class="grp"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chevr"/></svg>Tonhöhe</span><span class="cnt">27</span></div>
+  <div class="grp"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chevr"/></svg>Technik</span><span class="cnt">9</span></div>
+  <div class="grp"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chevr"/></svg>Form</span><span class="cnt">3</span></div>
+  <div class="grp"><span><svg class="ic sm" aria-hidden="true"><use href="#i-chevr"/></svg>Spielbarkeit</span><span class="cnt">6</span></div>
+</div>
+<div class="pf"><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Presets neu laden</button></div>
+</aside>
+<main class="center"><div class="ch"><span class="h">Riff</span><span class="meta">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</span></div><div class="cv"><svg class="tab" width="696" height="454" viewBox="0 0 696 454" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabulatur mit Rhythmus-Notation">
+<text x="20" y="92" class="sn">e</text>
+<line x1="32" y1="92" x2="680" y2="92" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="107" class="sn">B</text>
+<line x1="32" y1="107" x2="680" y2="107" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="122" class="sn">G</text>
+<line x1="32" y1="122" x2="680" y2="122" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="137" class="sn">D</text>
+<line x1="32" y1="137" x2="680" y2="137" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="152" class="sn">A</text>
+<line x1="32" y1="152" x2="680" y2="152" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="167" class="sn">E</text>
+<line x1="32" y1="167" x2="680" y2="167" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="92" x2="32" y2="167" stroke="#6a6f77" stroke-width="1.5"/>
+<text x="49" y="115" class="ts">4</text><text x="49" y="150" class="ts">4</text>
+<path d="M70.0 20 V14 H369.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="18" class="slot">A</text>
+<text x="72.0" y="43" class="bh">Takt 1</text>
+<g class="neu"><title>Nur Takt 1 neu erzeugen</title><rect x="321.0" y="30" width="44" height="20" rx="4"/><text x="343.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="373.0" y1="92" x2="373.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="80" class="pm">P.M.</text>
+<path d="M100.0 76 H278.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="347.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M76.0 63 V58 H84.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="80.0" y="167" class="fr">0</text>
+<line x1="80.0" y1="178" x2="80.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M111.625 63 V58 H119.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="110.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="115.625" y="167" class="fr">0</text>
+<line x1="115.625" y1="178" x2="115.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M129.9375 58 L133.4375 64 L136.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="127.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="133.4375" y="167" class="fr">0</text>
+<line x1="133.4375" y1="178" x2="133.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M147.25 63 V58 H155.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="145.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="151.25" y="167" class="fr">0</text>
+<line x1="151.25" y1="178" x2="151.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M182.875 63 V58 H190.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="181.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="186.875" y="167" class="fr">0</text>
+<line x1="186.875" y1="178" x2="186.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M201.1875 58 L204.6875 64 L208.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="199.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="204.6875" y="167" class="fr">0</text>
+<line x1="204.6875" y1="178" x2="204.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M218.5 63 V58 H226.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="217.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="222.5" y="167" class="fr">0</text>
+<line x1="222.5" y1="178" x2="222.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M254.125 63 V58 H262.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="252.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="258.125" y="167" class="fr">0</text>
+<line x1="258.125" y1="178" x2="258.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M272.4375 58 L275.9375 64 L279.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="270.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="275.9375" y="167" class="fr">0</text>
+<line x1="275.9375" y1="178" x2="275.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M288.75 69 L298.75 73 L288.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M289.75 63 V58 H297.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="288.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="293.75" y="167" class="fr">3</text>
+<rect x="288.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="293.75" y="152" class="fr">5</text>
+<line x1="293.75" y1="178" x2="293.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M325.375 63 V58 H333.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="323.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="329.375" y="167" class="fr">1</text>
+<rect x="323.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="329.375" y="152" class="fr">3</text>
+<line x1="329.375" y1="178" x2="329.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M343.6875 58 L347.1875 64 L350.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="341.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="347.1875" y="167" class="fr">0</text>
+<line x1="347.1875" y1="178" x2="347.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="115.025" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="150.65" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="186.275" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="221.9" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="257.525" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="293.15" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="328.775" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<path d="M377.0 20 V14 H676.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="381.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="385.0" y="18" class="slot">A</text>
+<text x="379.0" y="43" class="bh">Takt 2</text>
+<g class="neu"><title>Nur Takt 2 neu erzeugen</title><rect x="628.0" y="30" width="44" height="20" rx="4"/><text x="650.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="680.0" y1="92" x2="680.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="381.0" y="80" class="pm">P.M.</text>
+<path d="M407.0 76 H585.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="654.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M383.0 63 V58 H391.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="381.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="387.0" y="167" class="fr">0</text>
+<line x1="387.0" y1="178" x2="387.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M418.625 63 V58 H426.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="417.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="422.625" y="167" class="fr">0</text>
+<line x1="422.625" y1="178" x2="422.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M436.9375 58 L440.4375 64 L443.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="434.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="440.4375" y="167" class="fr">0</text>
+<line x1="440.4375" y1="178" x2="440.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M454.25 63 V58 H462.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="452.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="458.25" y="167" class="fr">0</text>
+<line x1="458.25" y1="178" x2="458.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M489.875 63 V58 H497.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="488.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="493.875" y="167" class="fr">0</text>
+<line x1="493.875" y1="178" x2="493.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M508.1875 58 L511.6875 64 L515.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="506.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="511.6875" y="167" class="fr">0</text>
+<line x1="511.6875" y1="178" x2="511.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M525.5 63 V58 H533.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="524.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="529.5" y="167" class="fr">0</text>
+<line x1="529.5" y1="178" x2="529.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M561.125 63 V58 H569.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="559.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="565.125" y="167" class="fr">0</text>
+<line x1="565.125" y1="178" x2="565.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M579.4375 58 L582.9375 64 L586.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="577.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="582.9375" y="167" class="fr">0</text>
+<line x1="582.9375" y1="178" x2="582.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M595.75 69 L605.75 73 L595.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M596.75 63 V58 H604.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="595.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="600.75" y="167" class="fr">6</text>
+<rect x="595.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="600.75" y="152" class="fr">8</text>
+<rect x="591.75" y="142" width="18" height="35" rx="4" fill="none" stroke="#e3a33e" stroke-width="1.5"/>
+<line x1="600.75" y1="178" x2="600.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M632.375 63 V58 H640.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="630.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="636.375" y="167" class="fr">5</text>
+<rect x="630.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="636.375" y="152" class="fr">7</text>
+<line x1="636.375" y1="178" x2="636.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M650.6875 58 L654.1875 64 L657.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="648.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="654.1875" y="167" class="fr">0</text>
+<line x1="654.1875" y1="178" x2="654.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="386.4" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="422.025" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="457.65" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="493.275" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="528.9" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="564.525" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="600.15" y="201" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="635.775" y="196" width="19.0125" height="3" fill="#e8e5de"/>
+<path d="M488.875 52 H498.875 L493.875 58 Z" fill="#e3a33e"/><line x1="493.875" y1="56" x2="493.875" y2="208" stroke="#e3a33e" stroke-width="2"/>
+<text x="20" y="326" class="sn">e</text>
+<line x1="32" y1="326" x2="680" y2="326" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="341" class="sn">B</text>
+<line x1="32" y1="341" x2="680" y2="341" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="356" class="sn">G</text>
+<line x1="32" y1="356" x2="680" y2="356" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="371" class="sn">D</text>
+<line x1="32" y1="371" x2="680" y2="371" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="386" class="sn">A</text>
+<line x1="32" y1="386" x2="680" y2="386" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="401" class="sn">E</text>
+<line x1="32" y1="401" x2="680" y2="401" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="326" x2="32" y2="401" stroke="#6a6f77" stroke-width="1.5"/>
+<path d="M70.0 254 V248 H369.0 V254" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="240" width="26" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="252" class="slot">A&#x27;</text>
+<text x="72.0" y="277" class="bh">Takt 3</text>
+<g class="neu"><title>Nur Takt 3 neu erzeugen</title><rect x="321.0" y="264" width="44" height="20" rx="4"/><text x="343.0" y="278" text-anchor="middle">neu</text></g>
+<line x1="373.0" y1="326" x2="373.0" y2="401" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="314" class="pm">P.M.</text>
+<path d="M100.0 310 H278.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<path d="M76.0 297 V292 H84.0 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.5" y="394" width="11" height="14" fill="#1a1c1f"/><text x="80.0" y="401" class="fr">0</text>
+<line x1="80.0" y1="412" x2="80.0" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M111.625 297 V292 H119.625 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="110.125" y="394" width="11" height="14" fill="#1a1c1f"/><text x="115.625" y="401" class="fr">0</text>
+<line x1="115.625" y1="412" x2="115.625" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M129.9375 292 L133.4375 298 L136.9375 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="127.9375" y="394" width="11" height="14" fill="#1a1c1f"/><text x="133.4375" y="401" class="fr">0</text>
+<line x1="133.4375" y1="412" x2="133.4375" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M147.25 297 V292 H155.25 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="145.75" y="394" width="11" height="14" fill="#1a1c1f"/><text x="151.25" y="401" class="fr">0</text>
+<line x1="151.25" y1="412" x2="151.25" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M182.875 297 V292 H190.875 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="181.375" y="394" width="11" height="14" fill="#1a1c1f"/><text x="186.875" y="401" class="fr">0</text>
+<line x1="186.875" y1="412" x2="186.875" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M201.1875 292 L204.6875 298 L208.1875 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="199.1875" y="394" width="11" height="14" fill="#1a1c1f"/><text x="204.6875" y="401" class="fr">0</text>
+<line x1="204.6875" y1="412" x2="204.6875" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M218.5 297 V292 H226.5 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="217.0" y="394" width="11" height="14" fill="#1a1c1f"/><text x="222.5" y="401" class="fr">0</text>
+<line x1="222.5" y1="412" x2="222.5" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M236.8125 292 L240.3125 298 L243.8125 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="234.8125" y="394" width="11" height="14" fill="#1a1c1f"/><text x="240.3125" y="401" class="fr">0</text>
+<line x1="240.3125" y1="412" x2="240.3125" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M254.125 297 V292 H262.125 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="252.625" y="394" width="11" height="14" fill="#1a1c1f"/><text x="258.125" y="401" class="fr">1</text>
+<line x1="258.125" y1="412" x2="258.125" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M272.4375 292 L275.9375 298 L279.4375 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="270.4375" y="394" width="11" height="14" fill="#1a1c1f"/><text x="275.9375" y="401" class="fr">0</text>
+<line x1="275.9375" y1="412" x2="275.9375" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M288.75 303 L298.75 307 L288.75 311" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M289.75 297 V292 H297.75 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="288.25" y="394" width="11" height="14" fill="#1a1c1f"/><text x="293.75" y="401" class="fr">3</text>
+<rect x="288.25" y="379" width="11" height="14" fill="#1a1c1f"/><text x="293.75" y="386" class="fr">5</text>
+<line x1="293.75" y1="412" x2="293.75" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M324.375 303 L334.375 307 L324.375 311" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M325.375 297 V292 H333.375 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="323.875" y="394" width="11" height="14" fill="#1a1c1f"/><text x="329.375" y="401" class="fr">2</text>
+<rect x="323.875" y="379" width="11" height="14" fill="#1a1c1f"/><text x="329.375" y="386" class="fr">4</text>
+<line x1="329.375" y1="412" x2="329.375" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="435" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="115.025" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="150.65" y="435" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="186.275" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="221.9" y="435" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="221.9" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="239.7125" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="257.525" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="293.15" y="435" width="36.825" height="3" fill="#e8e5de"/>
+<path d="M377.0 254 V248 H676.0 V254" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="381.0" y="240" width="19" height="16" fill="#1a1c1f"/>
+<text x="385.0" y="252" class="slot">B</text>
+<text x="379.0" y="277" class="bh">Takt 4</text>
+<g class="neu"><title>Nur Takt 4 neu erzeugen</title><rect x="628.0" y="264" width="44" height="20" rx="4"/><text x="650.0" y="278" text-anchor="middle">neu</text></g>
+<line x1="680.0" y1="326" x2="680.0" y2="401" stroke="#6a6f77" stroke-width="1"/>
+<line x1="676.0" y1="326" x2="676.0" y2="401" stroke="#6a6f77" stroke-width="1"/>
+<rect x="678.5" y="326" width="3" height="75" fill="#6a6f77"/>
+<text x="452.25" y="314" class="pm">P.M.</text>
+<path d="M478.25 310 H514.6875" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<path d="M382.0 303 L392.0 307 L382.0 311" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M383.0 297 V292 H391.0 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="381.5" y="394" width="11" height="14" fill="#1a1c1f"/><text x="387.0" y="401" class="fr">0</text>
+<rect x="381.5" y="379" width="11" height="14" fill="#1a1c1f"/><text x="387.0" y="386" class="fr">2</text>
+<line x1="387.0" y1="412" x2="387.0" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M454.25 297 V292 H462.25 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="452.75" y="394" width="11" height="14" fill="#1a1c1f"/><text x="458.25" y="401" class="fr">0</text>
+<line x1="458.25" y1="412" x2="458.25" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M472.5625 292 L476.0625 298 L479.5625 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="470.5625" y="394" width="11" height="14" fill="#1a1c1f"/><text x="476.0625" y="401" class="fr">0</text>
+<line x1="476.0625" y1="412" x2="476.0625" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M489.875 297 V292 H497.875 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="488.375" y="394" width="11" height="14" fill="#1a1c1f"/><text x="493.875" y="401" class="fr">0</text>
+<line x1="493.875" y1="412" x2="493.875" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M508.1875 292 L511.6875 298 L515.1875 292" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="506.1875" y="394" width="11" height="14" fill="#1a1c1f"/><text x="511.6875" y="401" class="fr">0</text>
+<line x1="511.6875" y1="412" x2="511.6875" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M524.5 303 L534.5 307 L524.5 311" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M525.5 297 V292 H533.5 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="524.0" y="394" width="11" height="14" fill="#1a1c1f"/><text x="529.5" y="401" class="fr">6</text>
+<rect x="524.0" y="379" width="11" height="14" fill="#1a1c1f"/><text x="529.5" y="386" class="fr">8</text>
+<line x1="529.5" y1="412" x2="529.5" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M563.125 418 q3 3 6 -1 l-5 14" stroke="#e8e5de" stroke-width="1.6" fill="none"/><circle cx="564.125" cy="418" r="2" fill="#e8e5de"/>
+<path d="M595.75 303 L605.75 307 L595.75 311" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M596.75 297 V292 H604.75 V297" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="595.25" y="394" width="11" height="14" fill="#1a1c1f"/><text x="600.75" y="401" class="fr">1</text>
+<rect x="595.25" y="379" width="11" height="14" fill="#1a1c1f"/><text x="600.75" y="386" class="fr">3</text>
+<line x1="600.75" y1="412" x2="600.75" y2="438" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="457.65" y="435" width="54.6375" height="3" fill="#e8e5de"/>
+<rect x="457.65" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="475.4625" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<rect x="493.275" y="430" width="19.0125" height="3" fill="#e8e5de"/>
+<path d="M529.5 438 q2 -6 8 -10" stroke="#e8e5de" stroke-width="1.6" fill="none"/>
+</svg></div><div class="chint"><span>Auswahl: Takt 2, Schlag 4</span><span><kbd>M</kbd> Palm-Mute <kbd>A</kbd> Akzent <kbd>Entf</kbd> Pause <kbd>↑</kbd><kbd>↓</kbd> Ton verschieben</span></div></main>
+<aside class="right">
+<div class="tabs"><span class="tab on">Erklärung</span><span class="tab">Messwerte</span></div>
+<div class="elist">
+<h4>Form</h4><ul>
+<li><p>Schema AAAB gewählt: dreimal ein Modul, dann ein abschließender Takt.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Easley 2015</span></div></li>
+<li><p>Takt 3 ist eine Variation A': das letzte Viertel wurde fragmentiert.</p><div class="exm"><span class="barref" title="Zu Takt 3 springen">T3</span><span class="src" title="Vollständige Quellenangabe mit Adresse">Praxis-Default</span></div></li>
+<li><p>Schluss durch Verlängerung: der letzte Ton klingt eine Viertel.</p><div class="exm"><span class="barref" title="Zu Takt 4 springen">T4</span><span class="src" title="Vollständige Quellenangabe mit Adresse">Easley 2015</span></div></li>
+</ul>
+<h4>Rhythmus</h4><ul>
+<li><p>Riff-Typ „Pedalton“ passend zum Time Feel „Normal“ gewählt.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Garza 2021</span></div></li>
+<li><p>Rhythmuszelle „gallop“ gewählt.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Premier Guitar, Thrash</span></div></li>
+</ul>
+<h4>Töne</h4><ul>
+<li><p>Pedalton E auf der tiefen Leersaite, Grundtonschritte nach G und B.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Easley 2015, übertragen</span></div></li>
+</ul>
+<h4>Griffbrett</h4><ul>
+<li><p>Griffe zwischen Bund 0 und 8, höchstens 2 Lagenwechsel je Takt.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Sayegh 1989 u. a.</span></div></li>
+</ul>
+<h4>Technik</h4><ul>
+<li><p>Palm-Mute nur auf dem Pedalton, Akkorde offen und betont.</p><div class="exm"><span class="src" title="Vollständige Quellenangabe mit Adresse">Wikipedia: Thrash Metal</span></div></li>
+</ul>
+</div>
+</aside>
+<footer class="bottom">
+<div class="bb r1">
+  <label class="lab" title="Kleine, benannte Veränderung des Riffs statt neu würfeln.">Variation</label><span class="field sel" style="width:130px">Drehen<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  <label class="lab">Wert</label><span class="field" style="width:44px">1</span>
+  <label class="lab">Bereich</label><span class="field sel" style="width:120px">ganzes Riff<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  <button class="btn sec">Anwenden</button>
+  <span class="sep"></span>
+  <button class="btn ghost" title="Strg+Z"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Rückgängig</button><button class="btn ghost" title="Strg+Y"><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg>Wiederholen</button>
+  <span class="sp"></span>
+  <button class="btn sec" title="Strg+E"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg>Exportieren<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+  <span class="drag" title="Mit der Maus auf eine Cubase-Spur ziehen"><svg class="ic" aria-hidden="true"><use href="#i-grip"/></svg>MIDI ziehen</span>
+</div>
+<div class="bb r2 info"><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>Töne neu erzeugt mit Seed Töne 1. Der Rhythmus blieb gesperrt.</span><span class="sp"></span><span class="dirty">Ungespeicherte Änderungen</span></div></footer>
+</div></div>
+<div class="legend">
+<div><b>Kopfleiste oben.</b> Was erzeugt wird: Preset, Modus, Seeds. Darunter: Neu erzeugen, Sperren, Wiedergabe.</div>
+<div><b>Mitte.</b> Die TAB mit Rhythmus darunter. Jeder Takt hat einen eigenen Knopf „neu“. Klick auf eine Zahl wählt sie aus.</div>
+<div><b>Rechts.</b> Warum das Riff so ist (Erklärung) und wie es gemessen abschneidet (Messwerte).</div>
+<div><b>Links.</b> Alle Parameter in sechs Gruppen. Das kleine Kennzeichen nennt die Quelle des Werts; Tooltip zeigt die volle Angabe.</div>
+<div><b>Fußleiste.</b> Variation anwenden, Rückgängig, Export, MIDI nach Cubase ziehen. Ganz unten die Hinweiszeile.</div>
+<div><b>Eine Akzentfarbe (Bernstein).</b> Nur für: Neu erzeugen, aktive Sperre, Abspielposition, Auswahl, „geändert“.</div>
+</div>
+<div class="doc"><h2>Zustände</h2><p>Ausschnitte in Originalgröße. Alles, was hier nicht gezeigt ist, sieht aus wie im Hauptfenster.</p></div>
+<div class="states"><figure class="crop"><figcaption><strong>Start ohne Riff</strong><span>Vor dem ersten Erzeugen. Wiedergabe und Export sind aus, bis ein Riff da ist.</span></figcaption><div class="cbox" style="width:620px"><div class="app mini" style="width:600px"><main class="center solo"><div class="ch"><span class="h">Riff</span><span class="meta"></span></div><div class="cv"><div class="empty"><p>Preset wählen und Neu erzeugen drücken.</p></div></div></main></div></div></figure><figure class="crop"><figcaption><strong>Modus „nur Rhythmus“</strong><span>Anschläge ohne Tonhöhe als x auf der tiefsten Saite. „Töne sperren“ und die Tonhöhen-Operatoren sind aus.</span></figcaption><div class="cbox" style="width:620px"><div class="app mini" style="width:600px"><main class="center solo"><div class="ch"><span class="h">Riff</span><span class="meta">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</span></div><div class="cv"><svg class="tab" width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabulatur mit Rhythmus-Notation">
+<text x="20" y="92" class="sn">e</text>
+<line x1="32" y1="92" x2="584" y2="92" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="107" class="sn">B</text>
+<line x1="32" y1="107" x2="584" y2="107" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="122" class="sn">G</text>
+<line x1="32" y1="122" x2="584" y2="122" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="137" class="sn">D</text>
+<line x1="32" y1="137" x2="584" y2="137" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="152" class="sn">A</text>
+<line x1="32" y1="152" x2="584" y2="152" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="167" class="sn">E</text>
+<line x1="32" y1="167" x2="584" y2="167" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="92" x2="32" y2="167" stroke="#6a6f77" stroke-width="1.5"/>
+<text x="49" y="115" class="ts">4</text><text x="49" y="150" class="ts">4</text>
+<path d="M70.0 20 V14 H321.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="18" class="slot">A</text>
+<text x="72.0" y="43" class="bh">Takt 1</text>
+<g class="neu"><title>Nur Takt 1 neu erzeugen</title><rect x="273.0" y="30" width="44" height="20" rx="4"/><text x="295.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="325.0" y1="92" x2="325.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="80" class="pm">P.M.</text>
+<path d="M100.0 76 H245.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="302.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M76.0 63 V58 H84.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.0" y="160" width="12" height="14" fill="#1a1c1f"/><text x="80.0" y="167" class="fx">x</text>
+<line x1="80.0" y1="178" x2="80.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M105.625 63 V58 H113.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="103.625" y="160" width="12" height="14" fill="#1a1c1f"/><text x="109.625" y="167" class="fx">x</text>
+<line x1="109.625" y1="178" x2="109.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M120.9375 58 L124.4375 64 L127.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="118.4375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="124.4375" y="167" class="fx">x</text>
+<line x1="124.4375" y1="178" x2="124.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M135.25 63 V58 H143.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="133.25" y="160" width="12" height="14" fill="#1a1c1f"/><text x="139.25" y="167" class="fx">x</text>
+<line x1="139.25" y1="178" x2="139.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M164.875 63 V58 H172.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="162.875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="168.875" y="167" class="fx">x</text>
+<line x1="168.875" y1="178" x2="168.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M180.1875 58 L183.6875 64 L187.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="177.6875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="183.6875" y="167" class="fx">x</text>
+<line x1="183.6875" y1="178" x2="183.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M194.5 63 V58 H202.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="192.5" y="160" width="12" height="14" fill="#1a1c1f"/><text x="198.5" y="167" class="fx">x</text>
+<line x1="198.5" y1="178" x2="198.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M224.125 63 V58 H232.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="222.125" y="160" width="12" height="14" fill="#1a1c1f"/><text x="228.125" y="167" class="fx">x</text>
+<line x1="228.125" y1="178" x2="228.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M239.4375 58 L242.9375 64 L246.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="236.9375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="242.9375" y="167" class="fx">x</text>
+<line x1="242.9375" y1="178" x2="242.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M252.75 69 L262.75 73 L252.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M253.75 63 V58 H261.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="251.75" y="160" width="12" height="14" fill="#1a1c1f"/><text x="257.75" y="167" class="fx">x</text>
+<line x1="257.75" y1="178" x2="257.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M283.375 63 V58 H291.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="281.375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="287.375" y="167" class="fx">x</text>
+<line x1="287.375" y1="178" x2="287.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M298.6875 58 L302.1875 64 L305.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="296.1875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="302.1875" y="167" class="fx">x</text>
+<line x1="302.1875" y1="178" x2="302.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="109.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="138.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="168.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="197.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="227.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="257.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="286.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<path d="M329.0 20 V14 H580.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="333.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="337.0" y="18" class="slot">A</text>
+<text x="331.0" y="43" class="bh">Takt 2</text>
+<g class="neu"><title>Nur Takt 2 neu erzeugen</title><rect x="532.0" y="30" width="44" height="20" rx="4"/><text x="554.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="584.0" y1="92" x2="584.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<line x1="580.0" y1="92" x2="580.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<rect x="582.5" y="92" width="3" height="75" fill="#6a6f77"/>
+<text x="333.0" y="80" class="pm">P.M.</text>
+<path d="M359.0 76 H504.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="561.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M335.0 63 V58 H343.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="333.0" y="160" width="12" height="14" fill="#1a1c1f"/><text x="339.0" y="167" class="fx">x</text>
+<line x1="339.0" y1="178" x2="339.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M364.625 63 V58 H372.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="362.625" y="160" width="12" height="14" fill="#1a1c1f"/><text x="368.625" y="167" class="fx">x</text>
+<line x1="368.625" y1="178" x2="368.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M379.9375 58 L383.4375 64 L386.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="377.4375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="383.4375" y="167" class="fx">x</text>
+<line x1="383.4375" y1="178" x2="383.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M394.25 63 V58 H402.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="392.25" y="160" width="12" height="14" fill="#1a1c1f"/><text x="398.25" y="167" class="fx">x</text>
+<line x1="398.25" y1="178" x2="398.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M423.875 63 V58 H431.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="421.875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="427.875" y="167" class="fx">x</text>
+<line x1="427.875" y1="178" x2="427.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M439.1875 58 L442.6875 64 L446.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="436.6875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="442.6875" y="167" class="fx">x</text>
+<line x1="442.6875" y1="178" x2="442.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M453.5 63 V58 H461.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="451.5" y="160" width="12" height="14" fill="#1a1c1f"/><text x="457.5" y="167" class="fx">x</text>
+<line x1="457.5" y1="178" x2="457.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M483.125 63 V58 H491.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="481.125" y="160" width="12" height="14" fill="#1a1c1f"/><text x="487.125" y="167" class="fx">x</text>
+<line x1="487.125" y1="178" x2="487.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M498.4375 58 L501.9375 64 L505.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="495.9375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="501.9375" y="167" class="fx">x</text>
+<line x1="501.9375" y1="178" x2="501.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M511.75 69 L521.75 73 L511.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M512.75 63 V58 H520.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="510.75" y="160" width="12" height="14" fill="#1a1c1f"/><text x="516.75" y="167" class="fx">x</text>
+<line x1="516.75" y1="178" x2="516.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M542.375 63 V58 H550.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="540.375" y="160" width="12" height="14" fill="#1a1c1f"/><text x="546.375" y="167" class="fx">x</text>
+<line x1="546.375" y1="178" x2="546.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M557.6875 58 L561.1875 64 L564.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="555.1875" y="160" width="12" height="14" fill="#1a1c1f"/><text x="561.1875" y="167" class="fx">x</text>
+<line x1="561.1875" y1="178" x2="561.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="338.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="368.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="397.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="427.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="456.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="486.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="516.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="545.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+</svg></div></main></div></div></figure><figure class="crop"><figcaption><strong>Polymeter (Djent)</strong><span>Die Knöpfe „neu“ im Taktkopf sind aus (Tooltip nennt den Grund). Gestrichelte Linien markieren, wo ein neuer Zyklus beginnt.</span></figcaption><div class="cbox" style="width:620px"><div class="app mini" style="width:600px"><main class="center solo"><div class="ch"><span class="h">Riff</span><span class="meta">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</span></div><div class="cv"><svg class="tab" width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabulatur mit Rhythmus-Notation">
+<text x="20" y="92" class="sn">e</text>
+<line x1="32" y1="92" x2="584" y2="92" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="107" class="sn">B</text>
+<line x1="32" y1="107" x2="584" y2="107" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="122" class="sn">G</text>
+<line x1="32" y1="122" x2="584" y2="122" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="137" class="sn">D</text>
+<line x1="32" y1="137" x2="584" y2="137" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="152" class="sn">A</text>
+<line x1="32" y1="152" x2="584" y2="152" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="167" class="sn">E</text>
+<line x1="32" y1="167" x2="584" y2="167" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="92" x2="32" y2="167" stroke="#6a6f77" stroke-width="1.5"/>
+<text x="49" y="115" class="ts">4</text><text x="49" y="150" class="ts">4</text>
+<path d="M70.0 20 V14 H321.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="18" class="slot">A</text>
+<text x="72.0" y="43" class="bh">Takt 1</text>
+<g class="neu dis"><title>Bei Polymeter nicht verfügbar, weil der Zyklus über Taktgrenzen läuft.</title><rect x="273.0" y="30" width="44" height="20" rx="4"/><text x="295.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="325.0" y1="92" x2="325.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="80" class="pm">P.M.</text>
+<path d="M100.0 76 H245.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="302.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M76.0 63 V58 H84.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="80.0" y="167" class="fr">0</text>
+<line x1="80.0" y1="178" x2="80.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M105.625 63 V58 H113.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="104.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="109.625" y="167" class="fr">0</text>
+<line x1="109.625" y1="178" x2="109.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M120.9375 58 L124.4375 64 L127.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="118.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="124.4375" y="167" class="fr">0</text>
+<line x1="124.4375" y1="178" x2="124.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M135.25 63 V58 H143.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="133.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="139.25" y="167" class="fr">0</text>
+<line x1="139.25" y1="178" x2="139.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M164.875 63 V58 H172.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="163.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="168.875" y="167" class="fr">0</text>
+<line x1="168.875" y1="178" x2="168.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M180.1875 58 L183.6875 64 L187.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="178.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="183.6875" y="167" class="fr">0</text>
+<line x1="183.6875" y1="178" x2="183.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M194.5 63 V58 H202.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="193.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="198.5" y="167" class="fr">0</text>
+<line x1="198.5" y1="178" x2="198.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M224.125 63 V58 H232.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="222.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="228.125" y="167" class="fr">0</text>
+<line x1="228.125" y1="178" x2="228.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M239.4375 58 L242.9375 64 L246.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="237.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="242.9375" y="167" class="fr">0</text>
+<line x1="242.9375" y1="178" x2="242.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M252.75 69 L262.75 73 L252.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M253.75 63 V58 H261.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="252.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="167" class="fr">3</text>
+<rect x="252.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="152" class="fr">5</text>
+<line x1="257.75" y1="178" x2="257.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M283.375 63 V58 H291.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="281.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="167" class="fr">1</text>
+<rect x="281.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="152" class="fr">3</text>
+<line x1="287.375" y1="178" x2="287.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M298.6875 58 L302.1875 64 L305.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="296.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="302.1875" y="167" class="fr">0</text>
+<line x1="302.1875" y1="178" x2="302.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="109.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="138.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="168.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="197.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="227.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="257.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="286.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<path d="M329.0 20 V14 H580.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="333.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="337.0" y="18" class="slot">A</text>
+<text x="331.0" y="43" class="bh">Takt 2</text>
+<g class="neu dis"><title>Bei Polymeter nicht verfügbar, weil der Zyklus über Taktgrenzen läuft.</title><rect x="532.0" y="30" width="44" height="20" rx="4"/><text x="554.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="584.0" y1="92" x2="584.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<line x1="580.0" y1="92" x2="580.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<rect x="582.5" y="92" width="3" height="75" fill="#6a6f77"/>
+<text x="333.0" y="80" class="pm">P.M.</text>
+<path d="M359.0 76 H504.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="561.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M335.0 63 V58 H343.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="333.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="339.0" y="167" class="fr">0</text>
+<line x1="339.0" y1="178" x2="339.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M364.625 63 V58 H372.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="363.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="368.625" y="167" class="fr">0</text>
+<line x1="368.625" y1="178" x2="368.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M379.9375 58 L383.4375 64 L386.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="377.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="383.4375" y="167" class="fr">0</text>
+<line x1="383.4375" y1="178" x2="383.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M394.25 63 V58 H402.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="392.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="398.25" y="167" class="fr">0</text>
+<line x1="398.25" y1="178" x2="398.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M423.875 63 V58 H431.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="422.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="427.875" y="167" class="fr">0</text>
+<line x1="427.875" y1="178" x2="427.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M439.1875 58 L442.6875 64 L446.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="437.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="442.6875" y="167" class="fr">0</text>
+<line x1="442.6875" y1="178" x2="442.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M453.5 63 V58 H461.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="452.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="457.5" y="167" class="fr">0</text>
+<line x1="457.5" y1="178" x2="457.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M483.125 63 V58 H491.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="481.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="487.125" y="167" class="fr">0</text>
+<line x1="487.125" y1="178" x2="487.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M498.4375 58 L501.9375 64 L505.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="496.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="501.9375" y="167" class="fr">0</text>
+<line x1="501.9375" y1="178" x2="501.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M511.75 69 L521.75 73 L511.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M512.75 63 V58 H520.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="511.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="167" class="fr">6</text>
+<rect x="511.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="152" class="fr">8</text>
+<line x1="516.75" y1="178" x2="516.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M542.375 63 V58 H550.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="540.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="546.375" y="167" class="fr">5</text>
+<rect x="540.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="546.375" y="152" class="fr">7</text>
+<line x1="546.375" y1="178" x2="546.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M557.6875 58 L561.1875 64 L564.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="555.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="561.1875" y="167" class="fr">0</text>
+<line x1="561.1875" y1="178" x2="561.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="338.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="368.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="397.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="427.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="456.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="486.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="516.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="545.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<line x1="175.6875" y1="34" x2="175.6875" y2="173" stroke="#aaa79f" stroke-dasharray="2 3"/><text x="179.6875" y="44" class="cy">Zyklus 2</text>
+<line x1="479.125" y1="34" x2="479.125" y2="173" stroke="#aaa79f" stroke-dasharray="2 3"/><text x="483.125" y="44" class="cy">Zyklus 3</text>
+</svg></div></main></div></div></figure><figure class="crop"><figcaption><strong>Spielbarkeits-Warnung</strong><span>Zeichen im Taktkopf mit Tooltip, dazu die Meldung in der Hinweiszeile.</span></figcaption><div class="cbox" style="width:620px"><div class="app mini" style="width:600px"><main class="center solo"><div class="ch"><span class="h">Riff</span><span class="meta">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</span></div><div class="cv"><svg class="tab" width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabulatur mit Rhythmus-Notation">
+<text x="20" y="92" class="sn">e</text>
+<line x1="32" y1="92" x2="584" y2="92" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="107" class="sn">B</text>
+<line x1="32" y1="107" x2="584" y2="107" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="122" class="sn">G</text>
+<line x1="32" y1="122" x2="584" y2="122" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="137" class="sn">D</text>
+<line x1="32" y1="137" x2="584" y2="137" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="152" class="sn">A</text>
+<line x1="32" y1="152" x2="584" y2="152" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="167" class="sn">E</text>
+<line x1="32" y1="167" x2="584" y2="167" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="92" x2="32" y2="167" stroke="#6a6f77" stroke-width="1.5"/>
+<text x="49" y="115" class="ts">4</text><text x="49" y="150" class="ts">4</text>
+<path d="M70.0 20 V14 H321.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="6" width="26" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="18" class="slot">A&#x27;</text>
+<text x="72.0" y="43" class="bh">Takt 3</text>
+<g class="neu"><title>Nur Takt 3 neu erzeugen</title><rect x="273.0" y="30" width="44" height="20" rx="4"/><text x="295.0" y="44" text-anchor="middle">neu</text></g>
+<g><title>Takt 3: 3 Lagenwechsel, erlaubt sind 2.</title><path d="M124.0 47 L131.0 33 L138.0 47 Z" fill="none" stroke="#e8826a" stroke-width="1.5" stroke-linejoin="round"/><line x1="131.0" y1="38" x2="131.0" y2="42" stroke="#e8826a" stroke-width="1.5"/><circle cx="131.0" cy="44.6" r="0.9" fill="#e8826a"/><text x="144.0" y="43" class="wt">3 Lagenwechsel</text></g>
+<line x1="325.0" y1="92" x2="325.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="80" class="pm">P.M.</text>
+<path d="M100.0 76 H245.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<path d="M76.0 63 V58 H84.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="80.0" y="167" class="fr">0</text>
+<line x1="80.0" y1="178" x2="80.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M105.625 63 V58 H113.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="104.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="109.625" y="167" class="fr">0</text>
+<line x1="109.625" y1="178" x2="109.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M120.9375 58 L124.4375 64 L127.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="118.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="124.4375" y="167" class="fr">0</text>
+<line x1="124.4375" y1="178" x2="124.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M135.25 63 V58 H143.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="133.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="139.25" y="167" class="fr">0</text>
+<line x1="139.25" y1="178" x2="139.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M164.875 63 V58 H172.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="163.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="168.875" y="167" class="fr">0</text>
+<line x1="168.875" y1="178" x2="168.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M180.1875 58 L183.6875 64 L187.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="178.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="183.6875" y="167" class="fr">0</text>
+<line x1="183.6875" y1="178" x2="183.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M194.5 63 V58 H202.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="193.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="198.5" y="167" class="fr">0</text>
+<line x1="198.5" y1="178" x2="198.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M209.8125 58 L213.3125 64 L216.8125 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="207.8125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="213.3125" y="167" class="fr">0</text>
+<line x1="213.3125" y1="178" x2="213.3125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M224.125 63 V58 H232.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="222.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="228.125" y="167" class="fr">1</text>
+<line x1="228.125" y1="178" x2="228.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M239.4375 58 L242.9375 64 L246.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="237.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="242.9375" y="167" class="fr">0</text>
+<line x1="242.9375" y1="178" x2="242.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M252.75 69 L262.75 73 L252.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M253.75 63 V58 H261.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="252.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="167" class="fr">3</text>
+<rect x="252.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="152" class="fr">5</text>
+<line x1="257.75" y1="178" x2="257.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M282.375 69 L292.375 73 L282.375 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M283.375 63 V58 H291.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="281.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="167" class="fr">2</text>
+<rect x="281.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="152" class="fr">4</text>
+<line x1="287.375" y1="178" x2="287.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="109.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="138.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="168.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="197.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="197.9" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="212.7125" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="227.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="257.15" y="201" width="30.825" height="3" fill="#e8e5de"/>
+<path d="M329.0 20 V14 H580.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="333.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="337.0" y="18" class="slot">B</text>
+<text x="331.0" y="43" class="bh">Takt 4</text>
+<g class="neu"><title>Nur Takt 4 neu erzeugen</title><rect x="532.0" y="30" width="44" height="20" rx="4"/><text x="554.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="584.0" y1="92" x2="584.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<line x1="580.0" y1="92" x2="580.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<rect x="582.5" y="92" width="3" height="75" fill="#6a6f77"/>
+<text x="392.25" y="80" class="pm">P.M.</text>
+<path d="M418.25 76 H445.6875" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<path d="M334.0 69 L344.0 73 L334.0 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M335.0 63 V58 H343.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="333.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="339.0" y="167" class="fr">0</text>
+<rect x="333.5" y="145" width="11" height="14" fill="#1a1c1f"/><text x="339.0" y="152" class="fr">2</text>
+<line x1="339.0" y1="178" x2="339.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M394.25 63 V58 H402.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="392.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="398.25" y="167" class="fr">0</text>
+<line x1="398.25" y1="178" x2="398.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M409.5625 58 L413.0625 64 L416.5625 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="407.5625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="413.0625" y="167" class="fr">0</text>
+<line x1="413.0625" y1="178" x2="413.0625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M423.875 63 V58 H431.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="422.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="427.875" y="167" class="fr">0</text>
+<line x1="427.875" y1="178" x2="427.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M439.1875 58 L442.6875 64 L446.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="437.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="442.6875" y="167" class="fr">0</text>
+<line x1="442.6875" y1="178" x2="442.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M452.5 69 L462.5 73 L452.5 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M453.5 63 V58 H461.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="452.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="457.5" y="167" class="fr">6</text>
+<rect x="452.0" y="145" width="11" height="14" fill="#1a1c1f"/><text x="457.5" y="152" class="fr">8</text>
+<line x1="457.5" y1="178" x2="457.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M485.125 184 q3 3 6 -1 l-5 14" stroke="#e8e5de" stroke-width="1.6" fill="none"/><circle cx="486.125" cy="184" r="2" fill="#e8e5de"/>
+<path d="M511.75 69 L521.75 73 L511.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M512.75 63 V58 H520.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="511.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="167" class="fr">1</text>
+<rect x="511.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="152" class="fr">3</text>
+<line x1="516.75" y1="178" x2="516.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="397.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="397.65" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="412.4625" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="427.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<path d="M457.5 204 q2 -6 8 -10" stroke="#e8e5de" stroke-width="1.6" fill="none"/>
+</svg></div></main></div><div class="app mini" style="width:600px"><footer class="bottom solo"><div class="bb r2 warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg><span>Takt 3: 3 Lagenwechsel, erlaubt sind 2. Spielniveau oder Grenzwert unter Spielbarkeit anpassen.</span><span class="sp"></span><span class="dirty">Ungespeicherte Änderungen</span></div></footer></div></div></figure><figure class="crop"><figcaption><strong>Kein Audiogerät</strong><span>Wiedergabeknöpfe, Metronom und Lautstärke sind aus. Erzeugen und Export gehen weiter.</span></figcaption><div class="cbox" style="width:1280px"><div class="app mini" style="width:1280px"><header class="top solo">
+<div class="tb r1">
+  <label class="lab">Preset</label><span class="field sel" style="width:132px">Thrash<svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  <span class="sep"></span>
+  <label class="lab">Modus</label><span class="segs"><span class="sg">Rhythmus</span><span class="sg">Töne</span><span class="sg on">Gekoppelt</span></span>
+  <span class="sep"></span>
+  <label class="lab" title="Startwert des Zufalls für den Rhythmus. Gleicher Seed, gleiches Riff.">Seed Rhythmus</label><span class="field" style="width:56px">1</span>
+  <label class="lab" title="Startwert des Zufalls für die Töne.">Seed Töne</label><span class="field" style="width:56px">1</span>
+  <span class="sp"></span>
+  <button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg>Öffnen</button><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>Speichern</button><button class="btn ghost"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>Audio</button>
+</div>
+<div class="tb r2">
+  <button class="btn pri" title="Strg+G"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg>Töne neu erzeugen</button>
+  <button class="btn lk on" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Rhythmus sperren</button><button class="btn lk" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg>Töne sperren</button>
+  <span class="sp"></span>
+  <span class="tp dis">
+    <button class="ib lg" title="Zum Anfang"><svg class="ic" aria-hidden="true"><use href="#i-start"/></svg></button>
+    <button class="ib lg play" title="Start/Stopp (Leertaste)"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+    <button class="btn tg on"><svg class="ic" aria-hidden="true"><use href="#i-loop"/></svg>Loop</button>
+  </span>
+  <label class="lab">BPM</label><span class="field" style="width:52px">180</span>
+  <button class="btn tg dis"><svg class="ic" aria-hidden="true"><use href="#i-metro"/></svg>Metronom</button>
+  <span class="vol dis" title="Lautstärke gesamt"><svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg><span class="slider"><span class="fill" style="width:80%"></span><span class="knob" style="left:80%"></span></span></span>
+</div></header><footer class="bottom solo"><div class="bb r2 warn"><svg class="ic sm" aria-hidden="true"><use href="#i-warn"/></svg><span>Kein Audiogerät gefunden. Wiedergabe ist aus, Erzeugen und Export funktionieren. Gerät wählen unter „Audio“.</span><span class="sp"></span><span class="dirty">Ungespeicherte Änderungen</span></div></footer></div></div></figure><figure class="crop"><figcaption><strong>Datei von anderem Programmstand</strong><span>Band über der TAB. Nur „Neu erzeugen“ (alles neu) ist möglich, alle anderen Änderungen sind aus.</span></figcaption><div class="cbox" style="width:620px"><div class="app mini" style="width:600px"><main class="center solo"><div class="ch"><span class="h">Riff</span><span class="meta">Thrash · 4 Takte · Schema AAAB · 4/4 · E-Standard</span></div><div class="band-legacy"><svg class="ic sm" aria-hidden="true"><use href="#i-info"/></svg><span>Diese Datei stammt von einem anderen Programmstand. Angezeigt wird das gespeicherte Riff. Neu erzeugen ersetzt es.</span></div><div class="cv"><svg class="tab" width="600" height="220" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tabulatur mit Rhythmus-Notation">
+<text x="20" y="92" class="sn">e</text>
+<line x1="32" y1="92" x2="584" y2="92" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="107" class="sn">B</text>
+<line x1="32" y1="107" x2="584" y2="107" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="122" class="sn">G</text>
+<line x1="32" y1="122" x2="584" y2="122" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="137" class="sn">D</text>
+<line x1="32" y1="137" x2="584" y2="137" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="152" class="sn">A</text>
+<line x1="32" y1="152" x2="584" y2="152" stroke="#4a4f56" stroke-width="1"/>
+<text x="20" y="167" class="sn">E</text>
+<line x1="32" y1="167" x2="584" y2="167" stroke="#4a4f56" stroke-width="1"/>
+<line x1="32" y1="92" x2="32" y2="167" stroke="#6a6f77" stroke-width="1.5"/>
+<text x="49" y="115" class="ts">4</text><text x="49" y="150" class="ts">4</text>
+<path d="M70.0 20 V14 H321.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="74.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="78.0" y="18" class="slot">A</text>
+<text x="72.0" y="43" class="bh">Takt 1</text>
+<g class="neu dis"><title>Bei Dateien von einem anderen Programmstand nur „Neu erzeugen“ möglich.</title><rect x="273.0" y="30" width="44" height="20" rx="4"/><text x="295.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="325.0" y1="92" x2="325.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<text x="74.0" y="80" class="pm">P.M.</text>
+<path d="M100.0 76 H245.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="302.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M76.0 63 V58 H84.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="74.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="80.0" y="167" class="fr">0</text>
+<line x1="80.0" y1="178" x2="80.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M105.625 63 V58 H113.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="104.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="109.625" y="167" class="fr">0</text>
+<line x1="109.625" y1="178" x2="109.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M120.9375 58 L124.4375 64 L127.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="118.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="124.4375" y="167" class="fr">0</text>
+<line x1="124.4375" y1="178" x2="124.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M135.25 63 V58 H143.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="133.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="139.25" y="167" class="fr">0</text>
+<line x1="139.25" y1="178" x2="139.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M164.875 63 V58 H172.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="163.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="168.875" y="167" class="fr">0</text>
+<line x1="168.875" y1="178" x2="168.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M180.1875 58 L183.6875 64 L187.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="178.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="183.6875" y="167" class="fr">0</text>
+<line x1="183.6875" y1="178" x2="183.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M194.5 63 V58 H202.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="193.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="198.5" y="167" class="fr">0</text>
+<line x1="198.5" y1="178" x2="198.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M224.125 63 V58 H232.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="222.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="228.125" y="167" class="fr">0</text>
+<line x1="228.125" y1="178" x2="228.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M239.4375 58 L242.9375 64 L246.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="237.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="242.9375" y="167" class="fr">0</text>
+<line x1="242.9375" y1="178" x2="242.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M252.75 69 L262.75 73 L252.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M253.75 63 V58 H261.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="252.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="167" class="fr">3</text>
+<rect x="252.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="257.75" y="152" class="fr">5</text>
+<line x1="257.75" y1="178" x2="257.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M283.375 63 V58 H291.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="281.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="167" class="fr">1</text>
+<rect x="281.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="287.375" y="152" class="fr">3</text>
+<line x1="287.375" y1="178" x2="287.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M298.6875 58 L302.1875 64 L305.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="296.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="302.1875" y="167" class="fr">0</text>
+<line x1="302.1875" y1="178" x2="302.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="79.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="109.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="138.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="168.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="197.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="227.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="257.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="286.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<path d="M329.0 20 V14 H580.0 V20" fill="none" stroke="#8f8c85" stroke-width="1"/>
+<rect x="333.0" y="6" width="19" height="16" fill="#1a1c1f"/>
+<text x="337.0" y="18" class="slot">A</text>
+<text x="331.0" y="43" class="bh">Takt 2</text>
+<g class="neu dis"><title>Bei Dateien von einem anderen Programmstand nur „Neu erzeugen“ möglich.</title><rect x="532.0" y="30" width="44" height="20" rx="4"/><text x="554.0" y="44" text-anchor="middle">neu</text></g>
+<line x1="584.0" y1="92" x2="584.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<line x1="580.0" y1="92" x2="580.0" y2="167" stroke="#6a6f77" stroke-width="1"/>
+<rect x="582.5" y="92" width="3" height="75" fill="#6a6f77"/>
+<text x="333.0" y="80" class="pm">P.M.</text>
+<path d="M359.0 76 H504.9375" stroke="#8f8c85" stroke-dasharray="3 3" fill="none"/>
+<text x="561.1875" y="80" class="pm" text-anchor="middle">PM</text>
+<path d="M335.0 63 V58 H343.0 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="333.5" y="160" width="11" height="14" fill="#1a1c1f"/><text x="339.0" y="167" class="fr">0</text>
+<line x1="339.0" y1="178" x2="339.0" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M364.625 63 V58 H372.625 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="363.125" y="160" width="11" height="14" fill="#1a1c1f"/><text x="368.625" y="167" class="fr">0</text>
+<line x1="368.625" y1="178" x2="368.625" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M379.9375 58 L383.4375 64 L386.9375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="377.9375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="383.4375" y="167" class="fr">0</text>
+<line x1="383.4375" y1="178" x2="383.4375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M394.25 63 V58 H402.25 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="392.75" y="160" width="11" height="14" fill="#1a1c1f"/><text x="398.25" y="167" class="fr">0</text>
+<line x1="398.25" y1="178" x2="398.25" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M423.875 63 V58 H431.875 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="422.375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="427.875" y="167" class="fr">0</text>
+<line x1="427.875" y1="178" x2="427.875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M439.1875 58 L442.6875 64 L446.1875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="437.1875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="442.6875" y="167" class="fr">0</text>
+<line x1="442.6875" y1="178" x2="442.6875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M453.5 63 V58 H461.5 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="452.0" y="160" width="11" height="14" fill="#1a1c1f"/><text x="457.5" y="167" class="fr">0</text>
+<line x1="457.5" y1="178" x2="457.5" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M483.125 63 V58 H491.125 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="481.625" y="160" width="11" height="14" fill="#1a1c1f"/><text x="487.125" y="167" class="fr">0</text>
+<line x1="487.125" y1="178" x2="487.125" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M498.4375 58 L501.9375 64 L505.4375 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="496.4375" y="160" width="11" height="14" fill="#1a1c1f"/><text x="501.9375" y="167" class="fr">0</text>
+<line x1="501.9375" y1="178" x2="501.9375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M511.75 69 L521.75 73 L511.75 77" stroke="#e8e5de" stroke-width="1.4" fill="none"/>
+<path d="M512.75 63 V58 H520.75 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="511.25" y="160" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="167" class="fr">6</text>
+<rect x="511.25" y="145" width="11" height="14" fill="#1a1c1f"/><text x="516.75" y="152" class="fr">8</text>
+<line x1="516.75" y1="178" x2="516.75" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M542.375 63 V58 H550.375 V63" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="540.875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="546.375" y="167" class="fr">5</text>
+<rect x="540.875" y="145" width="11" height="14" fill="#1a1c1f"/><text x="546.375" y="152" class="fr">7</text>
+<line x1="546.375" y1="178" x2="546.375" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<path d="M557.6875 58 L561.1875 64 L564.6875 58" stroke="#aaa79f" stroke-width="1.3" fill="none"/>
+<rect x="555.6875" y="160" width="11" height="14" fill="#1a1c1f"/><text x="561.1875" y="167" class="fr">0</text>
+<line x1="561.1875" y1="178" x2="561.1875" y2="204" stroke="#e8e5de" stroke-width="1.2"/>
+<rect x="338.4" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="368.025" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="397.65" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="427.275" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="456.9" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="486.525" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+<rect x="516.15" y="201" width="45.6375" height="3" fill="#e8e5de"/>
+<rect x="545.775" y="196" width="16.0125" height="3" fill="#e8e5de"/>
+</svg></div></main></div></div></figure><figure class="crop"><figcaption><strong>Reiter „Messwerte“</strong><span>Wert, Balken mit Zielbereich (helles Feld) und ein Wort. Namen haben einen Tooltip mit einem Satz Erklärung.</span></figcaption><div class="cbox" style="width:312px"><div class="app mini" style="width:312px"><aside class="right solo">
+<div class="tabs"><span class="tab">Erklärung</span><span class="tab on">Messwerte</span></div>
+<div class="mlist">
+<div class="mrow"><span class="mn" title="Wie stark Betonungen gegen den Schlag laufen.">Synkopierung (LHL je Takt)</span><span class="mv">2,25</span><span class="mb"><span class="band" style="left:25%;width:40%"></span><span class="mk " style="left:45%"></span></span><span class="mw ">im Zielbereich</span></div>
+<div class="mrow"><span class="mn" title="Wie weit Anschläge im Mittel vom nächsten Schlag liegen.">Abstand zum Schlag (WNBD)</span><span class="mv">0,31</span><span class="mb"><span class="band" style="left:20%;width:40%"></span><span class="mk " style="left:38%"></span></span><span class="mw ">im Zielbereich</span></div>
+<div class="mrow"><span class="mn" title="Wie abwechslungsreich die Abstände zwischen Anschlägen sind.">Vielfalt der Notenabstände</span><span class="mv">1,12</span><span class="mb"><span class="band" style="left:30%;width:40%"></span><span class="mk " style="left:44%"></span></span><span class="mw ">im Zielbereich</span></div>
+<div class="mrow"><span class="mn" title="Wie viele verschiedene Töne vorkommen und wie gleichmäßig.">Vielfalt der Tonklassen</span><span class="mv">1,48</span><span class="mb"><span class="band" style="left:35%;width:45%"></span><span class="mk " style="left:50%"></span></span><span class="mw ">im Zielbereich</span></div>
+<div class="mrow"><span class="mn" title="Wie ähnlich sich die Takte rhythmisch sind.">Gleichmäßigkeit der Takte</span><span class="mv">0,62</span><span class="mb"><span class="band" style="left:70%;width:25%"></span><span class="mk lo" style="left:62%"></span></span><span class="mw lo">darunter</span></div>
+<div class="mrow"><span class="mn" title="Wie viel Greifarbeit eine Note im Mittel kostet.">Griffaufwand je Note</span><span class="mv">0,84</span><span class="mb"><span class="band" style="left:20%;width:40%"></span><span class="mk " style="left:41%"></span></span><span class="mw ">im Zielbereich</span></div>
+<h4>Spielbarkeit</h4>
+<dl><dt>Höchster Bund</dt><dd>8</dd><dt>Größte Spannweite</dt><dd>3 Bünde</dd><dt>Schnellste Anschlagsfolge</dt><dd>12,0 pro Sekunde</dd><dt>Lagenwechsel je Takt</dt><dd>höchstens 2</dd><dt>Warnungen</dt><dd>keine</dd></dl>
+<p class="note">Zielbereiche stammen aus eigenen Referenz-Riffs (Praxis-Default).</p>
+</div>
+</aside></div></div></figure><figure class="crop"><figcaption><strong>Rückfrage vor Datenverlust</strong><span>Erscheint vor Neu-Erzeugen oder Variation, wenn es Handänderungen gibt.</span></figcaption><div class="cbox" style="width:360px"><div class="dlg"><h3>Neu erzeugen?</h3><p>Dabei gehen 2 Handänderungen verloren. Fortfahren?</p><div class="db"><button class="btn sec">Abbrechen</button><button class="btn pri">Fortfahren</button></div></div></div></figure><figure class="crop"><figcaption><strong>Menü „Exportieren“</strong><span>Vier Wege. Dateiname wird vorgeschlagen: thrash-1-1.</span></figcaption><div class="cbox" style="width:280px"><div class="menu"><div>MIDI-Datei …</div><div>MusicXML mit TAB …</div><div>ASCII-TAB …</div><div class="msep"></div><div>ASCII-TAB in die Zwischenablage</div></div></div></figure></div>
+</body></html>
