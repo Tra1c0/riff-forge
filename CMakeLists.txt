@@ -65,7 +65,8 @@ add_library(riffimport STATIC
     import/src/Profile.cpp
     import/src/Cluster.cpp
     import/src/ProfileIo.cpp
-    import/src/StyleGenerate.cpp)
+    import/src/StyleGenerate.cpp
+    import/src/Evaluate.cpp)
 target_include_directories(riffimport PUBLIC import/include)
 target_link_libraries(riffimport PUBLIC riffcore PRIVATE miniz)
 if (MSVC)
@@ -169,6 +170,7 @@ add_executable(RiffCoreTests
     tests/import/ClusterTests.cpp
     tests/import/ProfileIoTests.cpp
     tests/import/StyleGenerateTests.cpp
+    tests/import/EvaluateTests.cpp
     tests/import/CliArgsTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp

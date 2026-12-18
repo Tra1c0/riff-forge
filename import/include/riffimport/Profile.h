@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "riffimport/Songsterr.h"
+
 namespace riff::style
 {
 /** Counts over named outcomes, plus the songs each count came from, so that every number of a profile can name
@@ -148,6 +150,22 @@ struct StyleProfile
     std::vector<GenreProfile> genres;
     std::vector<std::string> warnings;
 };
+
+/** One song of the corpus as the profile reads it. skip names why it stays out ("Duplikat", "Cover",
+    "Lead-Spur"); empty if it counts. */
+struct InputSong
+{
+    std::string genre, band, path, titel, album, qualitaet;
+    std::string rifftext;
+    std::vector<riff::import::Section> sections;
+    std::string skip;
+};
+
+/** The songs listed in <root>/index.json with their rifftext; a missing index is a warning. */
+std::vector<InputSong> readCorpusInput (const std::filesystem::path& corpusRoot, std::vector<std::string>& warnings);
+
+/** The profile of the given songs, e.g. without held-back songs for an evaluation. */
+StyleProfile buildProfileFrom (const std::vector<InputSong>&, const ProfileSettings& = {});
 
 /** Reads the corpus index and the songs under root (as written by importCorpus) and builds the profile.
     Lead tracks, covers, duplicates and parts that are not riffs stay out. Deterministic for equal input. */

@@ -502,18 +502,60 @@ std::string readText (const fs::path& p)
 }
 }
 
-StyleProfile buildProfile (const fs::path& corpusRoot, const ProfileSettings& set)
+std::vector<InputSong> readCorpusInput (const fs::path& corpusRoot, std::vector<std::string>& warnings)
 {
-    StyleProfile prof;
-    prof.settings = set;
-    prof.featureNames = featureNames();
+    std::vector<InputSong> out;
     const auto indexText = readText (corpusRoot / "index.json");
     const auto index = json::parse (indexText, nullptr, false);
     if (indexText.empty() || index.is_discarded() || ! index.contains ("songs") || ! index["songs"].is_array())
     {
-        prof.warnings.push_back ("Kein lesbares index.json im Korpus: erst „riffimport korpus“ laufen lassen");
-        return prof;
+        warnings.push_back ("Kein lesbares index.json im Korpus: erst „riffimport korpus“ laufen lassen");
+        return out;
     }
+    for (const auto& s : index["songs"])
+    {
+        InputSong in;
+        in.path = s.value ("pfad", std::string());
+        in.genre = s.value ("genre", std::string());
+        in.band = s.value ("band", std::string());
+        in.titel = s.value ("titel", std::string());
+        in.album = s.value ("album", std::string());
+        in.qualitaet = s.value ("qualitaet", std::string ("unbekannt"));
+        if (! s.value ("duplikatVon", std::string()).empty())
+            in.skip = "Duplikat";
+        else if (s.value ("cover", false))
+            in.skip = "Cover";
+        else if (s.value ("spur", std::string ("rhythmus")) == "lead")
+            in.skip = "Lead-Spur";
+        if (in.skip.empty())
+        {
+            in.rifftext = readText (corpusRoot / riff::import::pathFromUtf8 (in.path));
+            if (s.contains ("abschnitte") && s["abschnitte"].is_array())
+                for (const auto& a : s["abschnitte"])
+                    if (a.is_object())
+                        in.sections.push_back ({ a.value ("name", std::string()), a.value ("takt", 1) });
+        }
+        out.push_back (std::move (in));
+    }
+    return out;
+}
+
+StyleProfile buildProfile (const fs::path& corpusRoot, const ProfileSettings& set)
+{
+    std::vector<std::string> warnings;
+    const auto input = readCorpusInput (corpusRoot, warnings);
+    auto prof = buildProfileFrom (input, set);
+    prof.warnings.insert (prof.warnings.begin(), warnings.begin(), warnings.end());
+    return prof;
+}
+
+StyleProfile buildProfileFrom (const std::vector<InputSong>& input, const ProfileSettings& set)
+{
+    StyleProfile prof;
+    prof.settings = set;
+    prof.featureNames = featureNames();
+    if (input.empty())
+        return prof;
 
     std::ostringstream hashInput;
     hashInput << "v" << prof.version << " k" << set.shrinkK << " a" << set.albumCap << " g" << set.gestureMin << "-"
@@ -522,53 +564,35 @@ StyleProfile buildProfile (const fs::path& corpusRoot, const ProfileSettings& se
 
     std::map<std::pair<std::string, std::string>, BandWork> bands;
     std::map<std::pair<std::string, std::string>, std::map<std::string, int>> skipped;
-    for (const auto& s : index["songs"])
+    for (const auto& in : input)
     {
-        const auto path = s.value ("pfad", std::string());
-        const auto genre = s.value ("genre", std::string());
-        const auto band = s.value ("band", std::string());
-        auto& bw = bands[{ genre, band }];
-        bw.profile.genre = genre;
-        bw.profile.band = band;
-        auto& skip = skipped[{ genre, band }];
-        if (! s.value ("duplikatVon", std::string()).empty())
+        auto& bw = bands[{ in.genre, in.band }];
+        bw.profile.genre = in.genre;
+        bw.profile.band = in.band;
+        if (! in.skip.empty())
         {
-            ++skip["Duplikat"];
+            ++skipped[{ in.genre, in.band }][in.skip];
             continue;
         }
-        if (s.value ("cover", false))
-        {
-            ++skip["Cover"];
-            continue;
-        }
-        if (s.value ("spur", std::string ("rhythmus")) == "lead")
-        {
-            ++skip["Lead-Spur"];
-            continue;
-        }
-        const auto text = readText (corpusRoot / riff::import::pathFromUtf8 (path));
         std::vector<RiffTextError> errs;
-        const auto song = parseRiffText (text, errs);
+        const auto song = parseRiffText (in.rifftext, errs);
         if (! song)
         {
-            prof.warnings.push_back (path + ": Rifftext nicht lesbar, Song ausgelassen");
+            prof.warnings.push_back (in.path + ": Rifftext nicht lesbar, Song ausgelassen");
             continue;
         }
-        std::vector<riff::import::Section> sections;
-        if (s.contains ("abschnitte") && s["abschnitte"].is_array())
-            for (const auto& a : s["abschnitte"])
-                if (a.is_object())
-                    sections.push_back ({ a.value ("name", std::string()), a.value ("takt", 1) });
-        hashInput << path << " " << riff::import::hashHex (text) << " " << s.value ("qualitaet", std::string()) << " "
-                  << s.value ("album", std::string()) << " " << s["abschnitte"].dump() << "\n";
+        hashInput << in.path << " " << riff::import::hashHex (in.rifftext) << " " << in.qualitaet << " " << in.album;
+        for (const auto& sec : in.sections)
+            hashInput << " " << sec.firstBar << ":" << sec.name;
+        hashInput << "\n";
 
         ProfileSong ps;
-        ps.path = path;
-        ps.titel = s.value ("titel", std::string());
-        ps.album = s.value ("album", std::string());
-        ps.qualitaet = s.value ("qualitaet", std::string ("unbekannt"));
+        ps.path = in.path;
+        ps.titel = in.titel;
+        ps.album = in.album;
+        ps.qualitaet = in.qualitaet;
         const int songIndex = static_cast<int> (bw.profile.songs.size());
-        const auto ex = riff::import::extractParts (*song, sections);
+        const auto ex = riff::import::extractParts (*song, in.sections);
         for (const auto& part : ex.parts)
         {
             if (part.kind != riff::import::PartKind::Riff)
