@@ -1,0 +1,49 @@
+{
+  "format": "riff-forge-preset", "version": 1, "id": "djent", "name": "Djent / Progressive Metal",
+  "params": {
+    "global.bpm": {"value": 130, "source": "PRAXIS", "note": "Die Research nennt kein Djent-Tempo."},
+    "global.feel": {"value": "Half", "source": "PRAXIS"},
+    "global.riffBars": {"value": 8, "source": "S-LUCAS2018", "note": "Hypermeter 8, 16 oder 32 Takte"},
+    "global.repeats": {"value": 2, "source": "PRAXIS"},
+    "global.instrument.tuning": {"value": "B1 E2 A2 D3 G3 B3 E4", "source": "PRAXIS", "basis": "S-WIKI-DJENT", "note": "Extended Range"},
+    "rhythm.grid": {"value": 240, "source": "PRAXIS"},
+    "rhythm.polymeter": {"value": true, "source": "S-LUCAS2018"},
+    "rhythm.seam": {"value": "Cut", "source": "S-LUCAS2018", "note": "Nur Cut ist belegt; Pad und Blend sowie der Akzent am Zyklusanfang sind PRAXIS. Fußnote 6 bei Lucas: Die letzte Wiederholung wird teils verändert, damit sie zum Hypermeter zurückführt."},
+    "rhythm.cycleSteps": {"value": 23, "source": "PRAXIS", "basis": "S-LUCAS2018", "note": "Lucas nennt Zyklen von 6, 7, 9 und 23 Schlägen; die Einheit Sechzehntel ist PRAXIS."},
+    "rhythm.cycleRotation": {"value": 0, "source": "PRAXIS", "basis": "S-LUCAS2018"},
+    "rhythm.cellRepeatPermille": {"value": 300, "source": "PRAXIS"},
+    "pitch.scaleId": {"value": "phrygian", "source": "PRAXIS"},
+    "pitch.pedalPermille": {"value": 800, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
+    "pitch.pedalOpen": {"value": true, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
+    "pitch.pitchCycleLength": {"value": 0, "source": "PRAXIS", "basis": "S-LUCAS2018", "note": "Werte über 0 trennen Tonhöhen- und Rhythmuszyklus."},
+    "pitch.chordId": {"value": "power5", "source": "PRAXIS"},
+    "pitch.chordOn": {"value": "Accents", "source": "PRAXIS"},
+    "technique.palmMute": {"value": "PedalOnly", "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
+    "playability.level": {"value": "Intermediate", "source": "PRAXIS"}
+  },
+  "tempoRange": {"value": [90, 170], "source": "PRAXIS", "note": "Die Research nennt kein Djent-Tempo."},
+  "riffTypeWeights": {
+    "Half": {
+      "PedalTone": {"value": 600, "source": "PRAXIS", "basis": "S-GARZA2021"},
+      "WeakBeatSyncopation": {"value": 250, "source": "PRAXIS", "basis": "S-WIKI-DJENT"},
+      "Breakdown": {"value": 150, "source": "PRAXIS", "basis": "S-GARZA2021"}
+    },
+    "Normal": {
+      "PedalTone": {"value": 600, "source": "PRAXIS", "basis": "S-GARZA2021"},
+      "WeakBeatSyncopation": {"value": 400, "source": "PRAXIS", "basis": "S-GARZA2021"}
+    }
+  },
+  "schemaWeights": {
+    "AAPrime": {"value": 400, "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "gilt nur ohne Polymeter"},
+    "AAAB": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "gilt nur ohne Polymeter"},
+    "Sequence": {"value": 300, "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "gilt nur ohne Polymeter"}
+  },
+  "cells": [
+    {"id": "three", "tokens": ["8d"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
+    {"id": "two", "tokens": ["8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 1000, "source": "PRAXIS"},
+    {"id": "two-split", "tokens": ["16", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "straight", "weight": 1000, "source": "PRAXIS"},
+    {"id": "three-split", "tokens": ["8", "16"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
+    {"id": "three-rest", "tokens": ["16", "r8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"},
+    {"id": "five", "tokens": ["8d", "8"], "types": ["PedalTone", "WeakBeatSyncopation", "Breakdown"], "class": "sync", "weight": 1000, "source": "PRAXIS"}
+  ]
+}
