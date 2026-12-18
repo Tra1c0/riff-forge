@@ -26,6 +26,17 @@ struct GenerateArgs
     int maxCopy = 5;
 };
 
+struct EvaluateArgs
+{
+    std::string corpus = "privat/korpus";
+    std::string target = "privat/bewertung";
+    int count = 20;
+    int holdOutEvery = 4;
+    double signature = 1.0;
+    double distance = 0.0;
+    std::uint64_t seed = 1;
+};
+
 namespace detail
 {
 inline bool parseInt (const std::string& s, long long& out)
@@ -162,6 +173,90 @@ inline bool parseGenerateArgs (const std::vector<std::string>& args, GenerateArg
     }
     out.genre = positional[0];
     out.band = positional[1];
+    return true;
+}
+
+/** args = everything after "bewerten": [korpus] [ziel] and options. On failure returns false and a German message naming the option. */
+inline bool parseEvaluateArgs (const std::vector<std::string>& args, EvaluateArgs& out, std::string& error)
+{
+    out = EvaluateArgs();
+    std::vector<std::string> positional;
+    for (std::size_t i = 0; i < args.size(); ++i)
+    {
+        const std::string& a = args[i];
+        if (a.rfind ("--", 0) != 0)
+        {
+            positional.push_back (a);
+            continue;
+        }
+        if (a != "--anzahl" && a != "--zurueck" && a != "--staerke" && a != "--abstand" && a != "--seed")
+        {
+            error = "Unbekannte Option: " + a;
+            return false;
+        }
+        if (i + 1 >= args.size())
+        {
+            error = "Option " + a + " braucht einen Wert";
+            return false;
+        }
+        const std::string& v = args[++i];
+        long long n = 0;
+        double d = 0;
+        if (a == "--anzahl")
+        {
+            if (! detail::parseInt (v, n) || n < 1 || n > 500)
+            {
+                error = "--anzahl: ganze Zahl von 1 bis 500 erwartet, bekommen: " + v;
+                return false;
+            }
+            out.count = (int) n;
+        }
+        else if (a == "--zurueck")
+        {
+            if (! detail::parseInt (v, n) || n < 2 || n > 20)
+            {
+                error = "--zurueck: ganze Zahl von 2 bis 20 erwartet, bekommen: " + v;
+                return false;
+            }
+            out.holdOutEvery = (int) n;
+        }
+        else if (a == "--staerke")
+        {
+            if (! detail::parseDouble (v, d) || d < 0.0 || d > 2.0)
+            {
+                error = "--staerke: Zahl von 0 bis 2 erwartet, bekommen: " + v;
+                return false;
+            }
+            out.signature = d;
+        }
+        else if (a == "--abstand")
+        {
+            if (! detail::parseDouble (v, d) || d < 0.0 || d > 1.0)
+            {
+                error = "--abstand: Zahl von 0 bis 1 erwartet, bekommen: " + v;
+                return false;
+            }
+            out.distance = d;
+        }
+        else // --seed
+        {
+            if (! detail::parseInt (v, n) || n < 0)
+            {
+                error = "--seed: ganze Zahl ab 0 erwartet, bekommen: " + v;
+                return false;
+            }
+            out.seed = (std::uint64_t) n;
+        }
+    }
+    if (positional.size() > 2)
+    {
+        error = "Zu viele Angaben: " + positional[2];
+        return false;
+    }
+    if (! positional.empty())
+        out.corpus = positional[0];
+    if (positional.size() > 1)
+        out.target = positional[1];
     return true;
 }
 }

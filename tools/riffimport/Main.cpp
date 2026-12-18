@@ -3,6 +3,7 @@
 //        riffimport profil [korpus] [ziel]   (defaults: privat/korpus, privat/profile)
 //        riffimport erzeugen <genre> <band> [--profil datei] [--ziel ordner] [--anzahl N] [--seed N] [--staerke 0..2]
 //                   [--abstand 0..1] [--art N] [--frei technik:t,dauer:16T] [--kopie N]
+//        riffimport bewerten [korpus] [ziel] [--anzahl N] [--zurueck N] [--staerke 0..2] [--abstand 0..1] [--seed N]
 //        riffimport korpus [root]      (default root: privat/korpus; layout <root>/<genre>/<band>/<song>.pdf)
 // The check list goes next to the output as <out>.pruefen.txt. Nothing leaves the computer.
 
@@ -17,6 +18,8 @@
 #include "Args.h"
 #include "riffcore/RiffText.h"
 #include "riffimport/Corpus.h"
+#include "riffimport/EvalReport.h"
+#include "riffimport/Evaluate.h"
 #include "riffimport/ProfileIo.h"
 #include "riffimport/StyleGenerate.h"
 
@@ -183,6 +186,69 @@ int runGenerate (const std::vector<std::string>& args)
     }
     return written > 0 ? 0 : 2;
 }
+
+int runEvaluate (const std::vector<std::string>& args)
+{
+    using namespace riff::import;
+    riff::cli::EvaluateArgs a;
+    std::string error;
+    if (! riff::cli::parseEvaluateArgs (args, a, error))
+    {
+        std::cerr << error << "\n";
+        return 1;
+    }
+    const auto root = pathFromUtf8 (a.corpus);
+    std::error_code ec;
+    if (! std::filesystem::is_directory (root, ec))
+    {
+        std::cerr << "Korpus-Ordner fehlt: " << a.corpus << "\n";
+        return 1;
+    }
+    std::vector<std::string> readWarnings;
+    const auto songs = riff::style::readCorpusInput (root, readWarnings);
+
+    riff::style::EvalSettings settings;
+    settings.generated = a.count;
+    settings.holdOutEvery = a.holdOutEvery;
+    settings.request.signature = a.signature;
+    settings.request.distance = a.distance;
+    settings.seed = a.seed;
+    auto report = riff::style::evaluateCorpus (songs, settings);
+    report.warnings.insert (report.warnings.begin(), readWarnings.begin(), readWarnings.end());
+
+    const auto dir = pathFromUtf8 (a.target);
+    std::filesystem::create_directories (dir, ec);
+    if (ec)
+    {
+        std::cerr << "Ordner nicht anlegbar: " << a.target << "\n";
+        return 1;
+    }
+    // Never overwrite: free "<stem>.txt" / "<stem>.json" pair.
+    const auto base = "bewertung " + std::to_string (a.seed);
+    std::string stem = base;
+    for (int n = 2; std::filesystem::exists (dir / pathFromUtf8 (stem + ".txt"), ec) || std::filesystem::exists (dir / pathFromUtf8 (stem + ".json"), ec); ++n)
+        stem = base + " (" + std::to_string (n) + ")";
+    const auto textPath = dir / pathFromUtf8 (stem + ".txt");
+    const auto jsonPath = dir / pathFromUtf8 (stem + ".json");
+    if (! writeText (textPath, riff::style::evalReportText (report, settings)) || ! writeText (jsonPath, riff::style::evalReportJson (report)))
+    {
+        std::cerr << "Schreiben fehlgeschlagen: " << pathToUtf8 (textPath) << "\n";
+        return 1;
+    }
+
+    for (const auto& b : report.bands)
+    {
+        std::cout << b.genre << " / " << b.band << ": " << b.generatedRiffs << " erzeugt, Überlappung " << std::fixed << std::setprecision (2)
+                  << b.meanOverlapGenerated << " (Training " << b.meanOverlapTraining << ")";
+        if (b.generatedAttributed >= 0)
+            std::cout << ", Zuordnung " << std::setprecision (0) << b.generatedAttributed * 100 << " % (Zufall " << b.chance * 100 << " %)";
+        std::cout << "\n";
+    }
+    for (const auto& w : report.warnings)
+        std::cout << "Warnung: " << w << "\n";
+    std::cout << "Bewertung geschrieben: " << pathToUtf8 (textPath) << " und .json\n";
+    return 0;
+}
 }
 
 int main (int argc, char** argv)
@@ -190,6 +256,8 @@ int main (int argc, char** argv)
     using namespace riff::import;
     if (argc >= 2 && std::string (argv[1]) == "erzeugen")
         return runGenerate (std::vector<std::string> (argv + 2, argv + argc));
+    if (argc >= 2 && std::string (argv[1]) == "bewerten")
+        return runEvaluate (std::vector<std::string> (argv + 2, argv + argc));
     if (argc >= 2 && std::string (argv[1]) == "korpus" && argc <= 3)
         return runCorpus (argc == 3 ? argv[2] : "privat/korpus");
     if (argc >= 2 && std::string (argv[1]) == "profil" && argc <= 4)
@@ -197,6 +265,7 @@ int main (int argc, char** argv)
     if (argc != 3)
     {
         std::cerr << "Aufruf: riffimport <tab.pdf> <ausgabe.rifftext>\n        riffimport korpus [ordner]\n        riffimport profil [korpus] [ziel]\n"
+                     "        riffimport bewerten [korpus] [ziel] [--anzahl 1..500] [--zurueck 2..20] [--staerke 0..2] [--abstand 0..1] [--seed N]\n"
                      "        riffimport erzeugen <genre> <band> [--profil datei] [--ziel ordner] [--anzahl 1..100] [--seed N]\n"
                      "                   [--staerke 0..2] [--abstand 0..1] [--art N] [--frei technik:t,dauer:16T] [--kopie N]\n";
         return 2;
