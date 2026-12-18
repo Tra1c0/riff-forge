@@ -13,7 +13,15 @@ include(cmake/Dependencies.cmake)
 # ---------------------------------------------------------------------------
 # riffcore: plain C++, no JUCE.
 add_library(riffcore STATIC
-    core/src/Version.cpp)
+    core/src/Version.cpp
+    core/src/Rng.cpp
+    core/src/Time.cpp
+    core/src/Model.cpp
+    core/src/Params.cpp
+    core/src/Json.cpp
+    core/src/RiffText.cpp
+    core/src/Cells.cpp
+    core/src/Preset.cpp)
 
 target_include_directories(riffcore PUBLIC core/include)
 target_link_libraries(riffcore PUBLIC nlohmann_json::nlohmann_json)
@@ -67,7 +75,15 @@ enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
-    tests/core/SmokeTests.cpp)
+    tests/support/NoCrtDialogs.cpp
+    tests/core/SmokeTests.cpp
+    tests/core/RngTests.cpp
+    tests/core/TimeTests.cpp
+    tests/core/ModelTests.cpp
+    tests/core/ParamsTests.cpp
+    tests/core/JsonTests.cpp
+    tests/core/RiffTextTests.cpp
+    tests/core/PresetTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
@@ -78,6 +94,7 @@ if (MSVC)
 endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
+    tests/support/NoCrtDialogs.cpp
     tests/app/AppSmokeTests.cpp)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
