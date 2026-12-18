@@ -37,7 +37,8 @@ add_library(riffapp INTERFACE)
 
 target_sources(riffapp
     INTERFACE
-        app/src/MainWindow.cpp)
+        app/src/MainWindow.cpp
+        app/src/audio/StringVoice.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -67,7 +68,8 @@ enable_testing()
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 
 add_executable(RiffCoreTests
-    tests/core/SmokeTests.cpp)
+    tests/core/SmokeTests.cpp
+    tests/support/NoCrtDialogs.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"
@@ -78,6 +80,9 @@ if (MSVC)
 endif()
 catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
-    tests/app/AppSmokeTests.cpp)
+    tests/app/AppSmokeTests.cpp
+    tests/app/StringVoiceTests.cpp
+    tests/support/NoCrtDialogs.cpp)
+target_include_directories(RiffAppTests PRIVATE tests)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
 catch_discover_tests(RiffAppTests DISCOVERY_MODE PRE_TEST)
