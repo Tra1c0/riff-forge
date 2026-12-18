@@ -174,6 +174,7 @@ add_executable(RiffAppTests
     tests/app/SchedulerTests.cpp
     tests/app/SequencerTests.cpp
     tests/app/AudioEngineTests.cpp
+    tests/app/AudioSamplesTests.cpp
     tests/app/MusicXmlParseTests.cpp
     tests/app/MidiFileWriterTests.cpp
     tests/app/ExportSamplesTests.cpp)
