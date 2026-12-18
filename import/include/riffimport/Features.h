@@ -39,6 +39,9 @@ std::string gestureText (const std::string& key);
     is played in the song. song is written into the distribution sources. */
 RiffFeatures measureRiff (const Riff& cycle, bool barAligned, int plays, int song);
 
+/** Ticks of a duration key of the group "dauer" ("8", "16T", "5x16"); 0 for "lang", "andere" or unknown keys. */
+Tick durationTicks (const std::string& key);
+
 /** Tuning as a short key: string count, drop or standard-like, lowest note ("7 Saiten, Standard, B1"). */
 std::string tuningKey (const Instrument&);
 }

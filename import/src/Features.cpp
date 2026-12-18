@@ -306,6 +306,19 @@ std::string gestureText (const std::string& key)
     return out;
 }
 
+Tick durationTicks (const std::string& key)
+{
+    for (const auto& d : kDurations)
+        if (key == d.key)
+            return d.ticks;
+    if (key.size() > 3 && key.ends_with ("x16"))
+    {
+        const int n = std::atoi (key.c_str());
+        return n > 0 ? n * kSixteenth : 0;
+    }
+    return 0;
+}
+
 std::string tuningKey (const Instrument& inst)
 {
     const auto& o = inst.openMidi;
