@@ -5,6 +5,7 @@
 #include <string>
 
 #include "PipelineDetail.h"
+#include "riffcore/Drums.h"
 #include "riffcore/Fretboard.h"
 #include "riffcore/MetricWeights.h"
 #include "riffcore/RiffTypes.h"
@@ -97,6 +98,7 @@ Result finish (const Layers& layers, const Request& request, const Preset&, Expl
     riff.events = std::move (events);
     riff.instrument = params.global.instrument;
     riff.bpm = params.global.bpm;
+    riff.drums = buildDrumGuide (layers.rhythm, prep.bars, params, ex);
 
     out.playability = analyzePlayability (riff, params);
     for (const auto& v : out.playability.violations)
