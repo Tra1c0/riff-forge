@@ -3,6 +3,7 @@
 #include "audio/AudioEngine.h"
 #include "state/Session.h"
 #include "support/FakeAudioDevice.h"
+#include "ui/Dialogs.h"
 #include "ui/Look.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -80,6 +81,36 @@ inline void type (juce::TextEditor& e, const juce::String& text)
     e.setText (text, true);
     e.onReturnKey();
 }
+
+/** Answers every question at once and remembers it. */
+struct FakeDialogs : riffapp::Dialogs
+{
+    bool answer = true;
+    Unsaved unsaved = Unsaved::Cancel;
+    juce::File file;                            // answer of both file dialogs
+    juce::StringArray questions, errors;
+    juce::File suggestion;
+    int unsavedAsked = 0, audioShown = 0;
+
+    void confirm (const juce::String&, const juce::String& text, const juce::String&, std::function<void (bool)> done) override
+    {
+        questions.add (text);
+        done (answer);
+    }
+    void askUnsaved (std::function<void (Unsaved)> done) override
+    {
+        ++unsavedAsked;
+        done (unsaved);
+    }
+    void showError (const juce::String&, const juce::String& text) override { errors.add (text); }
+    void chooseFileToOpen (const juce::String&, const juce::File&, const juce::String&, std::function<void (juce::File)> done) override { done (file); }
+    void chooseFileToSave (const juce::String&, const juce::File& s, const juce::String&, std::function<void (juce::File)> done) override
+    {
+        suggestion = s;
+        done (file);
+    }
+    void showAudioSettings (riffapp::AudioEngine&, riffapp::AppSettings&, std::function<void()>) override { ++audioShown; }
+};
 
 /** Session with the shipped presets and an engine that knows no real device. */
 struct Rig

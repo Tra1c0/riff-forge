@@ -109,6 +109,15 @@ TEST_CASE ("many bars break into systems", "[app][tablayout]")
     REQUIRE (l.totalHeight == Catch::Approx (l.systems.back().bounds.getBottom()));
 }
 
+TEST_CASE ("rows hold an even number of bars", "[app][tablayout]")
+{
+    const auto l = layoutTab (parse (times (gallop, 4)), {}, {}, 1000);
+    REQUIRE (l.systems.size() == 2);
+    REQUIRE (l.systems[0].bars.size() == 2);
+    REQUIRE (l.systems[1].bars.size() == 2);
+    REQUIRE (layoutTab (parse (times (gallop, 3)), {}, {}, 1200).systems.size() == 1);
+}
+
 TEST_CASE ("a bar wider than the view is squeezed, then sticks out", "[app][tablayout]")
 {
     const TabMetrics m;

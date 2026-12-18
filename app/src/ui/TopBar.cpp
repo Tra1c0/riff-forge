@@ -298,7 +298,7 @@ void TopBar::resized()
     placeRight (row, save_, save_.idealWidth(), control, 0);
     placeRight (row, open_, open_.idealWidth(), control, gap);
     place (row, presetLabel_, presetLabel_.idealWidth(), control, gap);
-    place (row, preset_, narrow ? 124 : 168, control, section);
+    place (row, preset_, narrow ? 124 : 200, control, section);
     place (row, modeLabel_, modeLabel_.idealWidth(), control, gap);
     const int frameX = row.getX();
     row.removeFromLeft (2);

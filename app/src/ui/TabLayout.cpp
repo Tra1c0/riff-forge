@@ -144,6 +144,13 @@ TabLayoutResult layoutTab (const riff::Riff& riff, std::span<const riff::SlotPla
             flexible += plans[to].flexible;
             ++to;
         }
+        // Riffs come in pairs of bars, so rows of 2 or 4 read better than 3 and a rest.
+        if (to < plans.size() && to - from > 1 && (to - from) % 2 == 1)
+        {
+            --to;
+            fixed -= plans[to].fixed;
+            flexible -= plans[to].flexible;
+        }
         float scale = flexible > 0 ? (available - fixed) / flexible : 1.0f;
         if (scale < 1.0f)                       // a single bar that is too wide
             scale = std::max (scale, std::min (1.0f, m.minGlyphGap * 0.6f / plans[from].smallest));

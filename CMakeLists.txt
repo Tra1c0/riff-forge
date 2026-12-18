@@ -88,6 +88,8 @@ target_sources(riffapp
         app/src/ui/ParamControls.cpp
         app/src/ui/ParamPanel.cpp
         app/src/ui/TabLayout.cpp
+        app/src/ui/TabView.cpp
+        app/src/ui/Dialogs.cpp
         app/src/ui/MainComponent.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
@@ -197,6 +199,7 @@ add_executable(RiffAppTests
     tests/app/MainComponentTests.cpp
     tests/app/ParamPanelTests.cpp
     tests/app/TabLayoutTests.cpp
+    tests/app/TabViewTests.cpp
     tests/app/ScreenshotTests.cpp)
 target_compile_definitions(RiffAppTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

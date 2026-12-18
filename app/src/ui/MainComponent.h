@@ -3,8 +3,10 @@
 #include "audio/AudioEngine.h"
 #include "state/Session.h"
 #include "state/Settings.h"
+#include "ui/Dialogs.h"
 #include "ui/HintLine.h"
 #include "ui/ParamPanel.h"
+#include "ui/TabView.h"
 #include "ui/TopBar.h"
 
 namespace riffapp
@@ -20,8 +22,8 @@ MainAreas mainAreas (juce::Rectangle<int>);
 class MainComponent : public juce::Component, private Session::Listener, private juce::Timer
 {
 public:
-    /** All three must outlive the component. */
-    MainComponent (Session&, AudioEngine&, AppSettings&);
+    /** The first three must outlive the component. Without dialogs the real windows are used. */
+    MainComponent (Session&, AudioEngine&, AppSettings&, std::unique_ptr<Dialogs> = nullptr);
     ~MainComponent() override;
 
     /** A message that does not come from the session; stays until the session has something new to say. */
@@ -38,6 +40,8 @@ private:
     void timerCallback() override;
     void feedSequencer();
     void refreshHint();
+    /** Runs the action at once, or after a yes if it would drop hand edits. */
+    void guardEdits (std::function<void()> action);
     void selectPreset (const std::string& id);
     void regenerate();
     void reloadPresets();
@@ -45,8 +49,10 @@ private:
     Session& session_;
     AudioEngine& engine_;
     AppSettings& settings_;
+    std::unique_ptr<Dialogs> dialogs_;
     TopBar topBar_;
     ParamPanel params_;
+    TabView tab_;
     HintLine hint_;
     Hint message_;
     double playbackBpm_ = 0.0;

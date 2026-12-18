@@ -16,17 +16,24 @@ MainAreas mainAreas (juce::Rectangle<int> r)
     return a;
 }
 
-MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings& settings)
-    : session_ (session), engine_ (engine), settings_ (settings), topBar_ (session, engine, settings), params_ (session)
+MainComponent::MainComponent (Session& session, AudioEngine& engine, AppSettings& settings, std::unique_ptr<Dialogs> dialogs)
+    : session_ (session), engine_ (engine), settings_ (settings), dialogs_ (dialogs != nullptr ? std::move (dialogs) : makeDialogs (*this)),
+      topBar_ (session, engine, settings), params_ (session), tab_ (session, engine)
 {
     setWantsKeyboardFocus (true);
     topBar_.onSelectPreset = [this] (const std::string& id) { selectPreset (id); };
     topBar_.onRegenerate = [this] { regenerate(); };
-    topBar_.onMode = [this] (riff::Mode m) { session_.setMode (m); };
-    topBar_.onSeeds = [this] (std::uint64_t r, std::uint64_t p) { session_.setSeeds (r, p); };
+    topBar_.onMode = [this] (riff::Mode m)
+    {
+        if (m != session_.request().mode)
+            guardEdits ([this, m] { session_.setMode (m); });
+    };
+    topBar_.onSeeds = [this] (std::uint64_t r, std::uint64_t p) { guardEdits ([this, r, p] { session_.setSeeds (r, p); }); };
+    tab_.onRegenerateBar = [this] (int bar) { guardEdits ([this, bar] { session_.regenerateBar (bar); }); };
     params_.onReloadPresets = [this] { reloadPresets(); };
     addAndMakeVisible (topBar_);
     addAndMakeVisible (params_);
+    addAndMakeVisible (tab_);
     addAndMakeVisible (hint_);
     session_.addListener (this);
     hadDevice_ = engine_.hasDevice();
@@ -46,7 +53,22 @@ void MainComponent::selectPreset (const std::string& id)
 void MainComponent::regenerate()
 {
     if (session_.canRegenerate())
-        session_.regenerate();
+        guardEdits ([this] { session_.regenerate(); });
+}
+
+void MainComponent::guardEdits (std::function<void()> action)
+{
+    const int n = session_.editsAtRisk();
+    if (n == 0)
+        return action();
+    const auto text = (n == 1 ? de ("Dabei geht 1 Handänderung") : de ("Dabei gehen ") + juce::String (n) + de (" Handänderungen"))
+                      + " verloren. Fortfahren?";
+    dialogs_->confirm (de ("Handänderungen verwerfen?"), text, "Fortfahren",
+                       [safe = SafePointer<MainComponent> (this), action] (bool yes)
+                       {
+                           if (yes && safe != nullptr)
+                               action();
+                       });
 }
 
 void MainComponent::reloadPresets()
@@ -131,6 +153,7 @@ void MainComponent::resized()
     auto a = mainAreas (getLocalBounds());
     topBar_.setBounds (a.top);
     params_.setBounds (a.left);
+    tab_.setBounds (a.centre);
     hint_.setBounds (a.bottom.removeFromBottom (metrics::hintRow));
 }
 }

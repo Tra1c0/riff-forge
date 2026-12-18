@@ -208,7 +208,7 @@ void ParamPanel::refresh()
 
 void ParamPanel::arrange()
 {
-    const int width = view_.getMaximumVisibleWidth();
+    const int width = view_.getWidth() - view_.getScrollBarThickness();
     if (width <= 0)
         return;
     const auto wanted = search_.getText().trim();
