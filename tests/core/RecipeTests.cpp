@@ -212,3 +212,42 @@ TEST_CASE ("foreign and damaged project files give errors", "[recipe]")
     for (std::size_t cut = 0; cut < text.size(); cut += 997)
         failsAt (Json::parse (text.substr (0, cut), nullptr, false));
 }
+
+TEST_CASE ("an invalid cached riff is dropped, the rest of the project loads", "[recipe]")
+{
+    const auto p = loadFixturePreset ("rhythm-test.json");
+    const auto f = sampleProject (p);
+    const auto good = toJson (f);
+    std::size_t withNotes = 0;
+    while (withNotes < f.cachedRiff->events.size() && f.cachedRiff->events[withNotes].notes.empty())
+        ++withNotes;
+    REQUIRE (withNotes < f.cachedRiff->events.size());
+
+    const auto check = [&] (const char* what, const auto& damage)
+    {
+        INFO (what);
+        auto j = good;
+        damage (j["cachedRiff"]);
+        ProjectFile g;
+        std::vector<JsonError> errors;
+        REQUIRE (fromJson (j, g, errors));
+        REQUIRE_FALSE (g.cachedRiff.has_value());
+        REQUIRE (g.cachedRiffDropped);
+        REQUIRE (g.recipe == f.recipe);
+    };
+    check ("string outside the instrument", [&] (Json& r) { r["events"][withNotes]["notes"][0]["string"] = 99; });
+    check ("no bars", [] (Json& r) { r["bars"] = Json::array(); r["events"] = Json::array(); r["drums"] = Json::array(); });
+    check ("bpm 0", [] (Json& r) { r["bpm"] = 0; });
+    check ("bpm huge", [] (Json& r) { r["bpm"] = 100000; });
+    check ("event outside the riff", [&] (Json& r) { r["events"][withNotes]["onset"] = 100000000; });
+    check ("drum outside the riff", [] (Json& r) { r["drums"].push_back ({ { "onset", 100000000 }, { "voice", "Kick" }, { "velocity", 100 } }); });
+    check ("instrument without strings", [] (Json& r) { r["instrument"]["tuning"] = ""; });
+    check ("bar signature 0/0", [] (Json& r) { r["bars"][0]["sig"] = "0/0"; });
+    check ("wrong type inside", [] (Json& r) { r["bpm"] = "schnell"; });
+
+    ProjectFile ok;
+    std::vector<JsonError> errors;
+    REQUIRE (fromJson (good, ok, errors));
+    REQUIRE (ok.cachedRiff.has_value());
+    REQUIRE_FALSE (ok.cachedRiffDropped);
+}

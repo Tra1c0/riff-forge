@@ -506,10 +506,15 @@ std::vector<std::string> Session::loadProject (const riff::ProjectFile& f)
         notify (NoticeChanged);
         return { text };
     }
-    const auto o = riff::replay (f.recipe, *p);
+    // The file is not trusted: parameters are repaired before anything runs on them.
+    auto recipe = f.recipe;
+    const auto repaired = riff::sanitize (recipe.base.params);
+    const bool paramsFixed = ! (repaired == recipe.base.params);
+    recipe.base.params = repaired;
+    const auto o = riff::replay (recipe, *p);
     const bool differs = f.engineVersion != riff::kEngineVersion
                          || (f.cachedRiff && ! riff::sameMusic (o.result.riff, *f.cachedRiff));
-    recipe_ = f.recipe;
+    recipe_ = std::move (recipe);
     presetId_ = f.presetId;
     legacy_ = differs;
     legacyEngine_ = f.engineVersion;
@@ -520,9 +525,17 @@ std::vector<std::string> Session::loadProject (const riff::ProjectFile& f)
     redo_.clear();
     recompute();
     saved_ = SavedMark { recipe_, presetId_, legacy_ };
-    commit (RiffChanged | PresetsChanged,
-            legacy_ ? "Diese Datei stammt von einem anderen Programmstand. Angezeigt wird das gespeicherte Riff. Neu erzeugen ersetzt es."
-                    : "");
+    std::string text;
+    if (legacy_)
+        text = "Diese Datei stammt von einem anderen Programmstand. Angezeigt wird das gespeicherte Riff. Neu erzeugen ersetzt es.";
+    else
+    {
+        if (f.cachedRiffDropped)
+            text = "Das in der Datei gespeicherte Riff war ungültig und wurde ignoriert. Angezeigt wird das aus dem Rezept neu berechnete Riff.";
+        if (paramsFixed)
+            text += std::string (text.empty() ? "" : " ") + "Ungültige Parameterwerte in der Datei wurden korrigiert.";
+    }
+    commit (RiffChanged | PresetsChanged, text);
     return {};
 }
 

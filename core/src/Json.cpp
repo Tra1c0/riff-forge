@@ -588,6 +588,31 @@ void read (const Json& j, Recipe& out, const std::string& path, Errors& e)
     o.finish();
 }
 
+/** Everything the app relies on when it shows a riff from a file: structure, tempo, bars, instrument, drums. */
+bool cachedRiffUsable (const Riff& r)
+{
+    constexpr std::size_t kMaxBars = 64;                               // PRAXIS: global.riffBars is at most 32
+    if (r.bpm < 30 || r.bpm > 400 || r.bars.empty() || r.bars.size() > kMaxBars)       // same range as global.bpm
+        return false;
+    for (const auto& b : r.bars)
+        if (! isValidTimeSig (b.sig))
+            return false;
+    const int strings = r.instrument.strings();
+    if (strings < 6 || strings > 8 || r.instrument.frets < 12 || r.instrument.frets > 30)   // as validate()
+        return false;
+    for (std::size_t i = 0; i < r.instrument.openMidi.size(); ++i)
+        if (r.instrument.openMidi[i] < 0 || r.instrument.openMidi[i] > 127
+            || (i > 0 && r.instrument.openMidi[i] <= r.instrument.openMidi[i - 1]))
+            return false;
+    if (! checkInvariants (r).empty())
+        return false;
+    const Tick length = r.length();
+    for (const auto& d : r.drums)
+        if (d.onset < 0 || d.onset >= length)
+            return false;
+    return true;
+}
+
 void read (const Json& j, ProjectFile& out, const std::string& path, Errors& e)
 {
     Obj o (j, path, e);
@@ -608,9 +633,19 @@ void read (const Json& j, ProjectFile& out, const std::string& path, Errors& e)
     out.recipe = {};
     o.field ("recipe", out.recipe);
     out.cachedRiff.reset();
+    out.cachedRiffDropped = false;
     o.markSeen ("cachedRiff");
     if (const auto it = j.find ("cachedRiff"); it != j.end())
-        read (*it, out.cachedRiff.emplace(), "cachedRiff", e);
+    {
+        // A damaged cache must not take the recipe down with it: drop it and say so.
+        Errors local;
+        Riff r;
+        read (*it, r, "cachedRiff", local);
+        if (local.empty() && cachedRiffUsable (r))
+            out.cachedRiff = std::move (r);
+        else
+            out.cachedRiffDropped = true;
+    }
     o.finish();
 }
 

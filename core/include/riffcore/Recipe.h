@@ -65,6 +65,8 @@ struct ProjectFile
     int engineVersion = kEngineVersion;
     Recipe recipe;
     std::optional<Riff> cachedRiff;
+    /** Set by fromJson when the file held a cachedRiff that failed the checks and was dropped. Not written. */
+    bool cachedRiffDropped = false;
     bool operator== (const ProjectFile&) const = default;
 };
 

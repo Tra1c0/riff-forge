@@ -340,3 +340,69 @@ TEST_CASE ("session notifies listeners and builds performances", "[app][session]
     REQUIRE (s.playbackPerformance()->repeats == 1);
     REQUIRE (s.exportPerformance().repeats == s.request().params.global.repeats);
 }
+
+TEST_CASE ("session survives hostile project contents", "[app][session]")
+{
+    Counter c;
+    auto s = makeSession (c);
+    s.selectPreset ("thrash");
+    const auto good = s.toProject();
+
+    SECTION ("indices and arguments far out of range")
+    {
+        auto p = good;
+        p.recipe.steps = {
+            riff::EditStep { riff::EditKind::ToggleAccent, INT_MAX, 0 },
+            riff::EditStep { riff::EditKind::MakeRest, INT_MIN, 0 },
+            riff::EditStep { riff::EditKind::Transpose, 0, INT_MAX },
+        };
+        p.recipe.steps.insert (p.recipe.steps.begin(), {
+            riff::RegenStep { { true, true, INT_MAX }, 1 }, riff::RegenStep { { true, false, -7 }, 2 },
+            riff::VariationStep { { riff::OpId::RhRotate, INT_MAX }, INT_MAX },
+            riff::VariationStep { { riff::OpId::PiSequence, INT_MIN }, -50 },
+            riff::VariationStep { { riff::OpId::RhDiminish, INT_MIN }, 3 } });
+        Counter c2;
+        auto t = makeSession (c2);
+        REQUIRE (t.loadProject (p).empty());
+        REQUIRE (t.hasRiff());
+        REQUIRE (riff::checkInvariants (t.result().riff).empty());
+    }
+
+    SECTION ("garbage parameters are repaired")
+    {
+        auto p = good;
+        p.recipe.base.params.global.bpm = 0;
+        p.recipe.base.params.global.instrument.openMidi.clear();
+        p.recipe.base.params.global.barSigs.clear();
+        p.recipe.base.params.rhythm.grid = 7;
+        p.recipe.base.params.pitch.rootPlan.clear();
+        Counter c2;
+        auto t = makeSession (c2);
+        REQUIRE (t.loadProject (p).empty());
+        REQUIRE (riff::validate (t.request().params).empty());
+        REQUIRE_FALSE (t.notice().empty());
+    }
+
+    SECTION ("a dropped cached riff is replaced by the replayed one, with a notice")
+    {
+        auto p = good;
+        p.cachedRiff.reset();
+        p.cachedRiffDropped = true;
+        Counter c2;
+        auto t = makeSession (c2);
+        REQUIRE (t.loadProject (p).empty());
+        REQUIRE_FALSE (t.legacyRiff());
+        REQUIRE (t.result().riff == good.cachedRiff);
+        REQUIRE (t.notice().find ("ungültig") != std::string::npos);
+    }
+
+    SECTION ("a real load error leaves the session unchanged")
+    {
+        auto p = good;
+        p.presetId = "gibts-nicht";
+        const auto before = s.recipe();
+        REQUIRE_FALSE (s.loadProject (p).empty());
+        REQUIRE (s.recipe() == before);
+        REQUIRE (s.result().riff == good.cachedRiff);
+    }
+}
