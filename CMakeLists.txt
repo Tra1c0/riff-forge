@@ -64,6 +64,12 @@ endif()
 # ---------------------------------------------------------------------------
 # App: JUCE layer. "riffapp" holds all app sources except Main.cpp, shared by
 # the app and the app tests.
+# Temporary demo riff for the "Test abspielen" button (replaced in phase 7).
+juce_add_binary_data(RiffDemoData
+    NAMESPACE DemoData
+    HEADER_NAME DemoData.h
+    SOURCES tests/golden/thrash-coupled-seed1.rifftext)
+
 add_library(riffapp INTERFACE)
 
 target_sources(riffapp
@@ -74,6 +80,7 @@ target_sources(riffapp
         app/src/audio/DrumSynth.cpp
         app/src/audio/Scheduler.cpp
         app/src/audio/Sequencer.cpp
+        app/src/audio/AudioEngine.cpp
         app/src/export/MidiFileWriter.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
@@ -87,6 +94,7 @@ target_compile_definitions(riffapp
 target_link_libraries(riffapp
     INTERFACE
         riffcore
+        RiffDemoData
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_config_flags
@@ -165,6 +173,7 @@ add_executable(RiffAppTests
     tests/app/DrumSynthTests.cpp
     tests/app/SchedulerTests.cpp
     tests/app/SequencerTests.cpp
+    tests/app/AudioEngineTests.cpp
     tests/app/MusicXmlParseTests.cpp
     tests/app/MidiFileWriterTests.cpp
     tests/app/ExportSamplesTests.cpp)
