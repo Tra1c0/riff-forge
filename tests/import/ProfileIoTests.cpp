@@ -141,9 +141,13 @@ TEST_CASE ("writeProfile creates files and deletes nothing", "[profileio]")
     CHECK (fs::exists (dir / "profil.json"));
     CHECK (fs::exists (dir / riff::import::pathFromUtf8 ("Thrash Ätsch") / riff::import::pathFromUtf8 ("Mötley Süß.txt")));
     CHECK (fs::exists (keep));
-    std::ifstream in (dir / "profil.json", std::ios::binary);
     std::stringstream ss;
-    ss << in.rdbuf();
+    {
+        // Closed before the clean-up: Windows cannot remove an open file.
+        std::ifstream in (dir / "profil.json", std::ios::binary);
+        ss << in.rdbuf();
+    }
     CHECK (profileFromJson (ss.str(), err).has_value());
-    fs::remove_all (dir);
+    std::error_code ec;
+    fs::remove_all (dir, ec);
 }
