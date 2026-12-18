@@ -38,7 +38,8 @@ add_library(riffapp INTERFACE)
 target_sources(riffapp
     INTERFACE
         app/src/MainWindow.cpp
-        app/src/audio/StringVoice.cpp)
+        app/src/audio/StringVoice.cpp
+        app/src/audio/GuitarSynth.cpp)
 
 target_include_directories(riffapp INTERFACE app/src)
 
@@ -82,6 +83,7 @@ catch_discover_tests(RiffCoreTests DISCOVERY_MODE PRE_TEST)
 add_executable(RiffAppTests
     tests/app/AppSmokeTests.cpp
     tests/app/StringVoiceTests.cpp
+    tests/app/GuitarSynthTests.cpp
     tests/support/NoCrtDialogs.cpp)
 target_include_directories(RiffAppTests PRIVATE tests)
 target_link_libraries(RiffAppTests PRIVATE riffapp Catch2::Catch2WithMain)
