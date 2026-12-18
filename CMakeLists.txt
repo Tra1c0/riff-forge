@@ -60,7 +60,11 @@ add_library(riffimport STATIC
     import/src/Pdf.cpp
     import/src/Extract.cpp
     import/src/Songsterr.cpp
-    import/src/Corpus.cpp)
+    import/src/Corpus.cpp
+    import/src/Features.cpp
+    import/src/Profile.cpp
+    import/src/Cluster.cpp
+    import/src/ProfileIo.cpp)
 target_include_directories(riffimport PUBLIC import/include)
 target_link_libraries(riffimport PUBLIC riffcore PRIVATE miniz)
 if (MSVC)
@@ -158,6 +162,10 @@ add_executable(RiffCoreTests
     tests/import/SongsterrTests.cpp
     tests/import/ExtractTests.cpp
     tests/import/CorpusTests.cpp
+    tests/import/FeaturesTests.cpp
+    tests/import/ProfileTests.cpp
+    tests/import/ClusterTests.cpp
+    tests/import/ProfileIoTests.cpp
     tests/core/SmokeTests.cpp
     tests/core/RngTests.cpp
     tests/core/TimeTests.cpp
