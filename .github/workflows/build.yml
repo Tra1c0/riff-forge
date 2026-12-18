@@ -49,3 +49,11 @@ jobs:
       - name: Test
         working-directory: build-linux
         run: xvfb-run -a ctest --output-on-failure --parallel 4
+      - name: Render listening samples
+        working-directory: build-linux
+        run: ./RiffAppTests "[.samples]"
+      - name: Upload listening samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoerbeispiele
+          path: build-linux/samples/audio/

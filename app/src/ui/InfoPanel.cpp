@@ -259,7 +259,7 @@ void InfoPanel::paint (juce::Graphics& g)
     {
         g.setColour (s.textSecondary);
         g.setFont (s.body());
-        g.drawFittedText (de ("Hier steht, warum das Riff so ist, sobald es eins gibt."), getLocalBounds().reduced (24), juce::Justification::centred, 3);
+        g.drawFittedText (de ("Hier steht, warum das Riff so ist, sobald es eins gibt."), getLocalBounds().reduced (24), juce::Justification::centred, 3, 1.0f);
     }
 }
 

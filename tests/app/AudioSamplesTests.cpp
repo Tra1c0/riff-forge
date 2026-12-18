@@ -4,12 +4,17 @@
 #include "audio/Sequencer.h"
 #include "support/AudioTestUtils.h"
 #include "support/GenreChecks.h"
+#include "riffcore/Drums.h"
+#include "riffcore/RiffText.h"
 
 #include <juce_audio_formats/juce_audio_formats.h>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -37,23 +42,11 @@ void writeWav (const juce::File& file, const std::vector<float>& left, const std
 }
 } // namespace
 
-TEST_CASE ("render listening samples", "[.samples]")
+namespace
 {
-    const auto fromEnv = juce::SystemStats::getEnvironmentVariable ("RIFF_SAMPLES_DIR", {});
-    const auto dir = fromEnv.isNotEmpty() ? juce::File (fromEnv)
-                                          : juce::File (RIFF_BUILD_DIR).getChildFile ("samples/audio");
-    REQUIRE (dir.createDirectory().wasOk());
-
-    for (const std::string id : { "thrash", "slam", "djent" })
-    {
-        const auto preset = riff::test::loadGenre (id);
-        for (std::uint64_t seed = 1; seed <= 3; ++seed)
-        {
-            const auto result = riff::test::coupled (preset, seed);
-            const auto perf = std::make_shared<const riff::Performance> (
-                riff::buildPerformance (result.riff, preset.defaults, 2, seed));
-            for (const bool drums : { false, true })
-            {
+/** Renders two passes of perf to <dir>/<name>.wav and prints level and load. */
+void render (const juce::File& dir, const std::shared_ptr<const riff::Performance>& perf, bool drums, const std::string& name)
+{
                 riffapp::Sequencer s;
                 s.prepare (kSr, kBlock);
                 s.setPerformance (perf);
@@ -75,7 +68,6 @@ TEST_CASE ("render listening samples", "[.samples]")
                 const double load = std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count()
                                     / (double (l.size()) / kSr);
 
-                const std::string name = id + "-seed" + std::to_string (seed) + (drums ? "-mit-drums" : "-gitarre");
                 INFO (name);
                 REQUIRE (audiotest::allFinite (l));
                 float peak = 0.0f;
@@ -97,7 +89,63 @@ TEST_CASE ("render listening samples", "[.samples]")
                 CHECK (level > 0.01);
                 CHECK (audiotest::rms (std::span<const float> (l).last (1000)) < 0.001);
                 writeWav (dir.getChildFile (juce::String (name) + ".wav"), l, r);
-            }
+}
+
+/** Reference riffs carry no drums; the guide is built from their onsets like in the generator. */
+riff::Riff withDrums (riff::Riff r, const riff::Params& params)
+{
+    riff::RhythmLayer layer;
+    for (const auto& e : r.events)
+        layer.onsets.push_back ({ e.onset, e.duration, e.artic, {} });
+    layer.length = r.length();
+    riff::Explanation ignored;
+    r.drums = riff::buildDrumGuide (layer, r.bars, params, ignored);
+    return r;
+}
+
+riff::Riff loadReference (const std::string& genre, int n)
+{
+    std::ifstream in (std::filesystem::path (RIFF_TESTS_DIR) / "reference" / genre / ("ref-" + std::to_string (n) + ".rifftext"),
+                      std::ios::binary);
+    REQUIRE (in.good());
+    std::stringstream ss;
+    ss << in.rdbuf();
+    std::vector<riff::RiffTextError> errors;
+    auto r = riff::parseRiffText (ss.str(), errors);
+    REQUIRE (r.has_value());
+    return *r;
+}
+} // namespace
+
+TEST_CASE ("render listening samples", "[.samples]")
+{
+    const auto fromEnv = juce::SystemStats::getEnvironmentVariable ("RIFF_SAMPLES_DIR", {});
+    const auto dir = fromEnv.isNotEmpty() ? juce::File (fromEnv)
+                                          : juce::File (RIFF_BUILD_DIR).getChildFile ("samples/audio");
+    REQUIRE (dir.createDirectory().wasOk());
+
+    for (const std::string id : { "thrash", "slam", "djent" })
+    {
+        const auto preset = riff::test::loadGenre (id);
+        for (std::uint64_t seed = 1; seed <= 3; ++seed)
+        {
+            const auto result = riff::test::coupled (preset, seed);
+            const auto perf = std::make_shared<const riff::Performance> (
+                riff::buildPerformance (result.riff, preset.defaults, 2, seed));
+            for (const bool drums : { false, true })
+                render (dir, perf, drums, id + "-seed" + std::to_string (seed) + (drums ? "-mit-drums" : "-gitarre"));
+        }
+    }
+
+    // The 18 reference riffs that set the metric targets, with drum guide.
+    for (const std::string id : { "thrash", "slam", "djent" })
+    {
+        const auto preset = riff::test::loadGenre (id);
+        for (int n = 1; n <= 6; ++n)
+        {
+            const auto ref = withDrums (loadReference (id, n), preset.defaults);
+            const auto perf = std::make_shared<const riff::Performance> (riff::buildPerformance (ref, preset.defaults, 2, 1));
+            render (dir, perf, true, "ref-" + id + "-" + std::to_string (n));
         }
     }
 }
