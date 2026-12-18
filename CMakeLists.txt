@@ -116,6 +116,7 @@ target_sources(riffapp
         app/src/ui/TopBar.cpp
         app/src/ui/ParamControls.cpp
         app/src/ui/ParamPanel.cpp
+        app/src/ui/StylePanel.cpp
         app/src/ui/TabLayout.cpp
         app/src/ui/TabView.cpp
         app/src/ui/Dialogs.cpp
@@ -242,6 +243,7 @@ add_executable(RiffAppTests
     tests/app/MainComponentTests.cpp
     tests/app/ParamPanelTests.cpp
     tests/app/TabLayoutTests.cpp
+    tests/app/StyleProfileTests.cpp
     tests/app/TabViewTests.cpp
     tests/app/InfoPanelTests.cpp
     tests/app/FileActionsTests.cpp

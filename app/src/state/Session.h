@@ -16,6 +16,7 @@
 #include "riffcore/Preset.h"
 #include "riffcore/Recipe.h"
 #include "riffimport/Songsterr.h"
+#include "riffimport/StyleGenerate.h"
 
 namespace riffapp
 {
@@ -55,6 +56,16 @@ public:
     /** Title and check list of the imported tab; empty without one. */
     const std::string& importTitle() const;
     const std::vector<riff::import::Issue>& importIssues() const;
+
+    /** True if the shown riff came from a style profile (implies importedRiff). */
+    bool styleRiff() const;
+    /** German lines for the info panel of a style riff: the explanation, then one line for copy and overlap. */
+    const std::vector<std::string>& styleLines() const;
+    /** Next seed of the session's seed source, for requests that are made outside the recipe. */
+    std::uint64_t nextSeed();
+    /** Makes the style riff the shown riff, like an imported tab. One undo step; false for a riff without bars
+        or without a preset. */
+    bool importStyleRiff (const riff::style::StyleRiff&, const std::string& title);
 
     /** Makes the song the shown riff. One undo step; needs a loaded preset and a riff with bars. False otherwise. */
     bool importSong (riff::import::Song);
@@ -107,6 +118,7 @@ private:
         int importId = 0;
         std::string importTitle;
         std::vector<riff::import::Issue> importIssues;
+        std::vector<std::string> styleLines;
     };
     struct SavedMark
     {
@@ -144,6 +156,7 @@ private:
     int importCounter_ = 0;
     std::string importTitle_;
     std::vector<riff::import::Issue> importIssues_;
+    std::vector<std::string> styleLines_;       // non-empty = the imported riff is a style riff
     bool rhythmLock_ = false, pitchLock_ = false;
     std::vector<Snapshot> undo_, redo_;
     std::optional<SavedMark> saved_;

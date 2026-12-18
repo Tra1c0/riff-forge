@@ -171,7 +171,15 @@ void InfoPanel::refresh()
     metrics_.clear();
     if (session_.hasRiff())
     {
-        for (const auto& e : session_.result().riff.explanation)
+        // A riff from the style profile brings its own German lines instead of the generator's explanation.
+        for (const auto& line : session_.styleLines())
+        {
+            ExplanationRow row;
+            row.group = de ("Stil aus Profil");
+            row.text = juce::String::fromUTF8 (line.c_str());
+            rows_.push_back (std::move (row));
+        }
+        for (const auto& e : session_.styleRiff() ? riff::Explanation() : session_.result().riff.explanation)
         {
             ExplanationRow row;
             row.group = de (groupOf (e.stage));
@@ -185,7 +193,7 @@ void InfoPanel::refresh()
             rows_.push_back (std::move (row));
         }
         // Groups in a fixed order, entries inside a group as the generator made them.
-        const juce::StringArray order { "Form", "Rhythmus", de ("Töne"), "Griffbrett", "Technik", "Drums", de ("Spätere Änderungen") };
+        const juce::StringArray order { de ("Stil aus Profil"), "Form", "Rhythmus", de ("Töne"), "Griffbrett", "Technik", "Drums", de ("Spätere Änderungen") };
         std::stable_sort (rows_.begin(), rows_.end(), [&] (const auto& a, const auto& b) { return order.indexOf (a.group) < order.indexOf (b.group); });
         rows_ = mergeRepeats (std::move (rows_));
 
