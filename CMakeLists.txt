@@ -129,7 +129,8 @@ add_executable(RiffCoreTests
     tests/core/PresetSlamTests.cpp
     tests/core/PresetDjentTests.cpp
     tests/core/ReferenceTests.cpp
-    tests/core/GoldenTests.cpp)
+    tests/core/GoldenTests.cpp
+    tests/core/ExtensibilityTests.cpp)
 
 target_compile_definitions(RiffCoreTests PRIVATE
     RIFF_PRESETS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/presets"

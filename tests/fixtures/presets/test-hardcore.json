@@ -1,0 +1,28 @@
+{
+  "format": "riff-forge-preset", "version": 1, "id": "test-hardcore", "name": "Test: Hardcore",
+  "params": {
+    "global.bpm": {"value": 175, "source": "S-EASLEY2015"},
+    "global.feel": {"value": "Double", "source": "PRAXIS"},
+    "global.instrument.tuning": {"value": "E2 A2 D3 G3 B3 E4", "source": "PRAXIS"},
+    "pitch.chordId": {"value": "power5", "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "pitch.chordOn": {"value": "All", "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "pitch.intervalWeights": {"value": [1000, 1500, 1000, 1500, 1000, 1000, 1500, 1000, 1000, 1000, 1000, 1000], "source": "PRAXIS", "basis": "S-EASLEY2015", "note": "Grundtonschritte kleine Sekunde, kleine Terz, Tritonus; die Zahl ist PRAXIS."}
+  },
+  "tempoRange": {"value": [160, 190], "source": "S-EASLEY2015"},
+  "riffTypeWeights": {
+    "Double": {
+      "StraightOpen": {"value": 700, "source": "PRAXIS"},
+      "PedalTone": {"value": 300, "source": "PRAXIS"}
+    }
+  },
+  "schemaWeights": {
+    "AAPrime": {"value": 400, "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "AAAB": {"value": 200, "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "ABB": {"value": 200, "source": "PRAXIS", "basis": "S-EASLEY2015"},
+    "Sequence": {"value": 200, "source": "PRAXIS", "basis": "S-EASLEY2015"}
+  },
+  "cells": [
+    {"id": "d-beat", "tokens": ["8d", "8d", "8"], "types": ["StraightOpen", "PedalTone"], "class": "straight", "weight": 1000, "source": "S-EASLEY2015"},
+    {"id": "eighths", "tokens": ["8", "8"], "types": ["StraightOpen", "PedalTone"], "class": "straight", "weight": 1000, "source": "PRAXIS"}
+  ]
+}
