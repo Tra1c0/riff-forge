@@ -2,7 +2,9 @@
 
 #include "Args.h"
 
+using riff::cli::EvaluateArgs;
 using riff::cli::GenerateArgs;
+using riff::cli::parseEvaluateArgs;
 using riff::cli::parseGenerateArgs;
 
 namespace
@@ -92,4 +94,46 @@ TEST_CASE ("erzeugen args: boundary values accepted", "[cli]")
     CHECK (g.count == 100);
     CHECK (g.signature == 0.0);
     CHECK (g.distance == 1.0);
+}
+
+TEST_CASE ("bewerten args: defaults and options", "[cli]")
+{
+    EvaluateArgs a;
+    std::string e;
+    REQUIRE (parseEvaluateArgs ({}, a, e));
+    CHECK (a.corpus == "privat/korpus");
+    CHECK (a.target == "privat/bewertung");
+    CHECK (a.count == 20);
+    CHECK (a.holdOutEvery == 4);
+    CHECK (a.signature == 1.0);
+    CHECK (a.distance == 0.0);
+    CHECK (a.seed == 1);
+
+    REQUIRE (parseEvaluateArgs ({ "k", "--anzahl", "50", "z", "--zurueck", "3", "--staerke", "1.5", "--abstand", "0.5", "--seed", "9" }, a, e));
+    CHECK (a.corpus == "k");
+    CHECK (a.target == "z");
+    CHECK (a.count == 50);
+    CHECK (a.holdOutEvery == 3);
+    CHECK (a.signature == 1.5);
+    CHECK (a.distance == 0.5);
+    CHECK (a.seed == 9);
+}
+
+TEST_CASE ("bewerten args: bad values name the option", "[cli]")
+{
+    const std::vector<std::pair<std::vector<std::string>, std::string>> bad = {
+        { { "--anzahl", "0" }, "--anzahl" },   { { "--anzahl", "501" }, "--anzahl" },  { { "--zurueck", "1" }, "--zurueck" },
+        { { "--zurueck", "21" }, "--zurueck" }, { { "--staerke", "2.1" }, "--staerke" }, { { "--abstand", "1.5" }, "--abstand" },
+        { { "--seed", "-2" }, "--seed" },      { { "--seed" }, "--seed" },             { { "--foo", "1" }, "--foo" } };
+    for (const auto& [opts, name] : bad)
+    {
+        EvaluateArgs a;
+        std::string e;
+        INFO (name);
+        CHECK_FALSE (parseEvaluateArgs (opts, a, e));
+        CHECK (e.find (name) != std::string::npos);
+    }
+    EvaluateArgs a;
+    std::string e;
+    CHECK_FALSE (parseEvaluateArgs ({ "a", "b", "c" }, a, e));
 }
