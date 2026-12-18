@@ -77,27 +77,27 @@ std::vector<std::vector<Point>> flatten (const std::vector<Subpath>& outline)
 }
 
 constexpr int kW = 8, kH = 12;
-using Raster = std::array<std::array<bool, kW>, kH>;
+using Raster = std::vector<bool>;     // row-major
 
-Raster rasterize (const std::vector<Subpath>& outline)
+Raster rasterize (const std::vector<Subpath>& outline, int w = kW, int h = kH)
 {
     const auto polys = flatten (outline);
     Box b;
     for (const auto& poly : polys)
         for (const auto& p : poly)
             b.add (p);
-    Raster r {};
+    Raster r (static_cast<std::size_t> (w * h), false);
     if (b.w() <= 0 || b.h() <= 0)
         return r;
-    for (int row = 0; row < kH; ++row)
-        for (int col = 0; col < kW; ++col)
+    for (int row = 0; row < h; ++row)
+        for (int col = 0; col < w; ++col)
         {
             int hits = 0;
             for (int sy = 0; sy < 3; ++sy)
                 for (int sx = 0; sx < 3; ++sx)
                 {
-                    const double px = b.x0 + (col + (sx + 0.5) / 3) * b.w() / kW;
-                    const double py = b.y0 + (row + (sy + 0.5) / 3) * b.h() / kH;
+                    const double px = b.x0 + (col + (sx + 0.5) / 3) * b.w() / w;
+                    const double py = b.y0 + (row + (sy + 0.5) / 3) * b.h() / h;
                     bool inside = false;
                     for (const auto& poly : polys)
                         for (std::size_t i = 0, n = poly.size(); i < n; ++i)
@@ -109,12 +109,12 @@ Raster rasterize (const std::vector<Subpath>& outline)
                         }
                     hits += inside;
                 }
-            r[static_cast<std::size_t> (row)][static_cast<std::size_t> (col)] = hits >= 5;
+            r[static_cast<std::size_t> (row * w + col)] = hits >= 5;
         }
     return r;
 }
 
-/** Reference digits of the tab font, rasterised from one export; '4' drawn by hand (none in the sample). */
+/** Reference digits of the tab font, rasterised from sample exports. */
 const std::vector<std::pair<char, Raster>>& templates()
 {
     static const auto table = [] {
@@ -123,24 +123,73 @@ const std::vector<std::pair<char, Raster>>& templates()
             { '1', { ".....###", "....####", "..######", "########", "##...###", ".....###", ".....###", ".....###", ".....###", ".....###", ".....###", ".....###" } },
             { '2', { "..####..", ".######.", "###..###", ".#....##", ".....###", ".....##.", "....###.", "...###..", "..###...", ".###....", "########", "########" } },
             { '3', { "..####..", ".######.", "###..##.", ".....##.", "....###.", "...###..", ".....##.", "......##", "......##", "###..###", ".######.", "..####.." } },
-            { '4', { "....###.", "...####.", "...####.", "..##.##.", ".##..##.", ".##..##.", "##...##.", "########", "########", ".....##.", ".....##.", ".....##." } },
+            { '4', { ".....##.", "....###.", "...####.", "...####.", "..##.##.", ".##..##.", ".##..##.", "##..###.", "########", "########", ".....##.", ".....##." } },
             { '5', { ".######.", ".######.", ".##.....", ".##.....", ".######.", "#######.", ".....###", "......##", "......##", "###..###", ".######.", "..####.." } },
             { '6', { "..####..", ".######.", ".##..###", "###.....", "##.###..", "#######.", "###..###", "###...##", "###...##", ".##..###", ".######.", "..####.." } },
             { '7', { "########", "########", ".....##.", "....###.", "....##..", "...##...", "...##...", "..###...", "..##....", "..##....", "..##....", "..##...." } },
             { '8', { "..####..", ".######.", "###..###", "###..###", ".##..##.", "..####..", ".##..##.", "##....##", "##....##", "###..###", ".######.", "..####.." } },
-            { '9', { "..####..", ".######.", "###..##.", "##...###", "##...###", "###..###", ".#######", "..###.##", ".....###", "###..##.", ".######.", "..####.." } } };
+            { '9', { "..####..", ".######.", "###..##.", "##...###", "##...###", "###..###", ".#######", "..###.##", ".....###", "###..##.", ".######.", "..####.." } },
+            // Dead note.
+            { 'x', { "##....##", ".##..##.", ".##..##.", "..####..", "..####..", "...##...", "...##...", "..####..", "..####..", ".##..##.", ".##..##.", "##....##" } } };
         std::vector<std::pair<char, Raster>> out;
         for (const auto& [c, rows] : src)
         {
-            Raster r {};
-            for (int y = 0; y < kH; ++y)
+            Raster r;
+            for (const auto* row : rows)
                 for (int x = 0; x < kW; ++x)
-                    r[static_cast<std::size_t> (y)][static_cast<std::size_t> (x)] = rows[static_cast<std::size_t> (y)][x] == '#';
+                    r.push_back (row[x] == '#');
             out.emplace_back (c, r);
         }
         return out;
     }();
     return table;
+}
+
+constexpr int kRestW = 8, kRestH = 16;
+
+/** Quarter, eighth and sixteenth rests of the tab font, rasterised from sample exports. */
+const std::vector<std::pair<Tick, Raster>>& restTemplates()
+{
+    static const auto table = [] {
+        const std::vector<std::pair<Tick, std::array<const char*, kRestH>>> src {
+            { kQuarter, { "..##....", "...##...", "...###..", "...####.", "...#####", "..####..", ".#####..", "..###...", "...##...", "....##..", ".######.", "########", "###.....", ".##.....", "..##....", "...##..." } },
+            { kEighth, { ".##.....", "####...#", "####..##", "####.##.", ".######.", "..##..#.", ".....##.", ".....#..", ".....#..", ".....#..", "....##..", "....#...", "....#...", "....#...", "...##...", "...#...." } },
+            { kSixteenth, { "..##....", ".####..#", "..#####.", "...##.#.", "......#.", ".#...##.", "###..#..", "###..#..", ".#####..", "....#...", "....#...", "....#...", "...##...", "...#....", "...#....", "...#...." } } };
+        std::vector<std::pair<Tick, Raster>> out;
+        for (const auto& [t, rows] : src)
+        {
+            Raster r;
+            for (const auto* row : rows)
+                for (int x = 0; x < kRestW; ++x)
+                    r.push_back (row[x] == '#');
+            out.emplace_back (t, r);
+        }
+        return out;
+    }();
+    return table;
+}
+
+int distance (const Raster& a, const Raster& b)
+{
+    int d = 0;
+    for (std::size_t i = 0; i < a.size() && i < b.size(); ++i)
+        d += a[i] != b[i];
+    return d;
+}
+
+/** Rest value of a curved rest glyph; 0 if it is none of the known ones. */
+Tick classifyRest (const std::vector<Subpath>& outline)
+{
+    const auto r = rasterize (outline, kRestW, kRestH);
+    int best = 1 << 30;
+    Tick value = 0;
+    for (const auto& [t, tmpl] : restTemplates())
+        if (const int d = distance (r, tmpl); d < best)
+        {
+            best = d;
+            value = t;
+        }
+    return best <= kRestW * kRestH / 5 ? value : 0;
 }
 
 std::vector<Word> words (const pdf::Page& page)
@@ -377,6 +426,7 @@ std::optional<Instrument> tuningFrom (const std::vector<std::string>& lowToHigh)
 // ---------------------------------------------------------------------------
 // Reading one staff
 
+constexpr int kDeadFret = -2;   // fret of a dead note (x)
 struct BeatNote { int line; int fret; };
 struct Beat
 {
@@ -387,6 +437,7 @@ struct Beat
     int beams = 0;
     bool stem = false;
     bool shortStem = false;         // half-length stem: half note
+    double stemLength = 0;
     bool tied = false;              // fret in parentheses: continues the note before
     bool dotted = false;
     int tuplet = 0;
@@ -409,10 +460,7 @@ char classifyDigit (const std::vector<Subpath>& outline)
     char bestChar = '?';
     for (const auto& [c, t] : templates())
     {
-        int d = 0;
-        for (int y = 0; y < kH; ++y)
-            for (int x = 0; x < kW; ++x)
-                d += r[static_cast<std::size_t> (y)][static_cast<std::size_t> (x)] != t[static_cast<std::size_t> (y)][static_cast<std::size_t> (x)];
+        const int d = distance (r, t);
         if (d < best)
         {
             second = best;
@@ -446,7 +494,7 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
         for (const auto& staff : findStaves (prims, static_cast<int> (pi)))
         {
             const double gap = staff.gap();
-            const double rhythmBottom = staff.bottom() + gap * 4;
+            const double rhythmBottom = staff.bottom() + gap * 5.5;
 
             // Bar lines cross the staff from the top to the bottom line.
             std::vector<double> barXs { staff.x0, staff.x1 };
@@ -454,6 +502,12 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 if (v.x >= staff.x0 - 1 && v.x <= staff.x1 + 1 && v.y0 <= staff.top() + 1 && v.y1 >= staff.bottom() - 1
                     && v.y1 - v.y0 < (staff.bottom() - staff.top()) + gap * 2)
                     barXs.push_back (v.x);
+            // Double and final bar lines are drawn as thin filled rectangles.
+            for (const auto& g : prims.glyphs)
+                if (! g.curved && g.box.w() < gap * 0.25 && g.box.cx() >= staff.x0 - 1 && g.box.cx() <= staff.x1 + 1
+                    && g.box.y0 <= staff.top() + 1 && g.box.y1 >= staff.bottom() - 1
+                    && g.box.h() < (staff.bottom() - staff.top()) + gap * 2)
+                    barXs.push_back (g.box.cx());
             std::sort (barXs.begin(), barXs.end());
             std::vector<double> bounds;
             for (const double x : barXs)
@@ -488,12 +542,13 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 for (std::size_t k = 0; k < staff.lines.size(); ++k)
                     if (std::abs (g.box.cy() - staff.lines[k]) < gap * 0.35)
                         line = static_cast<int> (k);
-                const bool digitSized = g.curved && g.box.h() > gap * 0.6 && g.box.h() < gap * 0.95 && g.box.w() < gap * 0.8;
+                // Some exports draw 1, 4, 7 and the dead-note x from straight segments only.
+                const bool digitSized = g.box.h() > gap * 0.72 && g.box.h() < gap * 0.95 && g.box.w() < gap * 0.8;
                 if (line >= 0 && digitSized)
-                {
                     g.digit = classifyDigit (g.outline);
+                // A straight glyph counts only if it reads clearly; diamonds and other marks stay symbols.
+                if (line >= 0 && digitSized && (g.curved || g.digit != '?'))
                     digits.push_back ({ line, g.box.x0, g.box.x1, g.digit });
-                }
                 else
                     others.push_back (&g);
             }
@@ -503,7 +558,7 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
             for (const auto& d : digits)
             {
                 if (! frets.empty() && frets.back().line == d.line && d.x0 - frets.back().x < gap * 0.35 + 0.01
-                    && frets.back().text.size() < 2)
+                    && frets.back().text.size() < 2 && d.c != 'x' && frets.back().text != "x")
                 {
                     frets.back().text += d.c;
                     frets.back().x = d.x1;
@@ -537,34 +592,72 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                     it->x = x;
                 }
                 const bool clear = f.text.find ('?') == std::string::npos;
-                it->notes.push_back ({ f.line, clear ? std::stoi (f.text) : -1 });
+                it->notes.push_back ({ f.line, f.text == "x" ? kDeadFret : clear ? std::stoi (f.text) : -1 });
             }
+
+            // A stem without a fret above it is the hidden end of a tie: the note before rings on.
+            // A tie arc must end just before it; grace-note stems have none.
+            const auto tieEndsAt = [&] (double x) {
+                return std::any_of (prims.glyphs.begin(), prims.glyphs.end(), [&] (const Glyph& g) {
+                    return g.curved && g.box.w() > gap * 1.0 && g.box.h() < gap * 1.0 && g.box.cy() > staff.top()
+                           && g.box.cy() < staff.bottom() + gap * 0.5 && g.box.x1 > x - gap * 1.5 && g.box.x1 < x + gap * 0.5;
+                });
+            };
+            for (const auto& v : prims.v)
+                if (v.y0 > staff.bottom() && v.y0 < staff.bottom() + gap * 2.5 && v.y1 <= rhythmBottom && v.y1 - v.y0 > gap * 0.6
+                    && tieEndsAt (v.x))
+                    if (auto* bar = barAt (v.x); bar != nullptr
+                        && std::none_of (bar->beats.begin(), bar->beats.end(), [&] (const Beat& b) { return std::abs (b.x - v.x) < tolerance; }))
+                    {
+                        Beat hidden;
+                        hidden.x = v.x;
+                        hidden.tied = true;
+                        bar->beats.push_back (hidden);
+                    }
 
             // Stems below the staff, beams across their lower ends.
             for (auto& bar : bars)
                 for (auto& beat : bar.beats)
                 {
                     const VLine* stem = nullptr;
+                    // The longest vertical below the staff; bracket end ticks of tuplets are shorter than any stem.
                     for (const auto& v : prims.v)
                         if (std::abs (v.x - beat.x) < tolerance && v.y0 > staff.bottom() && v.y0 < staff.bottom() + gap * 2.5
-                            && v.y1 <= rhythmBottom)
+                            && v.y1 <= rhythmBottom && v.y1 - v.y0 > gap * 0.6
+                            && (stem == nullptr || v.y1 - v.y0 > stem->y1 - stem->y0))
                             stem = &v;
                     if (stem == nullptr)
                         continue;
                     beat.stem = true;
-                    beat.shortStem = stem->y1 - stem->y0 < gap * 1.0;
+                    beat.stemLength = stem->y1 - stem->y0;
                     std::set<long> beamYs;
                     for (const auto& r : prims.rects)
                         if (r.y0 >= stem->y0 && r.y0 <= stem->y1 + 0.5 && r.x0 <= stem->x + 0.6 && r.x1 >= stem->x - 0.6
                             && r.w() > gap * 0.5)
                             beamYs.insert (std::lround (r.cy() * 4));
                     beat.beams = static_cast<int> (beamYs.size());
+                    // Dots are small circles in some exports and small squares (plain rects) in others.
+                    const auto isDot = [&] (const Box& d) {
+                        return d.w() < gap * 0.45 && d.h() < gap * 0.45 && d.x0 > stem->x && d.x0 - stem->x < gap * 0.9
+                               && d.cy() > stem->y0 + (stem->y1 - stem->y0) * 0.4 && d.cy() < stem->y1 + gap * 0.6;
+                    };
                     for (const auto* g : others)
-                        if (g->box.w() < gap * 0.45 && g->box.h() < gap * 0.45 && g->box.x0 > stem->x
-                            && g->box.x0 - stem->x < gap * 0.9 && g->box.cy() > stem->y0 + (stem->y1 - stem->y0) * 0.4
-                            && g->box.cy() < stem->y1 + gap * 0.6)
+                        if (isDot (g->box))
+                            beat.dotted = true;
+                    for (const auto& r : prims.rects)
+                        if (isDot (r))
                             beat.dotted = true;
                 }
+            // Half notes have stems about half as long as the others; how long depends on the staff's scale.
+            {
+                double longest = 0;
+                for (const auto& bar : bars)
+                    for (const auto& beat : bar.beats)
+                        longest = std::max (longest, beat.stemLength);
+                for (auto& bar : bars)
+                    for (auto& beat : bar.beats)
+                        beat.shortStem = beat.stem && (beat.stemLength < gap * 1.0 || beat.stemLength < longest * 0.7);
+            }
 
             for (auto& bar : bars)
                 for (auto& beat : bar.beats)
@@ -574,6 +667,8 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                             beat.tied = true;
 
             // Anything else in the rhythm zone that is not near a beat: a rest, or a tuplet number below a group.
+            struct TupletSpan { double left, right; int n; };
+            std::vector<TupletSpan> tupletSpans;
             for (const auto* g : others)
             {
                 if (g->box.cy() < staff.top() || g->box.w() > gap * 1.5)
@@ -591,12 +686,42 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                     const char c = classifyDigit (g->outline);
                     if (c >= '3' && c <= '9')
                     {
+                        // The group: between the end ticks of the bracket, else under the beam above, else the nearest beats.
+                        const double cx = g->box.cx();
+                        double left = -1e9, right = 1e9;
+                        for (const auto& v : prims.v)
+                            if (v.y1 - v.y0 < gap * 0.7 && std::abs (v.y1 - g->box.cy()) < gap * 0.6)
+                            {
+                                if (v.x < cx && v.x > left && cx - v.x < gap * 12)
+                                    left = v.x;
+                                if (v.x > cx && v.x < right && v.x - cx < gap * 12)
+                                    right = v.x;
+                            }
+                        if (left < -1e8 || right > 1e8)
+                        {
+                            left = 1e9;
+                            right = -1e9;
+                            for (const auto& r : prims.rects)
+                                if (r.x0 - 1 <= cx && r.x1 + 1 >= cx && r.y1 < g->box.y0 && r.y0 > staff.bottom() && r.w() > gap * 0.5)
+                                {
+                                    left = std::min (left, r.x0);
+                                    right = std::max (right, r.x1);
+                                }
+                        }
                         std::vector<Beat*> group;
                         for (auto& b : bar->beats)
-                            if (std::abs (b.x - g->box.cx()) < gap * 6)
+                            if (! b.rest && b.x >= left - tolerance && b.x <= right + tolerance)
                                 group.push_back (&b);
+                        if (group.empty())
+                        {
+                            for (auto& b : bar->beats)
+                                if (std::abs (b.x - cx) < gap * 3)
+                                    group.push_back (&b);
+                            song.issues.push_back ({ 0, 0, "Zahl einer " + std::string (1, c) + "-tole ohne erkennbare Klammer; Gruppe geschätzt." });
+                        }
                         for (auto* b : group)
                             b->tuplet = c - '0';
+                        tupletSpans.push_back ({ left, right, c - '0' });
                     }
                     continue;
                 }
@@ -605,6 +730,8 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 Beat rest;
                 rest.x = g->box.cx();
                 rest.rest = true;
+                if (g->curved && g->box.h() > gap * 0.9 && g->box.h() < gap * 2.4)
+                    rest.restTicks = classifyRest (g->outline);
                 if (! g->curved && g->box.w() > gap * 0.6 && g->box.h() > gap * 0.3 && g->box.h() < gap * 0.7)
                 {
                     // Block rests inside the staff: hanging from a line = whole, sitting on a line = half.
@@ -615,15 +742,33 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                         else if (std::abs (g->box.y1 - line) < gap * 0.15)
                             rest.restTicks = kHalf;
                     }
-                    const bool dot = std::any_of (others.begin(), others.end(), [&] (const Glyph* o) {
-                        return o->box.w() < gap * 0.45 && o->box.h() < gap * 0.45 && o->box.x0 > g->box.x1
-                               && o->box.x0 - g->box.x1 < gap * 0.8 && std::abs (o->box.cy() - g->box.cy()) < gap;
-                    });
-                    if (dot)
-                        rest.restTicks = rest.restTicks * 3 / 2;
+                }
+                const bool dot = rest.restTicks > 0 && std::any_of (others.begin(), others.end(), [&] (const Glyph* o) {
+                    return o->box.w() < gap * 0.45 && o->box.h() < gap * 0.45 && o->box.x0 > g->box.x1
+                           && o->box.x0 - g->box.x1 < gap * 0.8 && std::abs (o->box.cy() - g->box.cy()) < gap;
+                });
+                if (dot)
+                    rest.restTicks = rest.restTicks * 3 / 2;
+                // Unknown marks only count as rests if they are rest-sized; barlines, repeat dots and slurs are not.
+                if (rest.restTicks == 0
+                    && ! (g->box.h() > gap * 0.8 && g->box.h() < gap * 2.6 && g->box.w() > gap * 0.3 && g->box.w() < gap * 1.1))
+                    continue;
+                // Thin outlines such as tie arcs cover almost nothing; a rest is solid.
+                if (rest.restTicks == 0)
+                {
+                    const auto r = rasterize (g->outline, kRestW, kRestH);
+                    if (std::count (r.begin(), r.end(), true) < kRestW * kRestH / 10)
+                        continue;
                 }
                 bar->beats.push_back (rest);
             }
+            // Rests inside a tuplet bracket are tuplet rests.
+            for (auto& bar : bars)
+                for (auto& b : bar.beats)
+                    if (b.rest && b.restTicks > 0)
+                        for (const auto& span : tupletSpans)
+                            if (b.x >= span.left - tolerance && b.x <= span.right + tolerance)
+                                b.restTicks = tupletScaled (b.restTicks, span.n);
 
             // Printed time signatures: two large numbers stacked inside the staff at a bar start.
             for (const auto& top : prims.words)
@@ -766,7 +911,7 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                 timed.push_back ({ &b, d });
                 sum += d;
                 for (const auto& n : b.notes)
-                    if (n.fret < 0)
+                    if (n.fret < 0 && n.fret != kDeadFret)
                         song.issues.push_back ({ barNo, n.line + 1, "Unklares Zeichen statt Bundzahl." });
             }
             if (bar.printedSig)
@@ -832,15 +977,19 @@ std::optional<Song> readSongsterr (const pdf::Document& doc, std::vector<Issue>&
                     e.duration = d;
                     if (b->palmMute)
                         e.artic |= PalmMute;
+                    // A beat of dead notes only is a dead stroke; x beside fretted notes is dropped.
+                    const bool deadOnly = std::all_of (b->notes.begin(), b->notes.end(), [] (const BeatNote& n) { return n.fret == kDeadFret; });
+                    if (deadOnly)
+                        e.artic |= Dead;
                     for (const auto& n : b->notes)
                     {
-                        if (n.fret < 0)
+                        if (n.fret < 0 && ! (deadOnly && n.fret == kDeadFret))
                             continue;
                         const int s = strings - 1 - n.line;
                         Note note;
                         note.string = s;
-                        note.fret = n.fret;
-                        note.midi = song.riff.instrument.openMidi[static_cast<std::size_t> (s)] + n.fret;
+                        note.fret = std::max (n.fret, 0);
+                        note.midi = song.riff.instrument.openMidi[static_cast<std::size_t> (s)] + note.fret;
                         e.notes.push_back (note);
                     }
                     std::sort (e.notes.begin(), e.notes.end(), [] (const Note& a, const Note& c) { return a.string < c.string; });
