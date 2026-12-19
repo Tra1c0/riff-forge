@@ -827,6 +827,10 @@ struct Generator
         params.playability.maxAlternateNpsX10 = std::max (params.playability.maxAlternateNpsX10, 250);
         Explanation ex;
         solveFretboard (r.events, r.instrument, params.playability, params.pitch, params.technique, {}, ex);
+        // Techniques the chosen fret cannot carry: an open string cannot be bent, slid into or hammered on.
+        for (auto& e : r.events)
+            if (! e.notes.empty() && std::all_of (e.notes.begin(), e.notes.end(), [] (const Note& n) { return n.fret == 0; }))
+                e.artic = static_cast<std::uint16_t> (e.artic & ~(Bend | SlideIn | HammerOn));
         const auto play = analyzePlayability (r, params);
         if (! play.playable())
         {
