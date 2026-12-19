@@ -122,9 +122,14 @@ std::map<std::string, Fn> buildSentences()
     // Rhythm
     put ("rhythm.cell", [] (const Entry& e) { return de ("Rhythmuszelle ") + quote (cellDe (arg (e, "cell"))) + de (" gewählt."); });
     put ("rhythm.fill", [] (const Entry& e)
-         { return e.args.count ("rest") != 0
+         { return e.args.count ("tied") != 0
+                      ? de ("Der Rest des Takts (") + quarters (arg (e, "ticks")) + de (" Viertel) war zu kurz für einen Anschlag; die letzte Note klingt hinein.")
+                  : e.args.count ("rest") != 0
                       ? de ("Der Rest des Takts (") + quarters (arg (e, "ticks")) + de (" Viertel) war zu kurz für einen Anschlag und bleibt Pause.")
                       : de ("Der Rest des Takts wurde mit einer langen Note (") + quarters (arg (e, "ticks")) + de (" Viertel) gefüllt."); });
+    put ("rhythm.cycleRounded", [] (const Entry& e)
+         { return de ("Die Zellen füllen den Zyklus nicht genau; seine Länge wurde von ") + quarters (arg (e, "from")) + de (" auf ")
+                  + quarters (arg (e, "to")) + de (" Viertel gerundet."); });
     fixed ("rhythm.rest", "Eine Pause wurde gesetzt.");
     put ("rhythm.euclid", [] (const Entry& e)
          { return de ("Euklidischer Rhythmus E(") + arg (e, "k") + "," + arg (e, "n") + de (") gewählt, um ") + arg (e, "rotation")

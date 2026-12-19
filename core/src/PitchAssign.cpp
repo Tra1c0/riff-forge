@@ -191,8 +191,10 @@ PitchLayer assignPitches (const RhythmLayer& layer, std::span<const Bar> bars, c
             const auto c = cellFor (onsets[i].onset);
             return c.degrees[k % c.degrees.size()];
         };
-        auto holdIndex = [&] (std::size_t i)
-        { return static_cast<std::size_t> ((onsets[i].onset - slot.start) / std::max<Tick> (1, pp.holdTicks)); };
+        // A slot shorter than two holds still changes pitch once in its middle; otherwise a short slot (fast feel,
+        // short form parts) would hold the root throughout and its motif would never sound (PRAXIS).
+        const Tick hold = std::max<Tick> (1, std::min (pp.holdTicks, slot.length / 2));
+        auto holdIndex = [&] (std::size_t i) { return static_cast<std::size_t> ((onsets[i].onset - slot.start) / hold); };
 
         // 3. Roles per riff type (S-GARZA2021); all numbers PRAXIS.
         auto rng = substream (seeds.pitch, Stage::PitchAssign, static_cast<std::uint32_t> (si));
@@ -246,15 +248,30 @@ PitchLayer assignPitches (const RhythmLayer& layer, std::span<const Bar> bars, c
                 }
                 break;
             case RiffType::Breakdown:
+            {
+                std::size_t breaks = 0;
                 for (auto i : idx)
                 {
                     po[i] = { Role::Root, 0, 0, false };
                     if ((onsets[i].artic & Accent) && rng.chance (1000 - pp.pedalPermille))
+                    {
                         po[i] = { Role::Break, toneAt (i, next++), 0, false };
+                        ++breaks;
+                    }
                 }
+                // A breakdown of four or more hits sounds its motif at least once (PRAXIS): its last accent leaves the
+                // root. Without it the drawn motif would never sound. Unaccented hits stay on the root (S-GARZA2021).
+                if (breaks == 0 && n >= 4 && pp.pedalPermille < 1000)
+                    for (auto it = idx.rbegin(); it != idx.rend(); ++it)
+                        if ((onsets[*it].artic & Accent) != 0)
+                        {
+                            po[*it] = { Role::Break, toneAt (*it, next++), 0, false };
+                            break;
+                        }
                 if (si + 1 == std::max<std::size_t> (1, slots.size()))
                     po[idx.back()].chord = true;
                 break;
+            }
             case RiffType::LongDurations:
                 for (std::size_t j = 0; j < n; ++j)
                 {

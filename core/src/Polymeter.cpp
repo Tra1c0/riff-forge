@@ -1,6 +1,7 @@
 #include "riffcore/Polymeter.h"
 
 #include <algorithm>
+#include <numeric>
 
 #include "riffcore/Json.h"
 #include "riffcore/Ops.h"
@@ -11,7 +12,28 @@ PatternSpan buildCycle (std::span<const CellDef> cells, RiffType type, const Rhy
                         Explanation& ex)
 {
     // S-LUCAS2018: a cycle of its own length, rotated.
-    const PhraseContext pc { type, rp.cycleSteps * rp.grid, rp.grid, minIoi };
+    Tick length = rp.cycleSteps * rp.grid;
+    // The cells must fill the cycle: where they leave a remainder too short for a note (straight cells on a triplet
+    // grid), the length is rounded to the nearest multiple of their common unit, else each pass would end in a sliver
+    // that no player reads (PRAXIS). A remainder long enough for a note stays, so odd cycles keep their length.
+    Tick unit = 0;
+    for (const auto& c : cells)
+        if (c.weight > 0 && c.length() > 0 && c.shortestNote() >= minIoi
+            && std::find (c.types.begin(), c.types.end(), type) != c.types.end())
+            unit = std::gcd (unit, c.length());
+    if (unit > 0 && length % unit != 0 && length % unit < minIoi)
+    {
+        const Tick rounded = std::max (unit, (length + unit / 2) / unit * unit);
+        ExplainEntry e;
+        e.stage = "rhythm";
+        e.ruleId = "rhythm.cycleRounded";
+        e.source = "PRAXIS";
+        e.args["from"] = std::to_string (length);
+        e.args["to"] = std::to_string (rounded);
+        ex.push_back (std::move (e));
+        length = rounded;
+    }
+    const PhraseContext pc { type, length, rp.grid, minIoi };
     auto p = buildPhrase (cells, pc, rp, rng, ex);
     const SteerContext sc { { {}, {}, rp.grid }, minIoi };
     if (rp.cycleRotation != 0)

@@ -56,6 +56,14 @@ ExplainEntry entry (std::string ruleId, std::string source, int bar)
     return { "rhythm", std::move (ruleId), std::move (source), bar, {} };
 }
 
+bool sparse (const CellDef& c)
+{
+    std::size_t attacks = 0;
+    for (const auto& el : c.elems)
+        attacks += el.rest ? 0 : 1;
+    return static_cast<Tick> (attacks) * kQuarter < c.length();
+}
+
 bool hasType (const CellDef& c, RiffType t)
 {
     return std::find (c.types.begin(), c.types.end(), t) != c.types.end();
@@ -102,6 +110,13 @@ PatternSpan cellPhrase (std::span<const CellDef> cells, const PhraseContext& ctx
             e.args["ticks"] = std::to_string (r);
             if (r >= ctx.minIoi)
                 out.onsets.push_back ({ pos, r, 0, {} });
+            else if (! out.onsets.empty() && out.onsets.back().onset + out.onsets.back().duration == pos)
+            {
+                // Too short for a note: the last note rings into it instead of leaving a sliver of rest that no player
+                // reads (PRAXIS).
+                out.onsets.back().duration += r;
+                e.args["tied"] = "true";
+            }
             else
                 e.args["rest"] = "true";
             ex.push_back (std::move (e));
@@ -110,6 +125,11 @@ PatternSpan cellPhrase (std::span<const CellDef> cells, const PhraseContext& ctx
 
         if (std::any_of (fit.begin(), fit.end(), leavesFillable))
             std::erase_if (fit, [&] (const CellDef* c) { return ! leavesFillable (c); });
+
+        // A sparse cell (fewer attacks than beats, e.g. quarter + quarter rest) is a breather, not a motif: it does not
+        // follow itself while another cell fits, so a phrase never turns into hit-pause-hit-pause (PRAXIS).
+        if (prev != nullptr && sparse (*prev) && fit.size() > 1)
+            std::erase_if (fit, [&] (const CellDef* c) { return c == prev; });
 
         const CellDef* cell = nullptr;
         if (prev != nullptr && std::find (fit.begin(), fit.end(), prev) != fit.end() && rng.chance (rp.cellRepeatPermille))

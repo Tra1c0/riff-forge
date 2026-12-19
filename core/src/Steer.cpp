@@ -38,6 +38,25 @@ ExplainEntry entry (std::string ruleId, std::string source)
 }
 }
 
+/** After moving onset `index` to `to`, the beat that receives it holds only straight (sixteenth) or only triplet
+    (sixteenth-triplet) positions. On a mixed grid a shift could otherwise put a straight onset among triplets and leave
+    a 32nd-triplet remainder that no player reads (PRAXIS). */
+bool notatable (const PatternSpan& p, std::size_t index, Tick to, const Bar& bar)
+{
+    const Tick beat = bar.sig.beatTicks();
+    const Tick beatStart = bar.start + (to - bar.start) / beat * beat;
+    bool straight = true, triplet = true;
+    for (std::size_t j = 0; j < p.onsets.size(); ++j)
+    {
+        const Tick at = j == index ? to : p.onsets[j].onset;
+        if (at < beatStart || at >= beatStart + beat)
+            continue;
+        straight = straight && (at - beatStart) % kSixteenth == 0;
+        triplet = triplet && (at - beatStart) % kSixteenthTriplet == 0;
+    }
+    return straight || triplet;
+}
+
 std::vector<Move> syncopationMoves (const PatternSpan& p, const SteerContext& c)
 {
     // S-SIOROS2014: anticipation to a preceding pulse of a faster metrical level, within one beat;
@@ -60,7 +79,7 @@ std::vector<Move> syncopationMoves (const PatternSpan& p, const SteerContext& c)
                 break;
             if (i > 0 && p.onsets[i - 1].onset >= q)
                 break;                                                    // blocked
-            if (weight (c, q) >= wp || ! immediatelyPrecedes (c, q, at))
+            if (weight (c, q) >= wp || ! immediatelyPrecedes (c, q, at) || ! notatable (p, i, q, *bar))
                 continue;
             if (i > 0 && q - p.onsets[i - 1].onset < c.minIoi)
                 continue;
@@ -96,7 +115,7 @@ std::vector<Move> desyncopationMoves (const PatternSpan& p, const SteerContext& 
                 break;                                                    // blocked
             if (p.onsets[i].duration - d < minRest)
                 break;
-            if (weight (c, at) <= wq || ! immediatelyPrecedes (c, q, at))
+            if (weight (c, at) <= wq || ! immediatelyPrecedes (c, q, at) || ! notatable (p, i, at, *bar))
                 continue;
             moves.push_back ({ static_cast<int> (i), at });
         }
